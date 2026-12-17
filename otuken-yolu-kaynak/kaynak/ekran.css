@@ -69,6 +69,15 @@
  .gf{gap:5px}
 }
 /* Tam ekran, dar ve yatay ekranlar */
+.d3 .mini .arma.benim{position:relative;overflow:visible}
+.d3 .mini .arma.benim::after{
+ content:"Sen";position:absolute;bottom:-2px;left:50%;transform:translateX(-50%);
+ padding:0 3px;border-radius:4px;background:#ffdc8a;color:#321903;
+ font:bold 11px/1.12 var(--body);text-shadow:none;box-shadow:0 1px 2px #0009
+}
+@media(max-width:900px),(max-height:520px){
+ .d3 .mini .arma.benim::after{font-size:10px}
+}
 #tam{display:grid;place-items:center;flex:none;width:39px;padding:0;min-height:39px;color:#ffde97}
 #tam[aria-pressed=false] path+path,#tam[aria-pressed=true] path:first-child{display:none}
 #tam[aria-pressed=true]{background:#226267}

@@ -126,8 +126,9 @@ function mini(p){
  const summary=g.length?'<span class="zTop" title="'+g.map(c=>ZN[c]).join(', ')+'"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="M9 14l6-6M8 10l-3 3a4 4 0 005.7 5.7l3-3M16 14l3-3a4 4 0 00-5.7-5.7l-3 3"/></svg>'+g.length+'</span>':'';
  const stat=(s,n,d)=>'<span>'+s+' <b>'+n+'/'+d+'</b></span>';
  e.className='mini'+(active?' sr':'');
- e.setAttribute('aria-label',names[p]+' ayrıntıları, '+P.coins+' yarmak'+(active?', sıra bu oyuncuda':''));
- e.innerHTML='<span class="m1"><span class="arma" aria-hidden="true"></span><span class="ad">'+esc(names[p])+(net&&me===p?' (sen)':'')+'</span>'+
+ const benim=net&&me===p;
+ e.setAttribute('aria-label',names[p]+(benim?' (sen)':'')+' ayrıntıları, '+P.coins+' yarmak'+(active?', sıra bu oyuncuda':''));
+ e.innerHTML='<span class="m1"><span class="arma'+(benim?' benim':'')+'" aria-hidden="true"></span><span class="ad">'+esc(names[p])+'</span>'+
   '<span class="pr" title="Yarmak">'+ic('i-yarmak')+P.coins+'</span></span>'+
   '<span class="m2">'+stat('Yol',P.track,14)+stat('Boy',raceCount(S,p),6)+stat('Bölge',present(S,p),7)+'</span>'+
   '<span class="m4">'+tribes+chain+summary+'</span><span class="m3">'+fixed+choices+'</span>';

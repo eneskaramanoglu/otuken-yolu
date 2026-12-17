@@ -14,7 +14,19 @@ await play(60);const log=p=>p.evaluate(()=>document.getElementById('gl').textCon
 await B.goto(U);await B.waitForTimeout(800);await A.waitForTimeout(300);console.log('B gitti, A:',(await bar(A)).slice(-70));await B.click('#s2');await B.click('[data-oda]');await B.waitForTimeout(2500);console.log('B döndü',await log(A),'|',await log(B),(await bar(A)).includes('koptu'),(await bar(B)).includes('koptu'));await play(50);KES=true;await step(A);await step(B);await A.waitForTimeout(8000);console.log('kesinti',(await bar(A)).includes('koptu'),(await bar(B)).includes('koptu'));KES=false;await A.waitForTimeout(5000);console.log('geldi',(await bar(A)).includes('koptu'),(await bar(B)).includes('koptu'),await log(A),'|',await log(B));
 // kuran sayfayı yeniler
 await A.goto(U);await A.waitForTimeout(800);console.log('A gitti, B:',(await bar(B)).slice(-70));await A.click('#s2');await A.click('[data-oda]');let t=0;for(;t<40;t++){await A.waitForTimeout(1000);if(!(await bar(A)).includes('koptu')&&!(await bar(B)).includes('koptu'))break}console.log('A döndü',t,'sn',await log(A),'|',await log(B));
-console.log('bitti',await play(20000),await A.textContent('#son h2').catch(()=>0),'|',await B.textContent('#son h2').catch(()=>0));await A.click('#son [data-a=yeni]');await A.waitForTimeout(6000);console.log('istek',SAY);console.log('rövanş',await bar(A),'|',await bar(B));
+const adim=await play(20000),assert=require('node:assert/strict');
+const sonuc=async p=>p.textContent('#son[open] h2',{timeout:5000});
+const sonuclar=await Promise.all([sonuc(A),sonuc(B)]);
+console.log('bitti',adim,sonuclar);
+assert.deepEqual(sonuclar.sort(),sonuclar.includes('Beraberlik')?['Beraberlik','Beraberlik']:['Mağlubiyet','Zafer']);
+await B.click('#son [data-kapat]');await B.click('#cub [data-a=sonuc]');await sonuc(B);
+await A.click('#son [data-a=yeni]');await A.waitForTimeout(6000);
+for(const p of [A,B])assert.equal(await p.locator('#son').isVisible(),false);
+console.log('istek',SAY);console.log('rövanş',await bar(A),'|',await bar(B));
 // üçüncü kişi ve yanlış kod
 const C=await ctx(800,700,'3b');await C.goto(link);await C.waitForTimeout(400);await C.click('#katilB');await C.waitForTimeout(2500);console.log('3. kişi:',await C.textContent('#odalar'));await C.fill('#kod','ZZZZZ');await C.click('#katilB');await C.waitForTimeout(12000);console.log('yanlış kod:',await C.textContent('#odalar'));
-await C.waitForFunction('window.oyun3b',{timeout:60000});await C.click('#s1');await C.click('#basla');await C.waitForTimeout(600);console.log('3B web:',await C.evaluate(()=>document.getElementById('oyun').classList.contains('d3')),errs);await b.close();process.exit()})().catch(e=>{console.error(e);process.exit(1)})
+await C.waitForFunction('window.oyun3b',{timeout:60000});await C.click('#s1');await C.click('#basla');await C.waitForTimeout(600);console.log('3B web:',await C.evaluate(()=>document.getElementById('oyun').classList.contains('d3')),errs);await C.click('#tam');
+await C.waitForFunction(()=>document.fullscreenElement||document.webkitFullscreenElement||document.documentElement.classList.contains('odak'));
+await C.click('#tam');await C.waitForFunction(()=>document.getElementById('tam').getAttribute('aria-pressed')==='false');
+assert.deepEqual(errs,[]);
+await b.close();process.exit()})().catch(e=>{console.error(e);process.exit(1)})

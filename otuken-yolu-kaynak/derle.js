@@ -5,7 +5,7 @@ const EK=`<meta name="description" content="682 Göktürk ayaklanmasında geçen
 <meta name="robots" content="noindex"><meta name="theme-color" content="#0d4756"><link rel="icon" href="favicon.svg"><link rel="preload" href="three.min.js" as="script"><script>window.OTUKEN_WEB=1</script>
 </head>`;
 let s=['head.html','sprites.html','body.html'].map(f=>oku('kaynak/'+f)).join('')+'<script>\n'+['engine.js','models.js','art.js','harita.js','yol.js','susleme.js','hamle.js','view3d.js','ui.js','muzik.js'].map(f=>oku('kaynak/'+f)).join('')+'</script></body></html>\n';
-s=s.replace('<main id="oyun"',()=>'<style>'+oku('kaynak/paneller.css')+'</style><main id="oyun"');
+s=s.replace('<main id="oyun"',()=>'<style>'+oku('kaynak/paneller.css')+oku('kaynak/ekran.css')+'</style><main id="oyun"');
 s=s.replace('<main id="giris"',()=>'<style>'+oku('kaynak/menu.css')+oku('kaynak/muzik.css')+'</style><main id="giris"');
 const i=s.indexOf('<meta name="claude:search"');if(i>=0)s=s.slice(0,i)+s.slice(s.indexOf('>',i)+2);
 if(s.split('</head>').length!==2)throw Error('</head> bir kez geçmeli');s=s.replace('</head>',()=>EK);
@@ -31,7 +31,7 @@ for(let bolum=1;bolum<=3;bolum++){
 if(!yerel)fs.rmSync(K('site'),{recursive:true,force:true});
 fs.mkdirSync(path.join(hedef,'masa'),{recursive:true});
 fs.copyFileSync(K('kaynak/tugun-pesinde.mp3'),path.join(hedef,'masa/tugun-pesinde.mp3'));
-for(const ad of ['ulak','armalar'])fs.copyFileSync(K('kaynak/susleme/'+ad+'.webp'),path.join(hedef,'masa',ad+'.webp'));
+for(const ad of ['ulak','armalar','sonuc'])fs.copyFileSync(K('kaynak/susleme/'+ad+'.webp'),path.join(hedef,'masa',ad+'.webp'));
 for(const [ad,paket] of paketler)fs.writeFileSync(path.join(hedef,'masa',ad+'.js'),'document.currentScript.dokular='+JSON.stringify(paket)+';\n');
 fs.writeFileSync(path.join(hedef,'index.html'),s);
 if(yerel){console.log('Yerel oyun hazır');return}

@@ -6,6 +6,12 @@
 
 Depoyu indirdikten sonra kökteki `index.html` dosyasını açın. Aynı ekranda oyun için sunucu gerekmez. Görsel ve ses dosyaları için `masa/` klasörü ve `three.min.js` sayfanın yanında kalmalıdır.
 
+## Oyun ekranı
+
+Üst çubuktaki dört köşe düğmesi tam ekranı açar ve kapatır. Tarayıcı tam ekrana izin vermezse odak modu ikincil düğmeleri gizler. Yatay telefonda oyuncular ve hamleler masanın sağında yer alır. Ayrıntılar için oyuncu paneline dokunun.
+
+İki cihazda maç bittiğinde her oyuncu kendi sonucunu görür. Aynı ekranda iki tarafın sonucu birlikte gösterilir. **Tahtaya bak** ile son konumu inceleyebilir, **Sonucu gör** ile geri dönebilirsiniz.
+
 ## Müzik
 
 Özgün iki dakikalık parça **Tuğun Peşinde**, oyun başlayınca düşük sesle çalar. Menüden parçayı dinleyebilir, masadaki nota düğmesinden sesini değiştirebilirsiniz. Tercih bu tarayıcıda saklanır. Müzik sekme arka plana geçtiğinde durur.

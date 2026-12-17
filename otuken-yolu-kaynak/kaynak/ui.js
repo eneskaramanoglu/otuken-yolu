@@ -16,6 +16,9 @@ function say(c){const n=c.eff;
  if(c.col==='k')return`${RN[n[1]]} ya da ${RN[n[2]]} bölgesine ${n[0]} birlik koy.`;
  const k=x=>[...n].filter(y=>y===x).length,a=[];if(k('b'))a.push(`${k('b')} düşman birliği kaldır`);if(k('p'))a.push(`rakipten ${k('p')} yarmak eksilt`);if(k('h'))a.push(`${k('h')} hareket yap`);const t=a.join(', ');return t[0].toLocaleUpperCase('tr')+t.slice(1)+'.'}
 const lmSay=L=>{const m={race:'bir boyun 2 jetonundan birini al',coin5:'5 yarmak',grey:'rakibin 1 gri kartını attır',track1:'yolda 1 adım',track2:'yolda 2 adım',revive:'ıskartadan 1 kartı bedava oyna'},a=[`${RN[L.reg]}: kale${L.u?` ve ${L.u} birlik`:''}`];const h=L.eff.filter(e=>e==='move').length;for(const e of L.eff)if(m[e])a.push(m[e]);if(h)a.push(h+' hareket');return a.join(', ')};
+const rehber=masaRehberi({ic,ZN,say,lmSay});
+let plan=null;
+const kararAni=()=>myTurn()&&!S.win&&!S.q.length&&!(net&&(net.wait||net.err));
 /* --- kart yüzü --- */
 function face(c){const[b,f]=COL[c.col],e=c.eff;let t='';
  if(c.col==='g')t=e.includes('/')?e.split('/').map(yt).join('<small>/</small>'):[...e].map(yt).join('');
@@ -24,10 +27,10 @@ function face(c){const[b,f]=COL[c.col],e=c.eff;let t='';
  return`<span class="et kb${c.give?' vv':''}" style="--c:${b};--ci:${f}">${t}${c.give?`<span class="ve">${ic('c-'+c.give)}</span>`:''}</span><span class="ml m${c.sk.length+(c.coin?1:0)+(c.need?1:0)>5?5:c.sk.length+(c.coin?1:0)+(c.need?1:0)>3?4:0}">${c.need?`<span class="zg">${ic('c-'+c.need)}</span>`:''}${c.coin?yp(c.coin):''}${[...c.sk].map(yt).join('')}</span><span class="rs kr" style="--c:${b}">${ic(ART[c.id]||(c.give?'c-'+c.give:c.need?'c-'+c.need:'a-KAM'))}</span><span class="nm">${c.name}</span>`}
 function drawCards(){const d=$('diz'),W=d.clientWidth||600,w=Math.min(S.ch===3?84:93,W/(S.ch===3?4.300:6.250)),h=w*1.360,st=h*(S.ch===3?.525:.54);d.style.setProperty('--w',w+'px');d.style.height=h+st*Math.max(2,...S.lay.filter(c=>!c.gone).map(c=>c.r))+6+'px';
  d.innerHTML=S.lay.map((c,i)=>{if(c.gone)return'';const fr=isFree(S,i),C=CARDS[c.id],pos=`left:${W/2+c.x*w*1.040-w/2}px;top:${c.r*st}px;z-index:${c.r+1}`;
-  if(!c.up)return`<div class="k ks" style="${pos}" role="img" aria-label="Kapalı kart"><span>${['','𐰆','𐰖','𐰚'][S.ch]}</span></div>`;
-  const on=fr&&!S.q.length&&!S.win&&myTurn();
-  return`<button class="k${w<80?' s':''}${fr?' ac':''}${sel&&sel.i===i?' sec':''}" style="${pos}" data-k="${i}" ${on?'':'tabindex="-1"'} aria-label="${C.name}. ${say(C)}${fr?'':' Üstü örtülü.'}">${face(C)}</button>`}).join('')}
-function drawLm(){$('yap').innerHTML=S.lmFace.map(k=>{const L=LM[k],c=lmCost(S,S.turn,k);return`<button class="yp1${sel&&sel.k===k?' sec':''}" style="--rb:${RC[L.reg]}" data-l="${k}"><strong>${L.name}</strong><span class="ms">${[...L.sk].map(yt).join('')}${c.coin?yp('+'+c.coin):''}</span><span class="ef">${lmSay(L)}</span></button>`}).join('')}
+  if(!c.up)return`<div class="k ks${plan?.acilacak.includes(i)?' serbest':''}" style="${pos}" role="img" aria-label="Kapalı kart"><span>${['','𐰆','𐰖','𐰚'][S.ch]}</span></div>`;
+  const on=fr&&kararAni(),m=on?bedel(S,S.turn,c.id):null;
+  return`<button class="k${w<80?' s':''}${fr?' ac':''}${plan?.acilacak.includes(i)?' serbest':''}${sel&&sel.i===i?' sec':''}" style="${pos}" data-k="${i}" ${on?'':'tabindex="-1"'} aria-label="${C.name}. ${say(C)}${fr?'':' Üstü örtülü.'}${m?' '+rehber.tutar(m):''}">${face(C)}${rehber.rozet(m)}</button>`}).join('')}
+function drawLm(){$('yap').innerHTML=S.lmFace.map(k=>{const L=LM[k],c=lmCost(S,S.turn,k);return`<button class="yp1${sel&&sel.k===k?' sec':''}" style="--rb:${RC[L.reg]}" data-l="${k}"><strong>${L.name}</strong>${kararAni()?rehber.rozet(bedel(S,S.turn,null,k)):''}<span class="ms">${[...L.sk].map(yt).join('')}${c.coin?yp('+'+c.coin):''}</span><span class="ef">${lmSay(L)}</span></button>`}).join('')}
 /* --- harita --- */
 const XY={YED:[98,86],ALT:[312,62],KOG:[536,92],BES:[142,238],ORK:[412,246],KAN:[232,412],TAB:[520,398]};
 const LAND=`<path fill="#d8b56c" d="M0 0h640v490H0z"/><path d="M0 150Q60 120 100 170T60 300 0 330z" fill="#6fb0b4"/><path d="M380 0H640V70Q560 30 480 40T380 0z" fill="#a9b06a"/><path d="M420 150Q520 130 640 180V310Q520 280 450 320T300 300 340 180z" fill="#b9b469"/><path d="M0 400Q100 340 180 380T340 470V490H0z" fill="#e6c98b"/><path d="M400 490Q440 330 640 330V490z" fill="#c99a52"/><path d="M196 170l26-42 18 22 16-30 34 50zM430 180l22-34 14 18 14-24 26 40zM20 300l24-38 14 18 18-30 30 50z" fill="#a0763a"/><path d="M256 120l-10 18 12-4 10 6zM480 140l-9 16 10-3 9 4z" fill="#f4f0e2"/><path d="M300 330q24-18 48 0 24-18 48 0M330 348q24-18 48 0M60 440q24-18 48 0 24-18 48 0" fill="none" stroke="#b98d44" stroke-width="4" stroke-linecap="round"/><path d="M470 190Q500 250 460 300T520 340" fill="none" stroke="#4f9aa6" stroke-width="6" stroke-linecap="round"/><path d="M380 470l18-44h14v10h12v-10h14v10h12v-10h14v10h12v-10h14v10" fill="none" stroke="#7a5a35" stroke-width="6"/>`;
@@ -36,7 +39,7 @@ function drawMap(){const hot=hots();
  const ln=[];for(const a of REG)for(const b of ADJ[a])if(a<b)ln.push(`<path d="M${XY[a]}L${XY[b]}" stroke="#8f2a27" stroke-width="5" stroke-dasharray="2 11" stroke-linecap="round"/>`);
  $('har').innerHTML=`<svg viewBox="0 0 640 490" role="group" aria-label="Yedi bölge">${LAND}${ln.join('')}${REG.map(r=>{const[x,y]=XY[r],R=S.reg[r],h=hot.includes(r),p=R.G?'G':R.T?'T':'',n=p?R[p]:0;const cl={G:'#17808c',T:'#b4282f'};
  const lab=`${RN[r]}: ${n?`${n} ${SIDE[p]} birliği`:'birlik yok'}${R.fG?', Göktürk kalesi':''}${R.fT?', Tabgaç kalesi':''}`;
- return`<g class="bg${h?' hd':''}${from===r?' sc':''}" data-r="${r}" transform="translate(${x-88} ${y-46})" ${h?'tabindex="0" role="button"':'role="img"'} aria-label="${lab}"><rect class="pl" width="176" height="92" rx="9"/><path d="M0 9Q0 0 9 0H36V92H9Q0 92 0 83z" fill="${RC[r]}"/><svg x="5" y="32" width="27" height="27" color="#fff" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#r-${r}"/></svg><text x="44" y="29" font-size="24">${RN[r]}</text>${n?`<svg x="44" y="38" width="36" height="47" color="${cl[p]}"><use href="#er"/></svg><text x="86" y="76" font-size="32" style="fill:${cl[p]}">${n}</text>`:''}${['G','T'].filter(q=>R['f'+q]).map((q,i)=>`<svg x="${138-i*30}" y="38" width="34" height="46" color="${cl[q]}"><use href="#kale"/></svg>`).join('')}</g>`}).join('')}</svg>`}
+ return`<g class="bg${plan?.yerler.includes(r)?' aday':''}${h?' hd':''}${from===r?' sc':''}" data-r="${r}" transform="translate(${x-88} ${y-46})" ${h?'tabindex="0" role="button"':'role="img"'} aria-label="${lab}"><rect class="pl" width="176" height="92" rx="9"/><path d="M0 9Q0 0 9 0H36V92H9Q0 92 0 83z" fill="${RC[r]}"/><svg x="5" y="32" width="27" height="27" color="#fff" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#r-${r}"/></svg><text x="44" y="29" font-size="24">${RN[r]}</text>${n?`<svg x="44" y="38" width="36" height="47" color="${cl[p]}"><use href="#er"/></svg><text x="86" y="76" font-size="32" style="fill:${cl[p]}">${n}</text>`:''}${['G','T'].filter(q=>R['f'+q]).map((q,i)=>`<svg x="${138-i*30}" y="38" width="34" height="46" color="${cl[q]}"><use href="#kale"/></svg>`).join('')}</g>`}).join('')}</svg>`}
 /* --- yol --- */
 function drawTrack(){const yol=yolKonumlari(S),u=S.p.G.track,t=S.p.T.track,pc=n=>n/(GOAL*2)*100+'%',I={coin:'i-yarmak',unit:'i-er',again:'i-tekrar',fort:'i-kale'},H=$('hat');
  if(!H.childElementCount)H.innerHTML=Array(29).fill('<i></i>').join('')+`<b class="at" id="sT" style="color:#1b1a17"><svg viewBox="0 -8 120 94"><use href="#atli" width="120" height="94" y="-8"/></svg></b><b class="tg" id="sTg"><svg viewBox="0 0 110 250"><use href="#tug" width="110" height="250"/></svg></b><b class="at" id="sG" style="color:#0d4756"><svg viewBox="0 -8 120 94"><use href="#atli" width="120" height="94" y="-8"/></svg></b><b class="kur" id="sK" style="color:#f0e8d8"><svg viewBox="0 0 104 64"><use href="#kurt" width="104" height="64"/></svg></b>`;
@@ -48,23 +51,27 @@ function drawTrack(){const yol=yolKonumlari(S),u=S.p.G.track,t=S.p.T.track,pc=n=
 function drawP(p){const P=S.p[p],{f,x}=skills(S,p),r=races(S,p),e=$('o'+p);e.className='op'+(S.turn===p&&!S.win?' sr':'');
  const give=P.cards.map(i=>CARDS[i].give).filter(Boolean),so='HGCBO';
  e.innerHTML=`<header><h2>${esc(names[p])}${net&&me===p?' (sen)':''}</h2><span class="pr" title="Yarmak">${ic('i-yarmak')}${P.coins}</span></header>
- <div class="say"><div><b>${P.track}/14</b>yol</div><div><b>${raceCount(S,p)}/6</b>boy</div><div><b>${present(S,p)}/7</b>bölge</div><div><b>${P.units}</b>yedek er</div></div>
+ <div class="say">${hedefler(S,p).map(rehber.ilerleme).join('')}<div><b>${P.units}</b>yedek er</div></div>
  <div class="sat">${f.sort((a,b)=>so.indexOf(a)-so.indexOf(b)).map(yt).join('')}${x.map(g=>`<span class="vy" title="Her tur biri">${g.map(yt).join('')}</span>`).join('')}${f.length+x.length?'':'<span class="bos">Henüz yeteneği yok.</span>'}</div>
  ${sec('Boylar','6 farklı boy kazandırır',`<div class="boy">${Object.keys(AL).map(a=>`<span class="${r[a]?'var':''}" title="${AL[a]}${r[a]?'':' (yok)'}">${ic('a-'+a)}<em>${AL[a]}${r[a]>1?' ×2':''}</em></span>`).join('')}</div>${has(S,p,'BAS1')?'<p class="bos">Kartal tamgası +1 boy sayılıyor.</p>':''}`)}
  ${P.toks.length?sec('İttifak güçleri','',P.toks.map(t=>`<div class="jt"><b>${AL[TOK[t][0]]}</b> ${TOK[t][1]}</div>`).join('')):''}
- ${give.length?sec('Zincirler','aynı işaretli kart bedava',`<div class="sat">${give.map(g=>`<span class="zc">${ic('c-'+g)}${ZN[g]}</span>`).join('')}</div>`):''}
+ ${give.length?sec('Zincirler','aynı işaretli kart bedava',`<div class="sat">${give.map(g=>`<span class="zc">${ic('c-'+g)}${ZN[g]} → ${Object.values(CARDS).find(c=>c.need===g)?.name||'—'}</span>`).join('')}</div>`):''}
  ${P.lms.length?sec('Yapılar','',`<div class="sat">${P.lms.map(k=>`<span class="et2">${ic('i-kale')}${LM[k].name}</span>`).join('')}</div>`):''}`}
 const sec=(h,s,x)=>`<div class="bl2"><h3>${h}${s?` <small>${s}</small>`:''}</h3>${x}</div>`;
 /* --- karar çubuğu --- */
-function costText(c,p){if(c.chain)return'Zincir sayesinde bedava.';if(!c.total)return'Bedava.';const a=[];if(c.coin)a.push(`${c.coin} yarmak ücret`);if(c.miss)a.push(`eksik ${c.miss} yetenek için ${c.miss} yarmak`);return`${c.total} yarmak tutar${a.length>1||c.miss?` (${a.join(', ')})`:''}. Sende ${S.p[p].coins} var.`}
-function drawBar(){drawBar0();if(WEB&&net&&!net.wait&&!net.link)$('cub').insertAdjacentHTML('beforeend','<p class="uyar">İnternet bağlantısı koptu, yeniden kuruluyor. Hamleler kaybolmaz.</p>')}
+function drawBar(){
+ const b=$('cub');
+ drawBar0();
+ if(!plan&&!S.win&&!S.q.length&&!(net&&(net.wait||net.err)))b.insertAdjacentHTML('afterbegin',rehber.tehdit(S));
+ b.scrollTop=0;
+ if(WEB&&net&&!net.wait&&!net.link)$('cub').insertAdjacentHTML('beforeend','<p class="uyar">İnternet bağlantısı koptu, yeniden kuruluyor. Hamleler kaybolmaz.</p>')}
 function drawBar0(){const B=$('cub'),p=S.turn,n=esc(names[p]);B.className=p;
  if(S.win){B.innerHTML=`<div class="ik"><h2>${winTitle()}</h2><div class="dg"><button class="line" data-a="sonuc">Sonucu gör</button><button class="gold" data-a="yeni">${net?'Rövanş başlat':'Yeni oyun'}</button></div></div>`;return}
  if(net&&net.wait){B.innerHTML=`<h2>Rakip bekleniyor. Oda kodu: ${esc(net.code)}</h2><p>${WEB?'Davet bağlantısını arkadaşına gönder. Katılınca oyun kendiliğinden başlar.':'Arkadaşın bu sayfayı açıp “İki ayrı cihazda” bölümünden odana katılsın.'}</p>${WEB?'<div class="dg"><button class="gold" data-a="davet">Davet bağlantısını gönder</button></div><p id="dvt"></p>':''}`;return}
  if(net&&net.err){B.innerHTML=`<div class="ik"><div><h2>${net.son?'Oda kapandı':'Hamle gönderilemedi'}</h2><p>${esc(net.err)}</p></div><div class="dg">${net.son?'':'<button class="gold" data-a="gonder">Yeniden gönder</button>'}</div></div>`;return}
  if(!myTurn()){B.innerHTML=`<h2>Sıra ${n} oyuncusunda</h2>`;return}
  const t=S.q[0];
- if(t){const ch=choices(S),sk=canSkip(S)?`<button class="line" data-a="gec">Bu etkiyi geç</button>`:'',bt=(v,l)=>`<button class="line" data-c="${v}">${l}</button>`,H=(h,s='')=>`<h2>${n}: ${h}</h2>${s?`<p>${s}</p>`:''}`,more=S.q.filter(q=>q.k===t.k).length;
+ if(t){const ch=choices(S),sk=canSkip(S)?`<button class="line" data-a="gec">Bu etkiyi geç</button>`:'',bt=(v,l)=>`<button class="line" data-c="${v}">${l}${rehber.karar(S,v)}</button>`,H=(h,s='')=>`<h2>${n}: ${h}</h2>${s?`<p>${s}</p>`:''}`,more=S.q.filter(q=>q.k===t.k).length;
   if(t.k==='put')B.innerHTML=H(`${Math.min(t.n,S.p[p].units)} birliği nereye koyuyorsun?`)+`<div class="dg">${ch.map(r=>bt(r,RN[r])).join('')}${sk}</div>`;
   else if(t.k==='kill')B.innerHTML=H('hangi bölgeden 1 düşman birliği kaldırıyorsun?')+`<div class="dg">${ch.map(r=>bt(r,`${RN[r]} (${S.reg[r][opp(p)]})`)).join('')}${sk}</div>`;
   else if(t.k==='raze')B.innerHTML=H('hangi düşman kalesini yıkıyorsun?')+`<div class="dg">${ch.map(r=>bt(r,RN[r])).join('')}${sk}</div>`;
@@ -74,9 +81,7 @@ function drawBar0(){const B=$('cub'),p=S.turn,n=esc(names[p]);B.className=p;
   else if(t.k==='grey'||t.k==='revive')B.innerHTML=H(t.k==='grey'?'rakibin hangi gri kartı atılsın?':'ıskartadan bedava oynayacağın kartı seç')+`<div class="sc2">${ch.slice().sort().map(i=>`<button data-c="${i}"><b>${CARDS[i].name}</b>${CN[CARDS[i].col]}. ${say(CARDS[i])}</button>`).join('')}</div><div class="dg">${sk}</div>`;
   else if(t.k==='pick')B.innerHTML=H('bir etki seç',`${more} seçimin var.`)+`<div class="dg">${ch.map(x=>bt(x,{kill:'1 düşman birliği kaldır',rob:'Rakipten 1 yarmak eksilt',move:'1 hareket yap'}[x])).join('')}${sk}</div>`;
   return}
- if(sel&&sel.k){const L=LM[sel.k],c=lmCost(S,p,sel.k);B.innerHTML=`<div class="ik"><div><h2>${L.name}</h2><p>${lmSay(L)}. ${costText(c,p)}</p></div><div class="dg"><button class="gold" data-a="kur" ${c.total>S.p[p].coins?'disabled':''}>Yapıyı kur${c.total?` (${c.total})`:''}</button><button class="line" data-a="kapa">Vazgeç</button></div></div>`;return}
- if(sel){const C=CARDS[S.lay[sel.i].id],fr=isFree(S,sel.i),c=cardCost(S,p,C.id),z=(C.give?` “${ZN[C.give]}” işareti taşır.`:'')+(C.need&&!c.chain?` “${ZN[C.need]}” işaretin olsa bedavaydı.`:'');
-  B.innerHTML=`<div class="ik"><div><h2>${C.name}</h2><p>${say(C)} ${costText(c,p)}${z}${fr?'':' Üstü örtülü, henüz alınamaz.'}</p></div><div class="dg">${fr?`<button class="gold" data-a="oyna" ${c.total>S.p[p].coins?'disabled':''}>Kartı oyna${c.total?` (${c.total})`:''}</button><button class="line" data-a="sat">Sat, ${sellValue(S,p)} yarmak al</button>`:''}<button class="line" data-a="kapa">Vazgeç</button></div></div>`;return}
+ if(plan){B.innerHTML=rehber.secili(S,plan);return}
  const l=S.log.filter(x=>x[0]===opp(p)&&/oynadı|sattı|kurdu/.test(x[1])).at(-1);B.innerHTML=`<h2>${n}, sıra sende. Açık bir kart ya da yapı seç.</h2>${l?`<p>Son hamle: ${esc(names[l[0]])} ${esc(l[1])}</p>`:''}`}
 const WHY={yol:p=>p==='G'?'Tuğ Ötüken’e dikildi.':'Kara Atlılar ulağı yakaladı ve tuğu ele geçirdi.',boy:()=>'Altı boy tek tuğ altında toplandı.',fetih:()=>'Yedi bölgenin tamamına birlik yerleştirildi.',bolge:()=>`Bölgeler: ${SIDE.G} ${S.win.g}, ${SIDE.T} ${S.win.t}.`};
 const winTitle=()=>S.win.p?`${esc(names[S.win.p])} kazandı. ${WHY[S.win.by](S.win.p)}`:`Zafer paylaşıldı. ${WHY.bolge()}`;
@@ -113,6 +118,8 @@ function macSonu(){
  sonZaman=setTimeout(()=>{if(S===mac&&S.win&&!$('son').open)sonucGoster()},d3()?1800:950);
 }
 function draw(){if(!S)return;
+ if($('onizleme').open)$('onizleme').close();
+ plan=kararAni()?tahmin(S,sel):null;
  sohbet.oda(WEB&&net&&!net.son?net.code:null,me,!!net?.wait);$('giris').hidden=true;$('oyun').hidden=false;
  $('bol').innerHTML=`${S.ch}. bölüm<span>: ${['','On Yedi Er','Yetmiş Er','Yedi Yüz Er'][S.ch]}</span>${net?`, oda ${esc(net.code)}`:''}`;$('geri').hidden=!!net;$('geri').disabled=!hist.length;
  stage();drawP('G');drawP('T');drawBar();if(d3())draw3();else{drawTrack();drawCards();drawLm();drawMap()}
@@ -140,13 +147,13 @@ function mini(p){
  const tribes=Object.keys(AL).map(a=>'<span class="bt'+(r[a]?' v':'')+'" title="'+AL[a]+'">'+ic('a-'+a)+'</span>').join('');
  const chain=g.map(c=>'<span class="zt" title="Zincir: '+ZN[c]+'">'+ic('c-'+c)+'</span>').join('');
  const summary=g.length?'<span class="zTop" title="'+g.map(c=>ZN[c]).join(', ')+'"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="M9 14l6-6M8 10l-3 3a4 4 0 005.7 5.7l3-3M16 14l3-3a4 4 0 00-5.7-5.7l-3 3"/></svg>'+g.length+'</span>':'';
- const stat=(s,n,d)=>'<span>'+s+' <b>'+n+'/'+d+'</b></span>';
+
  e.className='mini'+(active?' sr':'');
  const benim=net&&me===p;
  e.setAttribute('aria-label',names[p]+(benim?' (sen)':'')+' ayrıntıları, '+P.coins+' yarmak'+(active?', sıra bu oyuncuda':''));
  e.innerHTML='<span class="m1"><span class="arma'+(benim?' benim':'')+'" aria-hidden="true"></span><span class="ad">'+esc(names[p])+'</span>'+
   '<span class="pr" title="Yarmak">'+ic('i-yarmak')+P.coins+'</span></span>'+
-  '<span class="m2">'+stat('Yol',P.track,14)+stat('Boy',raceCount(S,p),6)+stat('Bölge',present(S,p),7)+'</span>'+
+  '<span class="m2">'+hedefler(S,p).map(rehber.ilerleme).join('')+'</span>'+
   '<span class="m4">'+tribes+chain+summary+'</span><span class="m3">'+fixed+choices+'</span>';
 }
 function detay(){const d=$('detay');d.innerHTML=`<button class="line kp" data-kapat>Kapat</button><h2>Oyuncular</h2><p style="margin-bottom:12px">${$('bol').innerHTML} · Ulak ile Kara Atlılar arasındaki mesafe ${yolKonumlari(S).ara} adım.</p><div class="oy"><section class="op gok" style="--ob:#17707c">${$('oG').innerHTML}</section><section class="op" style="--ob:#7d1b21">${$('oT').innerHTML}</section></div><h2 style="margin-top:18px">Oyun günlüğü</h2><ol>${$('gl').innerHTML}</ol>`;d.showModal()}
@@ -165,7 +172,7 @@ function draw3(){
    seenQ='g';
   }else if(seenQ!=='bolge')seenQ='g';
  }
- gz();V.sync(S,{my:myTurn()&&!(net&&(net.wait||net.err)),sel,hot:hots(),from})}
+ gz();V.sync(S,{my:myTurn()&&!(net&&(net.wait||net.err)),sel:sel?.masada?null:sel,hot:hots(),from,plan})}
 const setG=v=>{want3=v;try{localStorage.setItem('otuken-gor',v?'3b':'sade')}catch(e){}$('v3').setAttribute('aria-pressed',v);$('v2').setAttribute('aria-pressed',!v)};$('v3').onclick=()=>setG(true);$('v2').onclick=()=>setG(false);setG(want3);
 $('gor').onclick=()=>{setG(!want3);sel=from=null;draw()};
 function drop3(){if(V)V.stop();V=null;cnv&&cnv.remove();if(S)draw()}
@@ -182,8 +189,9 @@ function local(n,s){net=null;me=null;names=n;S=s||newGame();hist=[];sel=from=nul
 const dec=c=>{from=null;go(()=>decide(S,c))};
 function region(r){const t=S.q[0];if(!t||!myTurn())return;const ch=choices(S);if(t.k==='move'){if(from){if(ch.includes(from+'>'+r))dec(from+'>'+r);else{from=ch.some(x=>x.startsWith(r))&&r!==from?r:null;draw()}}else if(ch.some(x=>x.startsWith(r))){from=r;draw()}}else if(['put','kill','raze'].includes(t.k)&&ch.includes(r))dec(r)}
 document.addEventListener('click',e=>{const q=s=>e.target.closest(s);let b;
+ if(q('[data-incele]'))return rehber.incele(S,plan);
  if(q('[data-kural]'))return $('kural').showModal();if(q('[data-kapat]'))return q('dialog').close();if(e.target.tagName==='DIALOG')return e.target.close();
- if(b=q('[data-g]')){if(sel&&b.dataset.g==='harita'){sel=null;draw()}V.setView(b.dataset.g);return gz()}if(q('[data-detay]'))return detay();
+ if(b=q('[data-g]')){if(sel){sel.masada=true;draw()}V.setView(b.dataset.g);return gz()}if(q('[data-detay]'))return detay();
  if(b=q('[data-k]')){if(S.q.length||S.win)return;const i=+b.dataset.k;sel=sel&&sel.i===i?null:{i};return draw()}
  if(b=q('[data-l]')){if(S.q.length||S.win)return;sel=sel&&sel.k===b.dataset.l?null:{k:b.dataset.l};return draw()}
  if(b=q('[data-r]'))return region(b.dataset.r);if(b=q('[data-f]')){from=b.dataset.f;return draw()}if(b=q('[data-c]'))return dec(b.dataset.c);

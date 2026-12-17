@@ -6,6 +6,14 @@
 
 Depoyu indirdikten sonra kökteki `index.html` dosyasını açın. Aynı ekranda oyun için sunucu gerekmez. Görsel ve ses dosyaları için `masa/` klasörü ve `three.min.js` sayfanın yanında kalmalıdır.
 
+## Hamle önizlemesi
+
+Sıra sendeyken yeşil tik ücretsiz kartları, turkuaz zincir elindeki bir kart sayesinde ücretsiz oynayabileceklerini gösterir. Altın ve kırmızı sayılar toplam yarmak bedelidir. Kırmızı, kesenin yetmediğini belirtir.
+
+Açık bir kart ya da yapı seçip **Önizle** düğmesine dokun. Bölge seçeneklerini karşılaştırabilir, çarpışma sonrası birlikleri ve kese değişimini görebilirsin. Birden fazla karar gerektiren hamlelerde hesap bir sonraki seçime kadar ilerler. Kapalı kartların yalnızca konumları gösterilir.
+
+Oyuncu panellerinde yol, boy ve bölge hedefleri yer alır. Zafere iki adım, bir boy veya bir bölge kaldığında çıkan uyarıyı **Kurallar** ekranından kapatabilirsin.
+
 ## Oyun ekranı
 
 Üst çubuktaki dört köşe düğmesi tam ekranı açar ve kapatır. Tarayıcı tam ekrana izin vermezse odak modu ikincil düğmeleri gizler. Yatay telefonda oyuncular ve hamleler masanın sağında yer alır. Ayrıntılar için oyuncu paneline dokunun.
@@ -30,6 +38,7 @@ Node.js 20 veya daha yeni bir sürümle depo kökünden çalıştırın.
 
 ```sh
 node otuken-yolu-kaynak/derle.js --yerel
+node otuken-yolu-kaynak/test/strateji.js
 node otuken-yolu-kaynak/test/kurallar.js
 ```
 

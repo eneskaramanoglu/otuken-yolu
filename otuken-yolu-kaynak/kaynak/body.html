@@ -138,11 +138,15 @@ dialog .line{color:var(--kok)}.kp{position:sticky;top:0;float:right}
 <details id="gun"><summary>Oyun günlüğü</summary><ol id="gl"></ol></details>
 <section id="cub" aria-live="polite"></section>
 </main>
+<dialog id="onizleme" aria-labelledby="incele-ad"></dialog>
 <dialog id="kural"><button class="line kp" data-kapat>Kapat</button><h2>Nasıl oynanır?</h2>
 <p>Üç bölüm oynanır. Sıra sendeyken ya <b>açık bir kart</b> alırsın ya da <b>bir yapı</b> kurarsın. İlk hamle Tabgaç’ındır.</p>
 <p>3B masada bir karta dokununca kart büyür; haritadaki seçimleri doğrudan bölgeye dokunarak da yaparsın. Oyuncu kutusuna dokununca bütün ayrıntılar açılır. Cihazın zorlanırsa “Sade” düğmesiyle düz görünüme geçebilirsin.</p>
 <h3>Üç zaferden biri oyunu hemen bitirir</h3><ul><li><b>Yol:</b> Ulak 14 adımda Ötüken’e varırsa Göktürk, Kara Atlılar 14 adımda ulağı yakalarsa Tabgaç kazanır. Ulak ilerleyince atlılar da onunla kayar; ara yalnızca kapanır.</li><li><b>Boylar:</b> 6 farklı boyu yanına çek.</li><li><b>Fetih:</b> 7 bölgenin hepsinde birliğin ya da kalen olsun.</li></ul><p>Kimse başaramazsa 3. bölümün sonunda en çok bölgede bulunan kazanır.</p>
 <h3>Kart almak</h3><p>Üstü başka kartla örtülmeyen kart açıktır. Kartı oynarsın ya da satıp bölüm sayısı kadar yarmak alırsın (1, 2, 3). Eksik her yetenek için 1 yarmak ödersin. Sağ üstünde bir işaret taşıyan kartın varsa, aynı işareti isteyen kart sana bedavadır.</p>
+<h3>Maliyet ve önizleme</h3>
+<p>Yeşil tik ücretsiz kartları, turkuaz zincir ise elindeki başka bir kart sayesinde ücretsiz oynanabilen kartları gösterir. Altın sayı yarmak bedelidir. Kırmızı sayı, bedelin kesendeki yarmaktan yüksek olduğunu belirtir. Bir kart ya da yapı seçip <b>Önizle</b> düğmesine dokun. Bölge seçeneklerini hamle yapmadan karşılaştırabilirsin.</p>
+<label class="uyari-ayar"><input type="checkbox" id="tehlike" checked> Zafere yaklaşan oyuncular için uyarı göster</label>
 <h3>Yetenekler</h3><div class="sat" id="kyt"></div>
 <h3>Kart renkleri</h3><ul><li><b>Gri:</b> kalıcı yetenek verir. “/” varsa her tur yalnızca birini kullanırsın.</li><li><b>Sarı:</b> yarmak verir.</li><li><b>Mavi:</b> yolda ilerletir.</li><li><b>Yeşil:</b> boy damgası verir. Aynı boydan 2 damga, o boyun 2 jetonundan birini seçtirir. İlk kez 3 farklı damgaya ulaşınca da üç boyun birer jetonundan birini seçersin.</li><li><b>Kırmızı:</b> gösterilen iki bölgeden birine birlik koyar.</li><li><b>Mor:</b> yalnızca 3. bölümde; birlik yürütür, düşman birliği kaldırır, rakibin yarmağını eksiltir.</li></ul>
 <h3>Savaş</h3><p>İki tarafın birlikleri aynı bölgede kalamaz: birer birer karşılıklı eksilirler. Kaleler savaşa girmez; iki taraf aynı bölgede kale ve birlikle bulunabilir.</p>

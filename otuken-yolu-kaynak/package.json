@@ -2,6 +2,6 @@
   "name": "otuken-yolu",
   "version": "1.0.0",
   "private": true,
-  "scripts": { "derle": "node derle.js", "test": "node test/kurallar.js", "test:oda": "node test/iki-oyuncu.js", "test:ses": "node test/konus.js" },
+  "scripts": { "derle": "node derle.js", "test": "node test/strateji.js && node test/kurallar.js", "test:oda": "node test/iki-oyuncu.js", "test:ses": "node test/konus.js" },
   "devDependencies": { "@vercel/functions": "4.0.1", "esbuild": "0.28.2", "playwright": "^1.50.0", "three": "0.160.1" }
 }

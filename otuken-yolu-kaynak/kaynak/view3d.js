@@ -108,7 +108,7 @@ function face(id){
 function drawArt(id){const sz=R.getSize(new T.Vector2),q=Math.min(1,canvas.width/CW,canvas.height/(CH*.555)),w=Math.floor(CW*q),h=Math.floor(CH*.555*q);if(w<60||h<60)return;art.set(id);const cu=art.cam;cu.aspect=w/h;cu.updateProjectionMatrix();const au=R.shadowMap.autoUpdate;R.shadowMap.autoUpdate=true;R.setScissorTest(true);R.setViewport(0,0,w/PR,h/PR);R.setScissor(0,0,w/PR,h/PR);R.setRenderTarget(null);R.render(art.scene,cu);ax.drawImage(canvas,0,canvas.height-h,w,h,0,0,ac.width,ac.height);R.setScissorTest(false);R.setViewport(0,0,sz.x,sz.y);R.shadowMap.autoUpdate=au;const f=faces[id];if(f){f.x.clearRect(0,0,CW,CH);paint(id,f.x,ac);f.t.needsUpdate=true}R.shadowMap.needsUpdate=true}
 function mkCard(id,up){const g=new T.Group,f=new T.Mesh(fG,new T.MeshBasicMaterial({map:up?face(id).t:backs[+id[0]],toneMapped:false})),b=new T.Mesh(fG,new T.MeshBasicMaterial({map:backs[+id[0]],toneMapped:false})),e=new T.Mesh(eG,eM),h=new T.Mesh(gG,gMt);f.position.z=.0215;b.rotation.y=Math.PI;b.position.z=-.0215;h.position.z=-.024;h.visible=false;e.castShadow=true;g.add(f,b,e,h);g.userData={f,b,h,e};return g}
 /* --- yapı levhaları --- */
-const tiles={};
+const tiles={},isaret=masaIsaretleri({T,cv,tex,M,gM,to,calm});
 const tilePlane=new T.PlaneGeometry(3.9,2.18),tileEdge=new T.BoxGeometry(3.84,.108,2.12);
 const tileRim=new T.MeshStandardMaterial({color:'#8c4c24',roughness:.59});
 function mkTile(k){
@@ -189,7 +189,7 @@ function sync(S,o){const first=!last;let origin=null;last={S,o};const s2=S.lay.m
   if(L.gone){
    if(c&&!c.gone){
     const g=c.g,side=S.p.G.cards.includes(L.id)?'G':S.p.T.cards.includes(L.id)?'T':null;
-    c.gone=true;c.sel=false;g.userData.h.visible=false;
+    c.gone=true;c.sel=false;g.userData.h.visible=false;isaret.fiyat(g,null);
     g.userData.e.castShadow=false;
     origin=g.position.clone();
     // Oynanan kart kendi oyuncusuna gider, satılan kart yerinde kapanır.
@@ -206,11 +206,13 @@ function sync(S,o){const first=!last;let origin=null;last={S,o};const s2=S.lay.m
    return
   }
   if(!c||c.gone){const g=mkCard(L.id,L.up);S3.add(g);for(const m of[g.userData.f,g.userData.b])m.userData.card=i;c=cards[i]={g,up:L.up};rest(i,0)}
-  const fr=isFree(S,i),on=fr&&L.up&&o.my&&!S.q.length&&!S.win,sel=!!(o.sel&&o.sel.i===i);c.on=on;if(L.up&&!c.up){c.up=true;c.g.userData.f.material.map=face(L.id).t;rest(i,.57,{arc:1.26,delay:.16,tilt:L.x<0?-.12:.12})}else if(!L.up&&c.up){c.up=false;rest(i,.4)}else if(sel!==!!c.sel)rest(i,.39,{arc:.4,tilt:sel?.064:-.08});c.sel=sel;c.g.userData.e.castShadow=!sel;c.g.userData.f.material.color.set(fr||sel?'#ffffff':'#bebbb5');c.g.userData.h.visible=on&&!sel});
+  const fr=isFree(S,i),on=fr&&L.up&&o.my&&!S.q.length&&!S.win,sel=!!(o.sel&&o.sel.i===i);c.on=on;if(L.up&&!c.up){c.up=true;c.g.userData.f.material.map=face(L.id).t;rest(i,.57,{arc:1.26,delay:.16,tilt:L.x<0?-.12:.12})}else if(!L.up&&c.up){c.up=false;rest(i,.4)}else if(sel!==!!c.sel)rest(i,.39,{arc:.4,tilt:sel?.064:-.08});c.sel=sel;c.g.userData.e.castShadow=!sel;c.g.userData.f.material.color.set(fr||sel?'#ffffff':'#bebbb5');const aday=o.plan?.acilacak.includes(i);
+  isaret.kart(c.g,on&&!sel?bedel(S,S.turn,L.id):null,aday,!sel&&o.plan?.i===i,L.up);
+ });
  /* levhalar */
  for(const k in tiles)if(!S.lmFace.includes(k)){
   const g=tiles[k],q=reg[LM[k].reg];
-  delete tiles[k];g.userData.lm=null;
+  delete tiles[k];g.userData.lm=null;isaret.fiyat(g,null);
   g.children.forEach(m=>{m.userData.lm=null});
   const built=S.p.G.lms.includes(k)||S.p.T.lms.includes(k);
   if(built)origin=g.getWorldPosition(new T.Vector3());
@@ -226,6 +228,7 @@ function sync(S,o){const first=!last;let origin=null;last={S,o};const s2=S.lay.m
   }else if(g.userData.sel!==sel||g.userData.index!==i)to(g,target,.36);
   Object.assign(g.userData,{sel,index:i,on:o.my&&!S.q.length&&!S.win});
   g.userData.bs.castShadow=!sel;
+  isaret.fiyat(g,!sel&&g.userData.on?bedel(S,S.turn,null,k):null,true);
  });
  /* birlikler */
  for(const p of'GT'){const from=[],add=[];for(const r of REG){const a=reg[r].u[p],n=S.reg[r][p];while(a.length>n)from.push([r,a.pop()]);for(let i=a.length;i<n;i++)add.push(r)}
@@ -263,7 +266,15 @@ function sync(S,o){const first=!last;let origin=null;last={S,o};const s2=S.lay.m
   }else if(q.b&&Math.abs((tw.get(q.b)?.s??q.b.scale.x)-scale)>.001){
    to(q.b,{p:V(q.x,q.y,q.z-.52),s:scale},.4);
   }
-  const n=R0.G||R0.T,h=hot.includes(r);label(r,n,R0.G?'G':'T',h);q.ring.visible=h||o.from===r;q.ring.material=o.from===r?ringS:ringM}
+  const n=R0.G||R0.T,h=hot.includes(r),aday=o.plan?.yerler.includes(r);
+  label(r,n,R0.G?'G':'T',h||aday);
+  q.ring.visible=!!(h||aday||o.from===r);
+  q.ring.material=aday||o.from===r?ringS:ringM;
+  const secim=o.plan?.secenek.find(x=>x.r===r);
+  const adet=aday&&o.plan.sonra.q[0]?.k==='put'?secim?.sayi:
+   h&&S.q[0]?.k==='put'?Math.min(S.q[0].n,S.p[S.turn].units):h&&o.from?1:0;
+  isaret.asker(q,S.turn,adet);
+ }
  /* yol */
  const yol=yolKonumlari(S),u=S.p.G.track;
  nd.forEach((q,n)=>{

@@ -12,6 +12,14 @@ Depoyu indirdikten sonra kökteki `index.html` dosyasını açın. Aynı ekranda
 
 İki cihazda maç bittiğinde her oyuncu kendi sonucunu görür. Aynı ekranda iki tarafın sonucu birlikte gösterilir. **Tahtaya bak** ile son konumu inceleyebilir, **Sonucu gör** ile geri dönebilirsiniz.
 
+## Bas konuş
+
+İki oyuncu odaya girdiğinde üstte mikrofon simgesi görünür. İkiniz de **Sohbete katıl** seçeneğine dokunun. Bağlantı kurulunca mikrofon düğmesini veya klavyede **V** tuşunu basılı tutarak konuşun. İlk kullanımda mikrofon iznini verdikten sonra gerekirse tekrar basın. Ok düğmesinden sohbeti kapatabilirsiniz.
+
+Mikrofon bırakıldığında veya pencere odağı kaybettiğinde kapanır. Konuşma sırasında müzik kısılır. Ses doğrudan tarayıcılar arasında WebRTC ile iletilir. Oyun sunucusu ses kaydetmez. Bağlantı bilgileri iki oyuncu için 90 saniyelik geçici bir alanda tutulur. Bağlantı kurulurken Cloudflare STUN kullanılır ve diğer oyuncu IP adresinizi görebilir. HTTPS veya localhost gerekir. Doğrudan bağlantıya izin vermeyen ağlarda ses çalışmayabilir.
+
+`otuken-yolu-kaynak` dizininde bağımlılıkları yükledikten sonra `npm run derle` ve `npm run test:ses` ile yapay mikrofon testini çalıştırın. Chromium için Playwright kurulumu veya `CHROME_PATH` ortam değişkeni kullanılabilir.
+
 ## Müzik
 
 Özgün iki dakikalık parça **Tuğun Peşinde**, oyun başlayınca düşük sesle çalar. Menüden parçayı dinleyebilir, masadaki nota düğmesinden sesini değiştirebilirsiniz. Tercih bu tarayıcıda saklanır. Müzik sekme arka plana geçtiğinde durur.

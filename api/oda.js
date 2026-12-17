@@ -1,4 +1,15 @@
+var __defProp = Object.defineProperty;
+var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
 var __getOwnPropNames = Object.getOwnPropertyNames;
+var __hasOwnProp = Object.prototype.hasOwnProperty;
+var __esm = (fn, res, err) => function __init() {
+  if (err) throw err[0];
+  try {
+    return fn && (res = (0, fn[__getOwnPropNames(fn)[0]])(fn = 0)), res;
+  } catch (e) {
+    throw err = [e], e;
+  }
+};
 var __commonJS = (cb, mod) => function __require() {
   try {
     return mod || (0, cb[__getOwnPropNames(cb)[0]])((mod = { exports: {} }).exports, mod), mod.exports;
@@ -6,34 +17,75 @@ var __commonJS = (cb, mod) => function __require() {
     throw mod = 0, e;
   }
 };
+var __export = (target, all) => {
+  for (var name in all)
+    __defProp(target, name, { get: all[name], enumerable: true });
+};
+var __copyProps = (to, from, except, desc) => {
+  if (from && typeof from === "object" || typeof from === "function") {
+    for (let key of __getOwnPropNames(from))
+      if (!__hasOwnProp.call(to, key) && key !== except)
+        __defProp(to, key, { get: () => from[key], enumerable: !(desc = __getOwnPropDesc(from, key)) || desc.enumerable });
+  }
+  return to;
+};
+var __toCommonJS = (mod) => __copyProps(__defProp({}, "__esModule", { value: true }), mod);
 
-// ../../../tmp/f/node_modules/@vercel/functions/get-context.js
+// sunucu/ses.js
+var ses_exports = {};
+__export(ses_exports, {
+  ses: () => ses
+});
+async function ses(b, surum, oku2, yaz2) {
+  if (!Array.isArray(surum) || !surum[1] || !surum[2]) return { yok: 1 };
+  const [, g, t] = surum;
+  if (b.tok !== g && b.tok !== t) return { dolu: 1 };
+  const taraf = b.tok === g ? "G" : "T";
+  const hata = { hata: "istek" };
+  if (b.taraf !== taraf || g === t || typeof b.kod !== "string") return hata;
+  const hash = await crypto.subtle.digest("SHA-256", new TextEncoder().encode([b.kod, g, t].join(":")));
+  const anahtar = "ses:" + Array.from(new Uint8Array(hash), (x) => x.toString(16).padStart(2, "0")).join("") + ":";
+  if (b.paket !== void 0) {
+    const { id, hedef, sdp } = b.paket || {};
+    if (!kimlik(id) || typeof sdp !== "string" || sdp.length > 24e3 || (sdp === "" ? hedef !== "" : !kimlik(hedef) || !sdp.startsWith("v=0") || !/^m=audio /m.test(sdp) || /^m=(?!audio |application )/m.test(sdp))) return hata;
+    await yaz2(anahtar + taraf, { id, hedef, sdp }, 90);
+  }
+  return { karsi: await oku2(anahtar + (taraf === "G" ? "T" : "G")) || null };
+}
+var kimlik;
+var init_ses = __esm({
+  "sunucu/ses.js"() {
+    kimlik = (s) => typeof s === "string" && /^[a-f0-9]{32}$/.test(s);
+  }
+});
+
+// node_modules/@vercel/functions/get-context.js
 var require_get_context = __commonJS({
-  "../../../tmp/f/node_modules/@vercel/functions/get-context.js"(exports2, module2) {
+  "node_modules/@vercel/functions/get-context.js"(exports2, module2) {
     "use strict";
-    var __defProp = Object.defineProperty;
-    var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
+    var __defProp2 = Object.defineProperty;
+    var __getOwnPropDesc2 = Object.getOwnPropertyDescriptor;
     var __getOwnPropNames2 = Object.getOwnPropertyNames;
-    var __hasOwnProp = Object.prototype.hasOwnProperty;
-    var __export = (target, all) => {
+    var __hasOwnProp2 = Object.prototype.hasOwnProperty;
+    var __export2 = (target, all) => {
       for (var name in all)
-        __defProp(target, name, { get: all[name], enumerable: true });
+        __defProp2(target, name, { get: all[name], enumerable: true });
     };
-    var __copyProps = (to, from, except, desc) => {
+    var __copyProps2 = (to, from, except, desc) => {
       if (from && typeof from === "object" || typeof from === "function") {
         for (let key of __getOwnPropNames2(from))
-          if (!__hasOwnProp.call(to, key) && key !== except)
-            __defProp(to, key, { get: () => from[key], enumerable: !(desc = __getOwnPropDesc(from, key)) || desc.enumerable });
+          if (!__hasOwnProp2.call(to, key) && key !== except)
+            __defProp2(to, key, { get: () => from[key], enumerable: !(desc = __getOwnPropDesc2(from, key)) || desc.enumerable });
       }
       return to;
     };
-    var __toCommonJS = (mod) => __copyProps(__defProp({}, "__esModule", { value: true }), mod);
+    var __toCommonJS2 = (mod) => __copyProps2(__defProp2({}, "__esModule", { value: true }), mod);
     var get_context_exports = {};
-    __export(get_context_exports, {
+    __export2(get_context_exports, {
       SYMBOL_FOR_REQ_CONTEXT: () => SYMBOL_FOR_REQ_CONTEXT,
       getContext: () => getContext
     });
-    module2.exports = __toCommonJS(get_context_exports);
+    module2.exports = __toCommonJS2(get_context_exports);
     var SYMBOL_FOR_REQ_CONTEXT = /* @__PURE__ */ Symbol.for("@vercel/request-context");
     function getContext() {
       const fromSymbol = globalThis;
@@ -42,32 +94,32 @@ var require_get_context = __commonJS({
   }
 });
 
-// ../../../tmp/f/node_modules/@vercel/functions/cache/in-memory-cache.js
+// node_modules/@vercel/functions/cache/in-memory-cache.js
 var require_in_memory_cache = __commonJS({
-  "../../../tmp/f/node_modules/@vercel/functions/cache/in-memory-cache.js"(exports2, module2) {
+  "node_modules/@vercel/functions/cache/in-memory-cache.js"(exports2, module2) {
     "use strict";
-    var __defProp = Object.defineProperty;
-    var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
+    var __defProp2 = Object.defineProperty;
+    var __getOwnPropDesc2 = Object.getOwnPropertyDescriptor;
     var __getOwnPropNames2 = Object.getOwnPropertyNames;
-    var __hasOwnProp = Object.prototype.hasOwnProperty;
-    var __export = (target, all) => {
+    var __hasOwnProp2 = Object.prototype.hasOwnProperty;
+    var __export2 = (target, all) => {
       for (var name in all)
-        __defProp(target, name, { get: all[name], enumerable: true });
+        __defProp2(target, name, { get: all[name], enumerable: true });
     };
-    var __copyProps = (to, from, except, desc) => {
+    var __copyProps2 = (to, from, except, desc) => {
       if (from && typeof from === "object" || typeof from === "function") {
         for (let key of __getOwnPropNames2(from))
-          if (!__hasOwnProp.call(to, key) && key !== except)
-            __defProp(to, key, { get: () => from[key], enumerable: !(desc = __getOwnPropDesc(from, key)) || desc.enumerable });
+          if (!__hasOwnProp2.call(to, key) && key !== except)
+            __defProp2(to, key, { get: () => from[key], enumerable: !(desc = __getOwnPropDesc2(from, key)) || desc.enumerable });
       }
       return to;
     };
-    var __toCommonJS = (mod) => __copyProps(__defProp({}, "__esModule", { value: true }), mod);
+    var __toCommonJS2 = (mod) => __copyProps2(__defProp2({}, "__esModule", { value: true }), mod);
     var in_memory_cache_exports = {};
-    __export(in_memory_cache_exports, {
+    __export2(in_memory_cache_exports, {
       InMemoryCache: () => InMemoryCache
     });
-    module2.exports = __toCommonJS(in_memory_cache_exports);
+    module2.exports = __toCommonJS2(in_memory_cache_exports);
     var InMemoryCache = class {
       constructor() {
         this.cache = {};
@@ -110,32 +162,32 @@ var require_in_memory_cache = __commonJS({
   }
 });
 
-// ../../../tmp/f/node_modules/@vercel/functions/cache/build-client.js
+// node_modules/@vercel/functions/cache/build-client.js
 var require_build_client = __commonJS({
-  "../../../tmp/f/node_modules/@vercel/functions/cache/build-client.js"(exports2, module2) {
+  "node_modules/@vercel/functions/cache/build-client.js"(exports2, module2) {
     "use strict";
-    var __defProp = Object.defineProperty;
-    var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
+    var __defProp2 = Object.defineProperty;
+    var __getOwnPropDesc2 = Object.getOwnPropertyDescriptor;
     var __getOwnPropNames2 = Object.getOwnPropertyNames;
-    var __hasOwnProp = Object.prototype.hasOwnProperty;
-    var __export = (target, all) => {
+    var __hasOwnProp2 = Object.prototype.hasOwnProperty;
+    var __export2 = (target, all) => {
       for (var name in all)
-        __defProp(target, name, { get: all[name], enumerable: true });
+        __defProp2(target, name, { get: all[name], enumerable: true });
     };
-    var __copyProps = (to, from, except, desc) => {
+    var __copyProps2 = (to, from, except, desc) => {
       if (from && typeof from === "object" || typeof from === "function") {
         for (let key of __getOwnPropNames2(from))
-          if (!__hasOwnProp.call(to, key) && key !== except)
-            __defProp(to, key, { get: () => from[key], enumerable: !(desc = __getOwnPropDesc(from, key)) || desc.enumerable });
+          if (!__hasOwnProp2.call(to, key) && key !== except)
+            __defProp2(to, key, { get: () => from[key], enumerable: !(desc = __getOwnPropDesc2(from, key)) || desc.enumerable });
       }
       return to;
     };
-    var __toCommonJS = (mod) => __copyProps(__defProp({}, "__esModule", { value: true }), mod);
+    var __toCommonJS2 = (mod) => __copyProps2(__defProp2({}, "__esModule", { value: true }), mod);
     var build_client_exports = {};
-    __export(build_client_exports, {
+    __export2(build_client_exports, {
       BuildCache: () => BuildCache
     });
-    module2.exports = __toCommonJS(build_client_exports);
+    module2.exports = __toCommonJS2(build_client_exports);
     var import_index = require_cache();
     var BuildCache = class {
       constructor({
@@ -291,32 +343,32 @@ var require_build_client = __commonJS({
   }
 });
 
-// ../../../tmp/f/node_modules/@vercel/functions/cache/key-hash.js
+// node_modules/@vercel/functions/cache/key-hash.js
 var require_key_hash = __commonJS({
-  "../../../tmp/f/node_modules/@vercel/functions/cache/key-hash.js"(exports2, module2) {
+  "node_modules/@vercel/functions/cache/key-hash.js"(exports2, module2) {
     "use strict";
-    var __defProp = Object.defineProperty;
-    var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
+    var __defProp2 = Object.defineProperty;
+    var __getOwnPropDesc2 = Object.getOwnPropertyDescriptor;
     var __getOwnPropNames2 = Object.getOwnPropertyNames;
-    var __hasOwnProp = Object.prototype.hasOwnProperty;
-    var __export = (target, all) => {
+    var __hasOwnProp2 = Object.prototype.hasOwnProperty;
+    var __export2 = (target, all) => {
       for (var name in all)
-        __defProp(target, name, { get: all[name], enumerable: true });
+        __defProp2(target, name, { get: all[name], enumerable: true });
     };
-    var __copyProps = (to, from, except, desc) => {
+    var __copyProps2 = (to, from, except, desc) => {
       if (from && typeof from === "object" || typeof from === "function") {
         for (let key of __getOwnPropNames2(from))
-          if (!__hasOwnProp.call(to, key) && key !== except)
-            __defProp(to, key, { get: () => from[key], enumerable: !(desc = __getOwnPropDesc(from, key)) || desc.enumerable });
+          if (!__hasOwnProp2.call(to, key) && key !== except)
+            __defProp2(to, key, { get: () => from[key], enumerable: !(desc = __getOwnPropDesc2(from, key)) || desc.enumerable });
       }
       return to;
     };
-    var __toCommonJS = (mod) => __copyProps(__defProp({}, "__esModule", { value: true }), mod);
+    var __toCommonJS2 = (mod) => __copyProps2(__defProp2({}, "__esModule", { value: true }), mod);
     var key_hash_exports = {};
-    __export(key_hash_exports, {
+    __export2(key_hash_exports, {
       sha256Hex: () => sha256Hex
     });
-    module2.exports = __toCommonJS(key_hash_exports);
+    module2.exports = __toCommonJS2(key_hash_exports);
     var nodeCrypto = globalThis.process?.getBuiltinModule?.("node:crypto");
     var encoder = new TextEncoder();
     function toHex(bytes) {
@@ -335,29 +387,29 @@ var require_key_hash = __commonJS({
   }
 });
 
-// ../../../tmp/f/node_modules/@vercel/functions/cache/index.js
+// node_modules/@vercel/functions/cache/index.js
 var require_cache = __commonJS({
-  "../../../tmp/f/node_modules/@vercel/functions/cache/index.js"(exports2, module2) {
+  "node_modules/@vercel/functions/cache/index.js"(exports2, module2) {
     "use strict";
-    var __defProp = Object.defineProperty;
-    var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
+    var __defProp2 = Object.defineProperty;
+    var __getOwnPropDesc2 = Object.getOwnPropertyDescriptor;
     var __getOwnPropNames2 = Object.getOwnPropertyNames;
-    var __hasOwnProp = Object.prototype.hasOwnProperty;
-    var __export = (target, all) => {
+    var __hasOwnProp2 = Object.prototype.hasOwnProperty;
+    var __export2 = (target, all) => {
       for (var name in all)
-        __defProp(target, name, { get: all[name], enumerable: true });
+        __defProp2(target, name, { get: all[name], enumerable: true });
     };
-    var __copyProps = (to, from, except, desc) => {
+    var __copyProps2 = (to, from, except, desc) => {
       if (from && typeof from === "object" || typeof from === "function") {
         for (let key of __getOwnPropNames2(from))
-          if (!__hasOwnProp.call(to, key) && key !== except)
-            __defProp(to, key, { get: () => from[key], enumerable: !(desc = __getOwnPropDesc(from, key)) || desc.enumerable });
+          if (!__hasOwnProp2.call(to, key) && key !== except)
+            __defProp2(to, key, { get: () => from[key], enumerable: !(desc = __getOwnPropDesc2(from, key)) || desc.enumerable });
       }
       return to;
     };
-    var __toCommonJS = (mod) => __copyProps(__defProp({}, "__esModule", { value: true }), mod);
+    var __toCommonJS2 = (mod) => __copyProps2(__defProp2({}, "__esModule", { value: true }), mod);
     var cache_exports = {};
-    __export(cache_exports, {
+    __export2(cache_exports, {
       HEADERS_VERCEL_CACHE_ITEM_NAME: () => HEADERS_VERCEL_CACHE_ITEM_NAME,
       HEADERS_VERCEL_CACHE_STATE: () => HEADERS_VERCEL_CACHE_STATE,
       HEADERS_VERCEL_CACHE_TAGS: () => HEADERS_VERCEL_CACHE_TAGS,
@@ -365,7 +417,7 @@ var require_cache = __commonJS({
       PkgCacheState: () => PkgCacheState,
       getCache: () => getCache2
     });
-    module2.exports = __toCommonJS(cache_exports);
+    module2.exports = __toCommonJS2(cache_exports);
     var import_get_context = require_get_context();
     var import_in_memory_cache = require_in_memory_cache();
     var import_build_client = require_build_client();
@@ -491,7 +543,8 @@ var require_cache = __commonJS({
   }
 });
 
-// sunucu/oda.src.js
+// sunucu/oda.js
+var { ses: ses2 } = (init_ses(), __toCommonJS(ses_exports));
 var { getCache } = require_cache();
 var TTL = 14 * 86400;
 var c = () => getCache({ namespace: "otuken" });
@@ -522,6 +575,7 @@ async function is(b) {
     return { ok: 1 };
   }
   if (!/^[A-Z]{5}$/.test(b.kod)) return { hata: "istek" };
+  if (b.is === "ses") return ses2(b, await c().get("r:" + b.kod), (k) => c().get(k), (k, v, ttl) => c().set(k, v, { ttl, name: "ses" }));
   if (b.is === "bak") {
     if (!dam(b.dm)) return { hata: "istek" };
     const r = await c().get("r:" + b.kod);

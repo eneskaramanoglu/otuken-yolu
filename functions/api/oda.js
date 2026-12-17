@@ -1,5 +1,6 @@
 // Cloudflare Pages işlevi: iki cihazlı oyunda odayı tutar.
 // Vercel'deki api/oda.js ile aynı kuralları kullanır; veriyi ODA adlı KV alanında saklar.
+import { ses } from '../../otuken-yolu-kaynak/sunucu/ses.js';
 const TTL = 14 * 86400;
 const damga = (d) => d.rev + "." + d.t;
 const tam = Number.isSafeInteger;
@@ -19,10 +20,12 @@ function depo(kv) {
     await kv.put("r:" + d.code, JSON.stringify([damga(d), d.seats.G, d.seats.T]), { expirationTtl: TTL });
     return d;
   }
-  return { oku, surum, yaz };
+  const baglanti = async b => ses(b, await surum(b.kod), k=>kv.get(k,'json'),
+    (k,v,ttl)=>kv.put(k,JSON.stringify(v),{expirationTtl:ttl}));
+  return { oku, surum, yaz, baglanti };
 }
 
-async function is(b, { oku, surum, yaz }) {
+async function is(b, { oku, surum, yaz, baglanti }) {
   if (!b || typeof b !== "object" || !b.tok || !kim(b.tok)) return { hata: "istek" };
   if (b.is === "koy") {
     const d = b.d;
@@ -37,6 +40,7 @@ async function is(b, { oku, surum, yaz }) {
     return { ok: 1 };
   }
   if (!/^[A-Z]{5}$/.test(b.kod)) return { hata: "istek" };
+  if (b.is === "ses") return baglanti(b);
   if (b.is === "bak") {
     if (!dam(b.dm)) return { hata: "istek" };
     const r = await surum(b.kod);

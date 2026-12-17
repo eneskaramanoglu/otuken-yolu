@@ -1,4 +1,5 @@
 // Ötüken Yolu oda sunucusu: odanın son hâlini Vercel Runtime Cache'te tutar.
+const {ses}=require('./ses.js');
 const {getCache}=require('@vercel/functions');
 const TTL=14*86400,c=()=>getCache({namespace:'otuken'});
 const damga=d=>d.rev+'.'+d.t,tam=Number.isSafeInteger,dam=s=>typeof s==='string'&&/^\d{1,9}\.\d{1,16}$/.test(s);
@@ -12,6 +13,7 @@ async function is(b){
   const v=await oku(d.code);if(v){if(!['G','T'].every(p=>v.seats[p]===null||v.seats[p]===d.seats[p]))return{dolu:1};if(damga(v)===damga(d))return{ok:1};if(v.rev>=d.rev)return{d:v}}
   await yaz({code:d.code,t:d.t,rev:d.rev,seats:{G:d.seats.G,T:d.seats.T},names:{G:ad(d.names.G),T:ad(d.names.T)},S:d.S});return{ok:1}}
  if(!/^[A-Z]{5}$/.test(b.kod))return{hata:'istek'};
+ if(b.is==='ses')return ses(b,await c().get('r:'+b.kod),k=>c().get(k),(k,v,ttl)=>c().set(k,v,{ttl,name:'ses'}));
  if(b.is==='bak'){if(!dam(b.dm))return{hata:'istek'};const r=await c().get('r:'+b.kod);if(!Array.isArray(r))return{yok:1};if(r[1]!==b.tok&&r[2]!==b.tok)return{dolu:1};if(r[0]===b.dm)return{ok:1};if(parseInt(r[0])<parseInt(b.dm))return{eski:1};const d=await oku(b.kod);return d?{d}:{yok:1}}
  if(b.is==='gir'){const d=await oku(b.kod);if(!d)return{yok:1};if(d.seats.G===b.tok||d.seats.T===b.tok)return{d};const p=!d.seats.G?'G':!d.seats.T?'T':null;if(!p)return{dolu:1};d.seats[p]=b.tok;d.names[p]=ad(b.ad);d.rev++;d.t=Date.now();return{d:await yaz(d)}}
  return{hata:'istek'}}

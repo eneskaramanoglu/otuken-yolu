@@ -37,7 +37,14 @@
    s.value=allowed?level:0;s.setAttribute('aria-valuetext','%'+s.value);
   }
  }
+ let konusma=false;
+ track.addEventListener('konusma',e=>{
+  if(konusma===e.detail)return;
+  konusma=e.detail;
+  if(allowed&&started&&!retry&&!track.paused)ramp(level/100,180);
+ });
  function ramp(to,ms){
+  if(konusma)to*=.25;
   cancelAnimationFrame(fade);
   const from=track.volume,begin=performance.now();
   function step(now){

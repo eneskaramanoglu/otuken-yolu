@@ -67,7 +67,7 @@ loadImage('susleme','deri').then(im=>{
 const gC=new T.Group,gM=new T.Group,gT=new T.Group,gY=new T.Group;S3.add(gC,gM,gT,gY);
 /* --- harita --- */
 
-const {reg,ringM,ringS,label}=makeSteppe({T,gM,RC,cv,tex,icon,loadImage,wake:()=>wake()});
+const {reg,ringM,ringS,label,terrain,height}=makeSteppe({T,gM,RC,cv,tex,icon,loadImage,wake:()=>wake()});
 /* --- yol --- */
 const {nx,nd,ndT}=makeTrail({T,M,gT,cv,tex,icon,loadImage,wake:()=>wake()});
 const eag=M.toObj(M.eagle());eag.scale.setScalar(.55);eag.traverse(o=>{o.castShadow=false});gT.add(eag);
@@ -132,11 +132,13 @@ function tilePose(i,sel){
 const tileFx=L=>{const m={race:'jeton seç',coin5:'5 yarmak',grey:'gri kart attır',track1:'yolda 1 adım',track2:'yolda 2 adım',revive:'ıskartadan oyna'},h=L.eff.filter(e=>e==='move').length,a=L.eff.filter(e=>m[e]).map(e=>m[e]);if(h)a.push(h+' hareket');const u='kale'+(L.u?` + ${L.u} birlik`:'');return a.length?[u,a.join(', ')]:[u,'']};
 /* --- hareket --- */
 const tw=new Map;let clock=0;const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2,back=t=>{const c=1.4;return 1+(c+1)*Math.pow(t-1,3)+c*Math.pow(t-1,2)};
-function to(o,{p,q,s},d=.5,o2={}){if(calm)d=0;if(!d){p&&o.position.copy(p);q&&o.quaternion.copy(q);s!=null&&o.scale.setScalar(s);tw.delete(o);o2.done&&o2.done();wake();return}tw.set(o,{p0:o.position.clone(),p,q0:o.quaternion.clone(),q,s0:o.scale.x,s,t:-(o2.delay||0),d,arc:o2.arc||0,tilt:o2.tilt||0,e:o2.back?back:ease,done:o2.done});wake()}
+function to(o,{p,q,s},d=.5,o2={}){if(calm)d=0;else if(sunum.hizli){d*=.26;o2={...o2,delay:(o2.delay||0)*.26}}if(!d){p&&o.position.copy(p);q&&o.quaternion.copy(q);s!=null&&o.scale.setScalar(s);tw.delete(o);o2.done&&o2.done();wake();return}tw.set(o,{p0:o.position.clone(),p,q0:o.quaternion.clone(),q,s0:o.scale.x,s,t:-(o2.delay||0),d,arc:o2.arc||0,tilt:o2.tilt||0,e:o2.back?back:ease,done:o2.done});wake()}
 let shadowDirty=true,awake=2;const wake=()=>{awake=3;shadowDirty=true};
 /* --- düzen ve kamera --- */
 let KC=1,land=true,view='genel',size={w:1,h:1};const cam=new T.PerspectiveCamera(19,1,2,200),camS={p:V(0,20,20),l:V(0,0,0)},camT={p:V(0,20,20),l:V(0,0,0)};
 const motion=makeMotion({T,canvas,cam,calm});
+const bozkir=canliBozkir({T,M,gM,reg,terrain,height,cv,tex,calm});
+const savas=savasSahnesi({T,M,gM,reg,cam,motion,calm,wake,gallop});
 const decor=makeDecor({T,cv,tex,loadImage,wake,RC,icon,badge,rr,tileFx}),backs=decor.backs;
 const rugC=new T.Mesh(new T.PlaneGeometry(12.5,9.1),new T.MeshBasicMaterial({map:decor.rugTex,toneMapped:false}));
 rugC.rotation.x=-Math.PI/2;rugC.position.y=.012;gC.add(rugC);
@@ -147,7 +149,7 @@ const roadBack=-8.45;
 let cfg=null;function layout(){land=size.w/size.h>1.12;if(land){KC=1.2;gT.position.set(0,0,roadBack);gT.scale.setScalar(1.02);gC.position.set(-5.85,0,-.1);gM.position.set(7.75,0,-1.55);gM.scale.setScalar(.9);gY.position.set(7.75,0,4.05);gY.scale.setScalar(.91)}else{KC=1;gT.position.set(0,0,-10.25);gT.scale.setScalar(.5);gC.position.set(0,0,-4.35);gM.scale.setScalar(1);gY.scale.setScalar(1);gY.position.set(0,0,1.65);gM.position.set(0,0,7.4)}gC.scale.setScalar(KC);if(land)gC.position.x=-13.35+12.5*KC/2
  cfg={genel:land?[-13.4,13.45,roadBack-1.89,5.4]:[-6.35,6.35,-11.1,11.8],harita:[gM.position.x-6.48*gM.scale.x,gM.position.x+6.48*gM.scale.x,gM.position.z-4.38*gM.scale.x,gM.position.z+4.38*gM.scale.x],kartlar:[gC.position.x-6.3*KC,gC.position.x+6.3*KC,land?gC.position.z-4.5*KC:-11.1,land?gC.position.z+4.5*KC:gY.position.z+1.3]};S3.updateMatrixWorld(true);const sc=land?15:13.5;sun.position.set(-9,17,11+(land?0:1));sun.target.position.set(0,0,land?-1:0);Object.assign(sun.shadow.camera,{left:-sc,right:sc,top:sc*.82,bottom:-sc*.82,near:2,far:52});sun.shadow.camera.updateProjectionMatrix()}
 function fit(v){const[x0,x1,z0,z1]=cfg[v],pt=[];for(const x of[x0,x1])for(const z of[z0,z1])pt.push(V(x,0,z),V(x,v==='genel'?(z===z0?2:.6):1.1,z));const a=(v==='harita'?68:land?55:70)*Math.PI/180,dir=V(0,Math.sin(a),Math.cos(a)),l=V((x0+x1)/2,0,(z0+z1)/2);let d=46;const c=cam.clone();for(let i=0;i<14;i++){c.position.copy(l).addScaledVector(dir,d);c.lookAt(l);c.updateMatrixWorld();let a0=9,a1=-9,b0=9,b1=-9;for(const p of pt){const q=p.clone().project(c);a0=Math.min(a0,q.x);a1=Math.max(a1,q.x);b0=Math.min(b0,q.y);b1=Math.max(b1,q.y)}const hh=Math.tan(cam.fov*Math.PI/360)*d;l.x+=(a0+a1)/2*hh*cam.aspect;l.z-=(b0+b1)/2*hh/Math.sin(a);d*=Math.max((a1-a0)/2,(b1-b0)/2)/.975}return{p:l.clone().addScaledVector(dir,d),l}}
-function setView(v,now){view=v;const f=fit(v);camT.p.copy(f.p);camT.l.copy(f.l);if(now||calm){
+function setView(v,now){if(view!==v)savas.bitir();view=v;const f=fit(v);camT.p.copy(f.p);camT.l.copy(f.l);if(now||calm){
  // Anında görünüm değişiminde tıklama hesabı da aynı kamerayı kullanmalı.
  camS.p.copy(f.p);camS.l.copy(f.l);
  cam.position.copy(f.p);cam.lookAt(f.l);cam.updateMatrixWorld();
@@ -171,14 +173,12 @@ const rest=(i,d=.45,o2)=>{const c=cards[i],P=pose(i,last.S,last.o);to(c.g,P,d,o2
 /* --- eşitle --- */
 // Üç sıraya kadar dizilerek kale, sancak ve birlik sayısını açıkta bırak.
 function slot(i,n){
- const rows=Math.ceil(n/5),cols=Math.ceil(n/rows),row=Math.floor(i/cols);
- const count=Math.min(cols,n-row*cols),s=rows===1?(n<5?.54:.45):rows===2?.39:.324;
- const dx=(i%cols-(count-1)/2)*s*.95;
- const dz=rows===1?.31:rows===2?.074+row*.423:-.052+row*.33;
- return [dx,dz,s];
+ if(n===1)return [0,.16,.43];
+ if(n===2)return [(i-.5)*.84,.2,.36];
+ return [[-.42,-.12,.309],[.42,-.12,.309],[0,.52,.315]][i];
 }
-const mkU=p=>{const m=M.get('U'+p,()=>M.guard(p));m.rotation.y=p==='G'?.22:-.22;m.scale.setScalar(.001);gM.add(m);return m};
-function sync(S,o){const first=!last;let origin=null;last={S,o};const s2=S.lay.map(c=>c.id).join();
+const mkU=p=>{const m=M.get('U'+p,()=>M.suvari(p));m.rotation.y=p==='G'?-.67:Math.PI+.67;m.scale.setScalar(.001);gM.add(m);return m};
+function sync(S,o){if(last&&o!==last.o)savas.bitir();const first=!last;let origin=null;last={S,o};const s2=S.lay.map(c=>c.id).join();
  if(s2!==sig){for(const c of cards)if(c&&c.g){tw.delete(c.g);S3.remove(c.g);c.g.userData.f.material.dispose();c.g.userData.b.material.dispose()}for(const id in faces)if(!S.lay.some(c=>c.id===id)){faces[id].t.dispose();delete faces[id]}artQ=artQ.filter(i=>faces[i]);sig=s2;cards=S.lay.map((L,i)=>{if(L.gone)return{gone:true};const g=mkCard(L.id,L.up),P=pose(i,S,{});S3.add(g);// Üstten başlayarak desteden sırayla dağıt.
  g.position.set(gC.position.x-.2,1.64-i*.052,gC.position.z-.86);
  g.quaternion.setFromEuler(eul.set(-Math.PI/2,Math.PI,.075));
@@ -231,20 +231,20 @@ function sync(S,o){const first=!last;let origin=null;last={S,o};const s2=S.lay.m
   isaret.fiyat(g,!sel&&g.userData.on?bedel(S,S.turn,null,k):null,true);
  });
  /* birlikler */
- for(const p of'GT'){const from=[],add=[];for(const r of REG){const a=reg[r].u[p],n=S.reg[r][p];while(a.length>n)from.push([r,a.pop()]);for(let i=a.length;i<n;i++)add.push(r)}
+ for(const p of'GT'){const from=[],add=[];for(const r of REG){const a=reg[r].u[p],n=Math.min(3,S.reg[r][p]);while(a.length>n)from.push([r,a.pop()]);for(let i=a.length;i<n;i++)add.push(r)}
   for(const r of add){
    const q=reg[r],m0=from.shift(),m=m0?m0[1]:mkU(p);
    const [a,b,s]=slot(q.u[p].length,S.reg[r][p]),t=V(q.x+a,q.y,q.z+b);
    q.u[p].push(m);
    const delay=(q.u[p].length-1)*.055;
-   const landEffect=()=>motion.sparkle(gM,t,.46,p);
+   const landEffect=()=>{if(!o.olay?.savas)motion.sparkle(gM,t,.46,p)};
    if(m0)to(m,{p:t,s},.72,{arc:1.38,done:landEffect});
    else{
     m.position.copy(t).setY(first?t.y:t.y+2.1);
     to(m,{p:t,s},first?0:.46,{delay,done:first?null:landEffect});
    }
   }
-  for(const[r,m]of from)to(m,{p:m.position.clone().setY(-.6),s:.001},.5,{done:()=>gM.remove(m)});
+  for(const[r,m]of from)if(o.olay?.savas?.r===r&&!calm&&!sunum.hizli){tw.delete(m);gM.remove(m)}else to(m,{p:m.position.clone().setY(-.6),s:.001},.5,{done:()=>gM.remove(m)});
   for(const r of REG)reg[r].u[p].forEach((m,i)=>{
    const [a,b,s]=slot(i,S.reg[r][p]),q=reg[r],t=V(q.x+a,q.y,q.z+b),w=tw.get(m);
    if((w?.p||m.position).distanceTo(t)>.01||Math.abs((w?.s??m.scale.x)-s)>.001)to(m,{p:t,s},.4);
@@ -254,7 +254,8 @@ function sync(S,o){const first=!last;let origin=null;last={S,o};const s2=S.lay.m
  const hot=o.hot||[];
  for(const r of REG){
   const q=reg[r],R0=S.reg[r],p=R0.fG?'G':R0.fT?'T':'';
-  const packed=R0.G+R0.T>5,scale=packed?.59:.71;
+  bozkir.guncelle(q,varlik(R0));
+  const packed=R0.G+R0.T>=3,scale=packed?.52:.64;
   if(q.bk!==p){
    if(q.b){const b=q.b;to(b,{p:b.position.clone().setY(-1),s:.001},.6,{done:()=>gM.remove(b)});q.b=null}
    if(p){
@@ -275,6 +276,7 @@ function sync(S,o){const first=!last;let origin=null;last={S,o};const s2=S.lay.m
    h&&S.q[0]?.k==='put'?Math.min(S.q[0].n,S.p[S.turn].units):h&&o.from?1:0;
   isaret.asker(q,S.turn,adet);
  }
+ if(!first)savas.basla(o.olay,o.don);
  /* yol */
  const yol=yolKonumlari(S),u=S.p.G.track;
  nd.forEach((q,n)=>{
@@ -293,7 +295,7 @@ function sync(S,o){const first=!last;let origin=null;last={S,o};const s2=S.lay.m
   const d=first||calm?0:Math.min(1.6,.5+.28*mesafe);
   for(const [m,p] of hedefler){
    if(m.position.distanceToSquared(p)<1e-12){m.position.copy(p);tw.delete(m);m.userData.till=0;continue}
-   m.userData.till=clock+d;m.userData.nextDust=clock+.08;
+   m.userData.till=clock+d*(sunum.hizli?.26:1);m.userData.nextDust=clock+.08;
    to(m,{p},d,{done:first?null:()=>motion.sparkle(gT,V(p.x,.59,1.02),.44,'gold')});
   }
  }
@@ -328,9 +330,9 @@ function step(dt){
   if(k>=1&&tw.get(o)===a){tw.delete(o);a.done?.()}
   shadowDirty=true;awake=3;
  }
- motion.frame(dt);
+ motion.frame(dt);bozkir.kare(clock);
 
- const m=1-Math.exp(-dt*6);if(camS.p.distanceToSquared(camT.p)>1e-4){camS.p.lerp(camT.p,m);camS.l.lerp(camT.l,m);awake=3}cam.position.copy(camS.p);cam.lookAt(camS.l);
+ const m=1-Math.exp(-dt*6);if(camS.p.distanceToSquared(camT.p)>1e-4){camS.p.lerp(camT.p,m);camS.l.lerp(camT.l,m);awake=3}cam.position.copy(camS.p);cam.lookAt(camS.l);savas.ilerle(dt,camS.l);
  if(!calm){const run=q=>q.userData.till>clock;for(const g of[ulak,kara]){const r=run(g);
   if(r&&clock>g.userData.nextDust){
    motion.sparkle(gT,V(g.position.x-.48,g.position.y,g.position.z),.36,'dust');
@@ -341,6 +343,7 @@ function step(dt){
 let lt=0,acc=0,raf=0,stopped=false;function frame(t){raf=requestAnimationFrame(frame);if(stopped)return;const dt=Math.min(.05,(t-lt)/1000||.016);lt=t;tickAll(dt)}
 function tickAll(dt){if(!last)return;step(dt);acc+=dt;if(artQ.length){drawArt(artQ.shift());awake=3}if(awake<=0&&(calm||acc<.045))return;acc=0;awake--;if(shadowDirty){R.shadowMap.needsUpdate=true;shadowDirty=false}R.render(S3,cam)}
 function reset(){
+ savas.bitir();
  last=null;sig='';view='genel';hov=null;dn=null;
  for(const w of tw.values())w.done?.();
  tw.clear();motion.clear();
@@ -355,5 +358,5 @@ function reset(){
  }
  for(const k in tiles){gY.remove(tiles[k]);delete tiles[k]}
 }
-const V3D={sync,setView,resize,get view(){return view},get land(){return land},get running(){return !!raf},reset,start(){if(!raf){lt=performance.now();raf=requestAnimationFrame(frame)}},stop(){cancelAnimationFrame(raf);raf=0},tickAll,screen(o){const v=V(o[0],o[1],o[2]).project(cam),b=canvas.getBoundingClientRect();return[b.left+(v.x+1)/2*b.width,b.top+(1-v.y)/2*b.height]},where:{yol:()=>({ulak:ulak.position.toArray(),kara:kara.position.toArray()}),card:i=>cards[i]&&!cards[i].gone?cards[i].g.position.toArray():null,reg:r=>gM.localToWorld(V(reg[r].x,reg[r].y+.1,reg[r].z)).toArray(),lm:k=>tiles[k]?tiles[k].localToWorld(V(0,.12,0)).toArray():null},info:R.info};
+const V3D={sync,setView,resize,get view(){return view},get land(){return land},get running(){return !!raf},reset,start(){if(!raf){lt=performance.now();raf=requestAnimationFrame(frame)}},stop(){savas.bitir();cancelAnimationFrame(raf);raf=0},tickAll,screen(o){const v=V(o[0],o[1],o[2]).project(cam),b=canvas.getBoundingClientRect();return[b.left+(v.x+1)/2*b.width,b.top+(1-v.y)/2*b.height]},where:{yol:()=>({ulak:ulak.position.toArray(),kara:kara.position.toArray()}),card:i=>cards[i]&&!cards[i].gone?cards[i].g.position.toArray():null,reg:r=>gM.localToWorld(V(reg[r].x,reg[r].y+.1,reg[r].z)).toArray(),lm:k=>tiles[k]?tiles[k].localToWorld(V(0,.12,0)).toArray():null},info:R.info};
 canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();api.lost()});return V3D}

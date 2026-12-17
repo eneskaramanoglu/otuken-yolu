@@ -58,15 +58,16 @@ function masaIsaretleri({T,cv,tex,M,gM,to,calm}){
   if(!grup){q.golge=new T.Group();gM.add(q.golge)}
   const g=q.golge;
   if(g.userData.taraf!==p){g.clear();g.userData.taraf=p}
-  while(g.children.length<adet){
-   const m=M.get('U'+p,()=>M.guard(p));
+  const n=Math.min(3,adet);
+  while(g.children.length<n){
+   const m=M.get('U'+p,()=>M.suvari(p));
    m.traverse(o=>{if(o.isMesh){o.material=hayalet;o.castShadow=false;o.raycast=()=>{}}});
-   m.rotation.y=p==='G'?.22:-.22;g.add(m);
+   m.rotation.y=p==='G'?-.7:Math.PI+.7;g.add(m);
   }
   g.children.forEach((m,i)=>{
-   m.visible=i<adet;
-   m.scale.setScalar(adet>2?.34:.46);
-   m.position.set(q.x+(i-(adet-1)/2)*.43,q.y+.12,q.z+.56);
+   m.visible=i<n;
+   m.scale.setScalar(n>2?.2:.24);
+   m.position.set(q.x+(i-(n-1)/2)*.49,q.y+.12,q.z+.56);
   });
  }
  return {fiyat,kart,asker};

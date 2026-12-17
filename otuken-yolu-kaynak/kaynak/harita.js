@@ -119,5 +119,5 @@ function makeSteppe({T,gM,RC,cv,tex,icon,loadImage,wake}){
   if(n){x.save();x.fillStyle='#fff';x.textAlign='center';x.font='bold 61px Georgia,serif';x.fillText(n,right-count/2,58);x.restore()}
   q.t.needsUpdate=true;
  }
- return {reg,ringM,ringS,label};
+ return {reg,ringM,ringS,label,terrain,height};
 }

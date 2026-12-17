@@ -28,9 +28,15 @@ Mikrofon bırakıldığında veya pencere odağı kaybettiğinde kapanır. Konu�
 
 `otuken-yolu-kaynak` dizininde bağımlılıkları yükledikten sonra `npm run derle` ve `npm run test:ses` ile yapay mikrofon testini çalıştırın. Chromium için Playwright kurulumu veya `CHROME_PATH` ortam değişkeni kullanılabilir.
 
-## Müzik
+## Harita ve çarpışma
 
-Özgün iki dakikalık parça **Tuğun Peşinde**, oyun başlayınca düşük sesle çalar. Menüden parçayı dinleyebilir, masadaki nota düğmesinden sesini değiştirebilirsiniz. Tercih bu tarayıcıda saklanır. Müzik sekme arka plana geçtiğinde durur.
+Turkuaz halka Göktürk, kızıl halka Tabgaç varlığını gösterir. Bir tarafın kalesiyle diğerinin birliği aynı bölgedeyse iki rengi birlikte görürsün. 3B masada her bölgede en fazla üç süvari figürü bulunur. Bölge adının yanındaki sayı gerçek birlik sayısıdır.
+
+Çarpışmada iki tarafın kaybı ve kalan birlik sayısı kısa süreyle görünür. 3B masada kamera bölgeye yaklaşır ve sağ kalan birlikler yerleşir. Sade masada çarpışma bölgesinde kılıçlar belirir. Nota düğmesindeki **Hızlı animasyonlar** seçeneği kamera geçişini ve hücumu atlar, diğer hamleleri hızlandırır.
+
+## Müzik ve ses
+
+**Tuğun Peşinde** oyun başlayınca düşük sesle çalar. Bölüm ilerledikçe davullar ve yaylılar güçlenir. Zafer yaklaşınca tempo artar. Nota düğmesinden müzik, efekt ve karşı oyuncunun sesini ayrı ayrı ayarlayabilirsin. Konuşma sırasında müzik ve efektler kısılır. Tercihler bu tarayıcıda saklanır. Müzik sekme arka plana geçtiğinde durur.
 
 ## Geliştirme
 
@@ -38,6 +44,7 @@ Node.js 20 veya daha yeni bir sürümle depo kökünden çalıştırın.
 
 ```sh
 node otuken-yolu-kaynak/derle.js --yerel
+node otuken-yolu-kaynak/test/sahne.js
 node otuken-yolu-kaynak/test/strateji.js
 node otuken-yolu-kaynak/test/kurallar.js
 ```

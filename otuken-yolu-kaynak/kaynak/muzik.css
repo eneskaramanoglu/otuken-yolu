@@ -11,6 +11,13 @@
 #masa-muzik .ses-ac{justify-content:center;width:39px;min-height:39px;padding:4px;box-shadow:inset 0 0 0 1px #d6b984b5}
 #masa-muzik [aria-expanded=true]{background:#226267}
 #ses-ayar{position:absolute;right:0;top:calc(100% + 7px);padding:8px 14px;background:#092e37;box-shadow:inset 0 0 0 3px #402a15,0 6px 18px #001016a6;border:2px solid #f1cb84;border-radius:10px;width:225px;justify-content:space-between;gap:10px}
+#ses-ayar{display:grid;width:min(264px,94vw);grid-template-columns:1fr;gap:4px;max-height:75dvh;overflow:auto;color:#ffedc8;box-sizing:border-box}
+#ses-ayar[hidden]{display:none}
+#ses-ayar strong{font:700 15px Georgia,serif;color:#ffd481;border-bottom:1px solid #d9b67566;padding:6px 0 9px}
+#ses-ayar label,#ses-ayar>div{display:flex;gap:9px;align-items:center;justify-content:space-between;font-size:15px;margin:0}
+#ses-ayar .duzey{max-width:116px}
+#ses-ayar .hizli{justify-content:flex-start;border-top:1px solid #d9b67566}
+#ses-ayar .hizli input{width:18px;min-height:32px;margin:0;accent-color:#087975}
 #ses-ayar .dinle{padding:3px;min-height:36px;flex:none}
 @media(max-width:900px){
  #masa-muzik .ses-ac{width:34px;min-height:35px}

@@ -218,6 +218,47 @@ function guard(p){
  man.add(ico(.112,1),c,0,g?1.94:1.8,-.085,{sz:1.7,sy:1.2});
  return b.use(man,0,.185,0);
 }
+// Masa taşları ve hücum aynı biniciyi kullanır. Hareketli sürümde bacaklar ayrı kalır.
+function suvari(p,kos=false){
+ const gok=p==='G',renk=gok?'#00bfca':'#ea2028',koyu=gok?'#054f63':'#2c1c2b',altin='#ffcf65';
+ const at=rider({robe:koyu,trim:altin,hat:gok?'tulga':'tang',armor:1,
+  horse:gok?'#d89c57':'#39252c',mane:'#271a1c',saddle:renk,pose:'dur',la:[-.22,1.08,.36],ra:[.3,1.11,.34]});
+ // Deri dizginler, yaldızlı eyer örtüsü ve omuzluklar
+ for(const s of [-1,1]){
+  bar(at,'#43211a',[1.31,1.7,s*.115],[.31,1.66,s*.27],.019,.023);
+  bar(at,altin,[1,1.95,s*.115],[1.32,1.67,s*.105],.035,.028);
+  at.add(sph(.055,6,4),altin,1.32,1.67,s*.105,{me:1})
+   .add(box(.65,.45,.06),altin,-.22,1.12,.297*s)
+   .add(box(.58,.39,.065),renk,-.22,1.13,.301*s)
+   .add(box(.17,.17,.04),'#ffe695',-.37,1.14,.347*s,{rz:.785})
+   .add(ico(.17,1),gok?'#f3dfb7':'#927049',-.04,1.84,.249*s,{sy:.8});
+ }
+ at.add(ext([[0,.01],[-.38,-.05],[-.97,-.15],[-.82,-.26],[-1,-.43],[-.6,-.46],[0,-.37]],.05,.008),renk,-.15,1.97,0);
+ at.add(sph(.126,8,5),renk,-.12,2.48,0,{sx:1.6,sy:.83});
+ if(gok){
+  at.use(bow(),-.39,1.73,-.32,{s:.64,rz:.42});
+  at.use(sword(),.35,1.73,.33,{s:.78,rz:kos?-.99:-.28});
+  at.add(cyl(.295,.295,.065,16),altin,-.12,1.66,.375,{rx:1.57})
+    .add(cyl(.25,.25,.08,16),koyu,-.12,1.66,.38,{rx:1.57});
+  at.use(wolfHead(),-.15,1.58,.42,{s:.26});
+ }else{
+  for(const s of [-1,1]){
+   at.add(box(.53,.20,.083),'#ed2631',-.1,1.81,.254*s);
+   bar(at,altin,[.18,2.06,s*.13],[-.41,1.53,s*.13],.034,.025);
+  }
+  at.add(cyl(.23,.25,.069,12),altin,-.04,2.24,0);
+  bar(at,'#b77b34',[-.56,.91,.35],[1.65,2.95,.35],.038,.024);
+  at.add(cone(.087,.45,6),'#ffebc4',1.78,3.08,.35,{rz:-.83,me:1})
+    .add(ext([[0,0],[-.58,-.06],[-.4,-.16],[-.61,-.3],[-.23,-.24]],.02,.005),renk,1.52,2.83,.35);
+ }
+ if(kos)return at;
+ const b=new B;
+ for(const [r,h,y,c] of [[1.04,.14,.07,'#381d13'],[1.02,.055,.166,altin],[.99,.1,.24,renk],[.87,.032,.30,koyu]])
+  b.add(cyl(r,r+.016,h,28),c,0,y,0);
+ b.add(tor(.92,.021,4,28),altin,0,.301,0,{rx:Math.PI/2,me:1});
+ for(let j=0;j<12;j++)b.add(box(.084,.023,.084),altin,.79*Math.sin(j*.524),.32,.79*Math.cos(j*.524),{ry:.785+j*.524});
+ return b.use(legsIn(at),-.1,.34,0);
+}
 function cavalry(p){
  const g=p==='G',c=g?'#06a9bb':'#ce1828',trim='#ffcf6b';
  const b=rider({robe:g?C.gokk:'#261d26',trim,hat:g?'tulga':'tang',horse:g?'#96502a':'#382325',
@@ -239,4 +280,4 @@ function cavalry(p){
 const cache={};const get=(k,f)=>{if(!cache[k])cache[k]=toObj(f());return cache[k].clone()};
 /* hareketli bacaklı model */
 function runner(b,key){const g=new T.Group,legs=[];const c=cache['R'+key]||(cache['R'+key]={b:toObj(b),l:b.legs.map(l=>({...l,o:toObj(l.g)}))});g.add(c.b.clone());for(const l of c.l){const o=l.o.clone();o.position.set(l.x,l.y,l.z);g.add(o);legs.push(o)}g.userData.legs=legs;return g}
-return{B,C,T,toObj,get,standard,gate,stronghold,guard,cavalry,runner,person,horse,legsIn,rider,tug,wolf,camel,sheep,eagle,pine,tree,rock,mountain,yurt,flag,anvil,hammer,fire,balbal,stele,drum,sack,coin,coins,silk,helmet,bow,sword,axe,armor,stirrup,skin,cup,kopuz,paw,throne,feather,tower,LMK,mat,met,rnd,box,cyl,sph,ico,bar,cone}}
+return{B,C,T,toObj,get,standard,gate,stronghold,guard,suvari,cavalry,runner,person,horse,legsIn,rider,tug,wolf,camel,sheep,eagle,pine,tree,rock,mountain,yurt,flag,anvil,hammer,fire,balbal,stele,drum,sack,coin,coins,silk,helmet,bow,sword,axe,armor,stirrup,skin,cup,kopuz,paw,throne,feather,tower,LMK,mat,met,rnd,box,cyl,sph,ico,bar,cone}}

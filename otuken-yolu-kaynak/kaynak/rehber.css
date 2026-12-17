@@ -118,3 +118,7 @@
  .d3 #cub .hamle-plan .dg button{min-height:29px;padding:3px}
  .d3 #cub .hamle-plan .bag-ipucu{font-size:12px}
 }
+.savas-bilgi{position:absolute;top:6px;left:0;right:0;width:fit-content;max-width:96%;margin:auto;
+ background:#052631ee;color:#ffe8b8;border:1px solid #ecbf75;padding:5px 12px;
+ border-radius:7px;box-shadow:0 2px 8px #1c0f04aa;pointer-events:none;
+ font:bold clamp(12px,1.25vw,17px)/1.25 Georgia,serif;text-align:center}

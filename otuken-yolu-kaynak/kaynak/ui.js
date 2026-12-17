@@ -1,0 +1,218 @@
+{
+const $=i=>document.getElementById(i),esc=x=>String(x).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const ic=n=>`<svg class="ic" aria-hidden="true"><use href="#${n}"/></svg>`;
+const yt=s=>`<span class="yt ${s}" title="${SK[s]} (${SKN[s]})">${ic('i-'+s)}</span>`,yp=n=>`<span class="yt yp">${n}</span>`;
+const COL={g:['#8e8a80','#fff'],s:['#e2a524','#1b1a17'],m:['#1d4f86','#fff'],y:['#2f7d45','#fff'],k:['#b4282f','#fff'],p:['#563069','#fff']},CN={g:'Gri',s:'Sarı',m:'Mavi',y:'Yeşil',k:'Kırmızı',p:'Mor'};
+const RC={YED:'#2d8f9c',ALT:'#3b3a36',KOG:'#6f8a2c',BES:'#8a2f6b',ORK:'#2f7d45',KAN:'#27508c',TAB:'#b4282f'};
+const ZN={at:'At',kimiz:'Kımız',iz:'Kurt izi',kopuz:'Kopuz',ors:'Örs',uzengi:'Üzengi',tuy:'Tüy',kilic:'Kılıç',tulga:'Tulga',yay:'Yay',ipek:'İpek',ocak:'Ocak',balbal:'Balbal',davul:'Davul',ok:'Ok',balta:'Balta',zirh:'Zırh'};
+const ART={'1-01':'i-G','1-02':'c-yay','1-03':'i-C','1-04':'i-kale','1-05':'i-H','1-06':'c-iz','1-07':'i-O','1-08':'i-B','1-09':'c-zirh','1-10':'a-SOG','1-11':'c-at','1-12':'a-OGU','1-13':'i-adim','2-01':'i-G','2-02':'c-kilic','2-03':'i-H','2-04':'c-balta','2-05':'i-O','2-06':'i-B','2-07':'c-tuy','2-08':'i-yarmak','2-10':'a-SOG','2-19':'c-at','2-20':'r-KOG','3-01':'c-ipek','3-03':'i-B','3-04':'c-iz','3-08':'i-O','3-09':'a-KAM','3-12':'i-kale','3-13':'r-KOG','3-14':'r-YED','3-15':'r-ALT','3-18':'c-at','3-19':'c-yay','3-20':'c-uzengi','3-21':'i-H','3-22':'c-kilic','3-23':'c-iz'};
+const EF={h:'i-hareket',b:'i-er',p:'i-yarmak'};
+const WEB=!!window.OTUKEN_WEB;let S=null,names={G:'Göktürk',T:'Tabgaç'},sel=null,from=null,hist=[],net=null,me=null,db=null;
+const myTurn=()=>!net||(S&&S.turn===me);
+/* --- açıklamalar --- */
+function say(c){const n=c.eff;
+ if(c.col==='g')return n.includes('/')?`Her tur ${n.split('/').map(x=>SK[x]).join(' ya da ')} yeteneklerinden birini verir.`:`Kalıcı olarak ${n.length} ${SK[n[0]]} verir.`;
+ if(c.col==='s')return`${n} yarmak al.`;if(c.col==='m')return`Yolda ${n} adım ilerle.`;if(c.col==='y')return`${AL[n]} damgası kazan.`;
+ if(c.col==='k')return`${RN[n[1]]} ya da ${RN[n[2]]} bölgesine ${n[0]} birlik koy.`;
+ const k=x=>[...n].filter(y=>y===x).length,a=[];if(k('b'))a.push(`${k('b')} düşman birliği kaldır`);if(k('p'))a.push(`rakipten ${k('p')} yarmak eksilt`);if(k('h'))a.push(`${k('h')} hareket yap`);const t=a.join(', ');return t[0].toLocaleUpperCase('tr')+t.slice(1)+'.'}
+const lmSay=L=>{const m={race:'bir boyun 2 jetonundan birini al',coin5:'5 yarmak',grey:'rakibin 1 gri kartını attır',track1:'yolda 1 adım',track2:'yolda 2 adım',revive:'ıskartadan 1 kartı bedava oyna'},a=[`${RN[L.reg]}: kale${L.u?` ve ${L.u} birlik`:''}`];const h=L.eff.filter(e=>e==='move').length;for(const e of L.eff)if(m[e])a.push(m[e]);if(h)a.push(h+' hareket');return a.join(', ')};
+/* --- kart yüzü --- */
+function face(c){const[b,f]=COL[c.col],e=c.eff;let t='';
+ if(c.col==='g')t=e.includes('/')?e.split('/').map(yt).join('<small>/</small>'):[...e].map(yt).join('');
+ if(c.col==='s')t=`<b>${e}</b>${ic('i-yarmak')}`;if(c.col==='m')t=ic('i-adim').repeat(e);if(c.col==='y')t=ic('a-'+e);
+ if(c.col==='k'){const bn=r=>`<span class="bn" style="background:${RC[r]}">${ic('r-'+r)}</span>`;t=bn(e[1])+`<b>${e[0]}</b>`+bn(e[2])}if(c.col==='p')t=[...e].map(x=>x==='h'?ic(EF.h):`<span class="cx">${ic(EF[x])}${ic('i-x')}</span>`).join('');
+ return`<span class="et kb${c.give?' vv':''}" style="--c:${b};--ci:${f}">${t}${c.give?`<span class="ve">${ic('c-'+c.give)}</span>`:''}</span><span class="ml m${c.sk.length+(c.coin?1:0)+(c.need?1:0)>5?5:c.sk.length+(c.coin?1:0)+(c.need?1:0)>3?4:0}">${c.need?`<span class="zg">${ic('c-'+c.need)}</span>`:''}${c.coin?yp(c.coin):''}${[...c.sk].map(yt).join('')}</span><span class="rs kr" style="--c:${b}">${ic(ART[c.id]||(c.give?'c-'+c.give:c.need?'c-'+c.need:'a-KAM'))}</span><span class="nm">${c.name}</span>`}
+function drawCards(){const d=$('diz'),W=d.clientWidth||600,w=Math.min(S.ch===3?84:93,W/(S.ch===3?4.300:6.250)),h=w*1.360,st=h*(S.ch===3?.525:.54);d.style.setProperty('--w',w+'px');d.style.height=h+st*Math.max(2,...S.lay.filter(c=>!c.gone).map(c=>c.r))+6+'px';
+ d.innerHTML=S.lay.map((c,i)=>{if(c.gone)return'';const fr=isFree(S,i),C=CARDS[c.id],pos=`left:${W/2+c.x*w*1.040-w/2}px;top:${c.r*st}px;z-index:${c.r+1}`;
+  if(!c.up)return`<div class="k ks" style="${pos}" role="img" aria-label="Kapalı kart"><span>${['','𐰆','𐰖','𐰚'][S.ch]}</span></div>`;
+  const on=fr&&!S.q.length&&!S.win&&myTurn();
+  return`<button class="k${w<80?' s':''}${fr?' ac':''}${sel&&sel.i===i?' sec':''}" style="${pos}" data-k="${i}" ${on?'':'tabindex="-1"'} aria-label="${C.name}. ${say(C)}${fr?'':' Üstü örtülü.'}">${face(C)}</button>`}).join('')}
+function drawLm(){$('yap').innerHTML=S.lmFace.map(k=>{const L=LM[k],c=lmCost(S,S.turn,k);return`<button class="yp1${sel&&sel.k===k?' sec':''}" style="--rb:${RC[L.reg]}" data-l="${k}"><strong>${L.name}</strong><span class="ms">${[...L.sk].map(yt).join('')}${c.coin?yp('+'+c.coin):''}</span><span class="ef">${lmSay(L)}</span></button>`}).join('')}
+/* --- harita --- */
+const XY={YED:[98,86],ALT:[312,62],KOG:[536,92],BES:[142,238],ORK:[412,246],KAN:[232,412],TAB:[520,398]};
+const LAND=`<path fill="#d8b56c" d="M0 0h640v490H0z"/><path d="M0 150Q60 120 100 170T60 300 0 330z" fill="#6fb0b4"/><path d="M380 0H640V70Q560 30 480 40T380 0z" fill="#a9b06a"/><path d="M420 150Q520 130 640 180V310Q520 280 450 320T300 300 340 180z" fill="#b9b469"/><path d="M0 400Q100 340 180 380T340 470V490H0z" fill="#e6c98b"/><path d="M400 490Q440 330 640 330V490z" fill="#c99a52"/><path d="M196 170l26-42 18 22 16-30 34 50zM430 180l22-34 14 18 14-24 26 40zM20 300l24-38 14 18 18-30 30 50z" fill="#a0763a"/><path d="M256 120l-10 18 12-4 10 6zM480 140l-9 16 10-3 9 4z" fill="#f4f0e2"/><path d="M300 330q24-18 48 0 24-18 48 0M330 348q24-18 48 0M60 440q24-18 48 0 24-18 48 0" fill="none" stroke="#b98d44" stroke-width="4" stroke-linecap="round"/><path d="M470 190Q500 250 460 300T520 340" fill="none" stroke="#4f9aa6" stroke-width="6" stroke-linecap="round"/><path d="M380 470l18-44h14v10h12v-10h14v10h12v-10h14v10h12v-10h14v10" fill="none" stroke="#7a5a35" stroke-width="6"/>`;
+function hots(){const ch=S.q.length&&myTurn()&&!S.win?choices(S):[],k=S.q[0]&&S.q[0].k;if(['put','kill','raze'].includes(k))return ch;if(k==='move')return from?ch.filter(x=>x.startsWith(from)).map(x=>x.slice(4)):[...new Set(ch.map(x=>x.slice(0,3)))];return[]}
+function drawMap(){const hot=hots();
+ const ln=[];for(const a of REG)for(const b of ADJ[a])if(a<b)ln.push(`<path d="M${XY[a]}L${XY[b]}" stroke="#8f2a27" stroke-width="5" stroke-dasharray="2 11" stroke-linecap="round"/>`);
+ $('har').innerHTML=`<svg viewBox="0 0 640 490" role="group" aria-label="Yedi bölge">${LAND}${ln.join('')}${REG.map(r=>{const[x,y]=XY[r],R=S.reg[r],h=hot.includes(r),p=R.G?'G':R.T?'T':'',n=p?R[p]:0;const cl={G:'#17808c',T:'#b4282f'};
+ const lab=`${RN[r]}: ${n?`${n} ${SIDE[p]} birliği`:'birlik yok'}${R.fG?', Göktürk kalesi':''}${R.fT?', Tabgaç kalesi':''}`;
+ return`<g class="bg${h?' hd':''}${from===r?' sc':''}" data-r="${r}" transform="translate(${x-88} ${y-46})" ${h?'tabindex="0" role="button"':'role="img"'} aria-label="${lab}"><rect class="pl" width="176" height="92" rx="9"/><path d="M0 9Q0 0 9 0H36V92H9Q0 92 0 83z" fill="${RC[r]}"/><svg x="5" y="32" width="27" height="27" color="#fff" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#r-${r}"/></svg><text x="44" y="29" font-size="24">${RN[r]}</text>${n?`<svg x="44" y="38" width="36" height="47" color="${cl[p]}"><use href="#er"/></svg><text x="86" y="76" font-size="32" style="fill:${cl[p]}">${n}</text>`:''}${['G','T'].filter(q=>R['f'+q]).map((q,i)=>`<svg x="${138-i*30}" y="38" width="34" height="46" color="${cl[q]}"><use href="#kale"/></svg>`).join('')}</g>`}).join('')}</svg>`}
+/* --- yol --- */
+function drawTrack(){const u=S.p.G.track,t=S.p.T.track,pc=n=>n/28*100+'%',I={coin:'i-yarmak',unit:'i-er',again:'i-tekrar',fort:'i-kale'},H=$('hat');
+ if(!H.childElementCount)H.innerHTML=Array(29).fill('<i></i>').join('')+`<b class="at" id="sT" style="color:#1b1a17"><svg viewBox="0 -8 120 94"><use href="#atli" width="120" height="94" y="-8"/></svg></b><b class="tg" id="sTg"><svg viewBox="0 0 110 250"><use href="#tug" width="110" height="250"/></svg></b><b class="at" id="sG" style="color:#0d4756"><svg viewBox="0 -8 120 94"><use href="#atli" width="120" height="94" y="-8"/></svg></b><b class="kur" id="sK" style="color:#f0e8d8"><svg viewBox="0 0 104 64"><use href="#kurt" width="104" height="64"/></svg></b>`;
+ [...H.querySelectorAll('i')].forEach((e,n)=>{const g=n-14,tt=n-u;let b='',o='';if(n>14+u&&BONUS[g]){b=BONUS[g];o='G'}else if(n<14+u&&tt>t&&BONUS[tt]){b=BONUS[tt];o='T'}
+  e.style.left=pc(n);e.className=(b?'b '+o:'')+(n<u+t?' gec':'');e.innerHTML=b?ic(I[b]):'';e.title=b?`${SIDE[o]}, ${o==='G'?g:tt}. adım`:''});
+ $('sG').style.left=$('sTg').style.left=$('sK').style.left=pc(14+u);$('sT').style.left=pc(u+t);
+ $('yol').setAttribute('aria-label',`Tuğun yolu. Ulak ${u}/14 adımda, Kara Atlılar ${t}/14 adımda.`)}
+/* --- oyuncular --- */
+function drawP(p){const P=S.p[p],{f,x}=skills(S,p),r=races(S,p),e=$('o'+p);e.className='op'+(S.turn===p&&!S.win?' sr':'');
+ const give=P.cards.map(i=>CARDS[i].give).filter(Boolean),so='HGCBO';
+ e.innerHTML=`<header><h2>${esc(names[p])}${net&&me===p?' (sen)':''}</h2><span class="pr" title="Yarmak">${ic('i-yarmak')}${P.coins}</span></header>
+ <div class="say"><div><b>${P.track}/14</b>yol</div><div><b>${raceCount(S,p)}/6</b>boy</div><div><b>${present(S,p)}/7</b>bölge</div><div><b>${P.units}</b>yedek er</div></div>
+ <div class="sat">${f.sort((a,b)=>so.indexOf(a)-so.indexOf(b)).map(yt).join('')}${x.map(g=>`<span class="vy" title="Her tur biri">${g.map(yt).join('')}</span>`).join('')}${f.length+x.length?'':'<span class="bos">Henüz yeteneği yok.</span>'}</div>
+ ${sec('Boylar','6 farklı boy kazandırır',`<div class="boy">${Object.keys(AL).map(a=>`<span class="${r[a]?'var':''}" title="${AL[a]}${r[a]?'':' (yok)'}">${ic('a-'+a)}<em>${AL[a]}${r[a]>1?' ×2':''}</em></span>`).join('')}</div>${has(S,p,'BAS1')?'<p class="bos">Kartal tamgası +1 boy sayılıyor.</p>':''}`)}
+ ${P.toks.length?sec('İttifak güçleri','',P.toks.map(t=>`<div class="jt"><b>${AL[TOK[t][0]]}</b> ${TOK[t][1]}</div>`).join('')):''}
+ ${give.length?sec('Zincirler','aynı işaretli kart bedava',`<div class="sat">${give.map(g=>`<span class="zc">${ic('c-'+g)}${ZN[g]}</span>`).join('')}</div>`):''}
+ ${P.lms.length?sec('Yapılar','',`<div class="sat">${P.lms.map(k=>`<span class="et2">${ic('i-kale')}${LM[k].name}</span>`).join('')}</div>`):''}`}
+const sec=(h,s,x)=>`<div class="bl2"><h3>${h}${s?` <small>${s}</small>`:''}</h3>${x}</div>`;
+/* --- karar çubuğu --- */
+function costText(c,p){if(c.chain)return'Zincir sayesinde bedava.';if(!c.total)return'Bedava.';const a=[];if(c.coin)a.push(`${c.coin} yarmak ücret`);if(c.miss)a.push(`eksik ${c.miss} yetenek için ${c.miss} yarmak`);return`${c.total} yarmak tutar${a.length>1||c.miss?` (${a.join(', ')})`:''}. Sende ${S.p[p].coins} var.`}
+function drawBar(){drawBar0();if(WEB&&net&&!net.wait&&!net.link)$('cub').insertAdjacentHTML('beforeend','<p class="uyar">İnternet bağlantısı koptu, yeniden kuruluyor. Hamleler kaybolmaz.</p>')}
+function drawBar0(){const B=$('cub'),p=S.turn,n=esc(names[p]);B.className=p;
+ if(S.win){B.innerHTML=`<div class="ik"><h2>${winTitle()}</h2><div class="dg"><button class="gold" data-a="yeni">${net?'Rövanş başlat':'Yeni oyun'}</button></div></div>`;return}
+ if(net&&net.wait){B.innerHTML=`<h2>Rakip bekleniyor. Oda kodu: ${esc(net.code)}</h2><p>${WEB?'Davet bağlantısını arkadaşına gönder. Katılınca oyun kendiliğinden başlar.':'Arkadaşın bu sayfayı açıp “İki ayrı cihazda” bölümünden odana katılsın.'}</p>${WEB?'<div class="dg"><button class="gold" data-a="davet">Davet bağlantısını gönder</button></div><p id="dvt"></p>':''}`;return}
+ if(net&&net.err){B.innerHTML=`<div class="ik"><div><h2>${net.son?'Oda kapandı':'Hamle gönderilemedi'}</h2><p>${esc(net.err)}</p></div><div class="dg">${net.son?'':'<button class="gold" data-a="gonder">Yeniden gönder</button>'}</div></div>`;return}
+ if(!myTurn()){B.innerHTML=`<h2>Sıra ${n} oyuncusunda</h2>`;return}
+ const t=S.q[0];
+ if(t){const ch=choices(S),sk=canSkip(S)?`<button class="line" data-a="gec">Bu etkiyi geç</button>`:'',bt=(v,l)=>`<button class="line" data-c="${v}">${l}</button>`,H=(h,s='')=>`<h2>${n}: ${h}</h2>${s?`<p>${s}</p>`:''}`,more=S.q.filter(q=>q.k===t.k).length;
+  if(t.k==='put')B.innerHTML=H(`${Math.min(t.n,S.p[p].units)} birliği nereye koyuyorsun?`)+`<div class="dg">${ch.map(r=>bt(r,RN[r])).join('')}${sk}</div>`;
+  else if(t.k==='kill')B.innerHTML=H('hangi bölgeden 1 düşman birliği kaldırıyorsun?')+`<div class="dg">${ch.map(r=>bt(r,`${RN[r]} (${S.reg[r][opp(p)]})`)).join('')}${sk}</div>`;
+  else if(t.k==='raze')B.innerHTML=H('hangi düşman kalesini yıkıyorsun?')+`<div class="dg">${ch.map(r=>bt(r,RN[r])).join('')}${sk}</div>`;
+  else if(t.k==='move'){const fs=[...new Set(ch.map(x=>x.slice(0,3)))];B.innerHTML=from?H(`${RN[from]} bölgesindeki 1 birlik nereye yürüsün?`)+`<div class="dg">${ch.filter(x=>x.startsWith(from)).map(x=>bt(x,RN[x.slice(4)])).join('')}<button class="line" data-a="vaz">Başka birlik seç</button></div>`:H('hangi bölgeden 1 birlik yürüsün?',more>1?`${more} hareketin var.`:'')+`<div class="dg">${fs.map(r=>`<button class="line" data-f="${r}">${RN[r]} (${S.reg[r][p]})</button>`).join('')}${sk}</div>`}
+  else if(t.k==='tok')B.innerHTML=H('bir ittifak jetonu seç')+`<div class="sc2">${ch.map(c=>`<button data-c="${c}"><b>${ic('a-'+TOK[c][0])} ${AL[TOK[c][0]]}</b>${TOK[c][1]}</button>`).join('')}</div>`;
+  else if(t.k==='race')B.innerHTML=H('hangi boyun jetonlarına bakıyorsun?','O boyun üstteki 2 jetonu açılır, birini alırsın.')+`<div class="dg">${ch.map(a=>bt(a,ic('a-'+a)+' '+AL[a])).join('')}</div>`;
+  else if(t.k==='grey'||t.k==='revive')B.innerHTML=H(t.k==='grey'?'rakibin hangi gri kartı atılsın?':'ıskartadan bedava oynayacağın kartı seç')+`<div class="sc2">${ch.slice().sort().map(i=>`<button data-c="${i}"><b>${CARDS[i].name}</b>${CN[CARDS[i].col]}. ${say(CARDS[i])}</button>`).join('')}</div><div class="dg">${sk}</div>`;
+  else if(t.k==='pick')B.innerHTML=H('bir etki seç',`${more} seçimin var.`)+`<div class="dg">${ch.map(x=>bt(x,{kill:'1 düşman birliği kaldır',rob:'Rakipten 1 yarmak eksilt',move:'1 hareket yap'}[x])).join('')}${sk}</div>`;
+  return}
+ if(sel&&sel.k){const L=LM[sel.k],c=lmCost(S,p,sel.k);B.innerHTML=`<div class="ik"><div><h2>${L.name}</h2><p>${lmSay(L)}. ${costText(c,p)}</p></div><div class="dg"><button class="gold" data-a="kur" ${c.total>S.p[p].coins?'disabled':''}>Yapıyı kur${c.total?` (${c.total})`:''}</button><button class="line" data-a="kapa">Vazgeç</button></div></div>`;return}
+ if(sel){const C=CARDS[S.lay[sel.i].id],fr=isFree(S,sel.i),c=cardCost(S,p,C.id),z=(C.give?` “${ZN[C.give]}” işareti taşır.`:'')+(C.need&&!c.chain?` “${ZN[C.need]}” işaretin olsa bedavaydı.`:'');
+  B.innerHTML=`<div class="ik"><div><h2>${C.name}</h2><p>${say(C)} ${costText(c,p)}${z}${fr?'':' Üstü örtülü, henüz alınamaz.'}</p></div><div class="dg">${fr?`<button class="gold" data-a="oyna" ${c.total>S.p[p].coins?'disabled':''}>Kartı oyna${c.total?` (${c.total})`:''}</button><button class="line" data-a="sat">Sat, ${sellValue(S,p)} yarmak al</button>`:''}<button class="line" data-a="kapa">Vazgeç</button></div></div>`;return}
+ const l=S.log.filter(x=>x[0]===opp(p)&&/oynadı|sattı|kurdu/.test(x[1])).at(-1);B.innerHTML=`<h2>${n}, sıra sende. Açık bir kart ya da yapı seç.</h2>${l?`<p>Son hamle: ${esc(names[l[0]])} ${esc(l[1])}</p>`:''}`}
+const WHY={yol:p=>p==='G'?'Tuğ Ötüken’e dikildi.':'Kara Atlılar tuğu ele geçirdi.',boy:()=>'Altı boy onun ardında toplandı.',fetih:()=>'Yedi bölgenin hepsinde var.',bolge:()=>`Bölgeler: ${SIDE.G} ${S.win.g}, ${SIDE.T} ${S.win.t}.`};
+const winTitle=()=>S.win.p?`${esc(names[S.win.p])} kazandı. ${WHY[S.win.by](S.win.p)}`:`Zafer paylaşıldı. ${WHY.bolge()}`;
+let shown=false;
+function draw(){if(!S)return;$('giris').hidden=true;$('oyun').hidden=false;
+ $('bol').innerHTML=`${S.ch}. bölüm<span>: ${['','On Yedi Er','Yetmiş Er','Yedi Yüz Er'][S.ch]}</span>${net?`, oda ${esc(net.code)}`:''}`;$('geri').hidden=!!net;$('geri').disabled=!hist.length;
+ stage();drawP('G');drawP('T');drawBar();if(d3())draw3();else{drawTrack();drawCards();drawLm();drawMap()}
+ $('gl').innerHTML=S.log.slice().reverse().map(([p,t])=>`<li class="${p||''}">${p?esc(names[p])+': ':''}${esc(t)}</li>`).join('');
+ if(S.win&&!shown){shown=true;const d=$('son');d.innerHTML=`<svg viewBox="0 0 110 250" aria-hidden="true"><use href="#tug" width="110" height="250"/></svg><h2>${winTitle()}</h2><div class="dg" style="justify-content:center;margin-top:18px"><button class="gold" data-a="yeni">${net?'Rövanş başlat':'Yeni oyun'}</button><button class="line" data-kapat>Tahtaya bak</button></div>`;d.showModal()}if(!S.win){shown=false;if($('son').open)$('son').close()}}
+/* --- 3B görünüm --- */
+let V=null,want3=true,cnv=null,seenQ=null;try{want3=localStorage.getItem('otuken-gor')!=='sade'}catch(e){}
+{const g=WEB&&new URLSearchParams(location.search).get('gor');if(g)want3=g!=='sade'}
+const d3=()=>!!V&&want3;
+function stage(){const on=d3();$('oyun').classList.toggle('d3',on);$('sahne').hidden=!on;$('gor').hidden=!V;$('gor').title='Görünümü değiştir';$('gor').textContent=on?'Sade':'3B';if(!V)return;
+ if(!S){V.stop();V.reset();seenQ=null;return}
+ if(!on){V.stop();return}
+ if(!V.running)V.resize(true);
+ V.start()
+}
+const gz=()=>document.querySelectorAll('[data-g]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.g===V.view));
+function mini(p){
+ const P=S.p[p],{f,x}=skills(S,p),r=races(S,p),e=$('m'+p);
+ const g=P.cards.map(i=>CARDS[i].give).filter(Boolean),active=S.turn===p&&!S.win;
+ const fixed=[...'HGCBO'].map(s=>{
+  const n=f.filter(a=>a===s).length;
+  return n?'<span class="adet">'+yt(s)+(n>1?' ×'+n:'')+'</span>':'';
+ }).join('');
+ const choices=x.map(group=>'<span class="vy">'+group.map(yt).join('')+'</span>').join('');
+ const tribes=Object.keys(AL).map(a=>'<span class="bt'+(r[a]?' v':'')+'" title="'+AL[a]+'">'+ic('a-'+a)+'</span>').join('');
+ const chain=g.map(c=>'<span class="zt" title="Zincir: '+ZN[c]+'">'+ic('c-'+c)+'</span>').join('');
+ const summary=g.length?'<span class="zTop" title="'+g.map(c=>ZN[c]).join(', ')+'"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="M9 14l6-6M8 10l-3 3a4 4 0 005.7 5.7l3-3M16 14l3-3a4 4 0 00-5.7-5.7l-3 3"/></svg>'+g.length+'</span>':'';
+ const stat=(s,n,d)=>'<span>'+s+' <b>'+n+'/'+d+'</b></span>';
+ e.className='mini'+(active?' sr':'');
+ e.setAttribute('aria-label',names[p]+' ayrıntıları, '+P.coins+' yarmak'+(active?', sıra bu oyuncuda':''));
+ e.innerHTML='<span class="m1"><span class="arma" aria-hidden="true"></span><span class="ad">'+esc(names[p])+(net&&me===p?' (sen)':'')+'</span>'+
+  '<span class="pr" title="Yarmak">'+ic('i-yarmak')+P.coins+'</span></span>'+
+  '<span class="m2">'+stat('Yol',P.track,14)+stat('Boy',raceCount(S,p),6)+stat('Bölge',present(S,p),7)+'</span>'+
+  '<span class="m4">'+tribes+chain+summary+'</span><span class="m3">'+fixed+choices+'</span>';
+}
+function detay(){const d=$('detay');d.innerHTML=`<button class="line kp" data-kapat>Kapat</button><h2>Oyuncular</h2><div class="oy"><section class="op gok" style="--ob:#17707c">${$('oG').innerHTML}</section><section class="op" style="--ob:#7d1b21">${$('oT').innerHTML}</section></div><h2 style="margin-top:18px">Oyun günlüğü</h2><ol>${$('gl').innerHTML}</ol>`;d.showModal()}
+function draw3(){
+ mini('G');mini('T');
+ const t=S.q[0],w=t&&myTurn()&&['put','kill','raze','move'].includes(t.k)?'harita':'kartlar';
+ if(!V.land){
+  if(w!==seenQ)V.setView(w);
+  seenQ=w;
+ }else{
+  if(seenQ==='kartlar'||seenQ==='harita')V.setView('genel');
+  if(w==='harita'&&V.view==='kartlar'&&seenQ!=='bolge'){
+   V.setView('harita');seenQ='bolge';
+  }else if(w!=='harita'){
+   if(seenQ==='bolge'&&V.view==='harita')V.setView('kartlar');
+   seenQ='g';
+  }else if(seenQ!=='bolge')seenQ='g';
+ }
+ gz();V.sync(S,{my:myTurn()&&!(net&&(net.wait||net.err)),sel,hot:hots(),from})}
+const setG=v=>{want3=v;try{localStorage.setItem('otuken-gor',v?'3b':'sade')}catch(e){}$('v3').setAttribute('aria-pressed',v);$('v2').setAttribute('aria-pressed',!v)};$('v3').onclick=()=>setG(true);$('v2').onclick=()=>setG(false);setG(want3);
+$('gor').onclick=()=>{setG(!want3);sel=from=null;draw()};
+function drop3(){if(V)V.stop();V=null;cnv&&cnv.remove();if(S)draw()}
+async function boot3(){try{const t=document.createElement('canvas');if(!(t.getContext('webgl2')))return;if(!window.THREE)await new Promise((ok,no)=>{const s=document.createElement('script');s.src=WEB?'three.min.js':'https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.min.js';s.onload=ok;s.onerror=no;document.head.append(s)});
+ cnv=document.createElement('canvas');const busy=()=>!S||S.q.length||S.win;$('sahne').prepend(cnv);
+ const v=await make3D(window.THREE,cnv,{none(){if(S&&(sel||from)){sel=from=null;draw()}},pickCard(i){if(busy()||!S.lay[i].up)return;sel=sel&&sel.i===i?null:{i};draw()},pickLm(k){if(busy())return;sel=sel&&sel.k===k?null:{k};draw()},region(r){if(S&&S.q.length)region(r);else if(sel){sel=null;draw()}},lost:drop3},{COL,RC,ART});
+ V=v;window.oyun3b=v;if(S)draw();else stage();let r3;const ob=new ResizeObserver(()=>{clearTimeout(r3);r3=setTimeout(()=>{if(V&&V.running)V.resize()},50)});ob.observe($('sahne'))}catch(e){console.error(e);cnv&&cnv.remove();V=null}}
+/* --- eylemler --- */
+const copy=o=>JSON.parse(JSON.stringify(o));
+function go(fn){if(!myTurn()||(net&&(net.wait||net.err)))return;const b=copy(S);try{fn()}catch(e){S=b;console.error(e);draw();return}hist.push(b);if(hist.length>40)hist.shift();sel=null;from=null;draw();save();see()}
+function see(){if(d3())return;const t=S.q[0];if(!t||!myTurn()||!['put','kill','raze','move'].includes(t.k))return;const r=$('har').getBoundingClientRect(),bot=innerHeight-$('cub').offsetHeight;if(r.top<0||r.top+r.height*.6>bot)$('har').scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}
+function save(){if(net)push();else try{localStorage.setItem('otuken-yerel',JSON.stringify({S,names}))}catch(e){}}
+function local(n,s){net=null;me=null;names=n;S=s||newGame();hist=[];sel=from=null;shown=false;draw();save();scrollTo(0,0)}
+const dec=c=>{from=null;go(()=>decide(S,c))};
+function region(r){const t=S.q[0];if(!t||!myTurn())return;const ch=choices(S);if(t.k==='move'){if(from){if(ch.includes(from+'>'+r))dec(from+'>'+r);else{from=ch.some(x=>x.startsWith(r))&&r!==from?r:null;draw()}}else if(ch.some(x=>x.startsWith(r))){from=r;draw()}}else if(['put','kill','raze'].includes(t.k)&&ch.includes(r))dec(r)}
+document.addEventListener('click',e=>{const q=s=>e.target.closest(s);let b;
+ if(q('[data-kural]'))return $('kural').showModal();if(q('[data-kapat]'))return q('dialog').close();if(e.target.tagName==='DIALOG')return e.target.close();
+ if(b=q('[data-g]')){if(sel&&b.dataset.g==='harita'){sel=null;draw()}V.setView(b.dataset.g);return gz()}if(q('[data-detay]'))return detay();
+ if(b=q('[data-k]')){if(S.q.length||S.win)return;const i=+b.dataset.k;sel=sel&&sel.i===i?null:{i};return draw()}
+ if(b=q('[data-l]')){if(S.q.length||S.win)return;sel=sel&&sel.k===b.dataset.l?null:{k:b.dataset.l};return draw()}
+ if(b=q('[data-r]'))return region(b.dataset.r);if(b=q('[data-f]')){from=b.dataset.f;return draw()}if(b=q('[data-c]'))return dec(b.dataset.c);
+ if(b=q('[data-a]')){const a=b.dataset.a;if(a==='kapa'){sel=null;draw()}if(a==='vaz'){from=null;draw()}if(a==='gec')dec('skip');
+  if(a==='oyna'){const i=sel.i;go(()=>act(S,{t:'play',i}))}if(a==='sat'){const i=sel.i;go(()=>act(S,{t:'sell',i}))}if(a==='kur'){const k=sel.k;go(()=>act(S,{t:'lm',k}))}
+  if(a==='gonder')push();if(a==='davet')davet();if(a==='yeni'){$('son').open&&$('son').close();net?rematch():local(names)}}});
+document.addEventListener('keydown',e=>{const g=e.target.closest&&e.target.closest('g[data-r]');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();region(g.dataset.r)}if(e.key==='Escape'&&S&&(sel||from)&&!document.querySelector('dialog[open]')){sel=from=null;draw()}});
+$('geri').onclick=()=>{if(!hist.length)return;S=hist.pop();sel=from=null;draw();save()};
+$('cik').onclick=()=>{if(net&&net.off)net.off();net=null;S=null;$('oyun').hidden=true;$('giris').hidden=false;check();stage()};
+$('basla').onclick=()=>local({G:$('nG').value.trim()||'Göktürk',T:$('nT').value.trim()||'Tabgaç'});
+const stored=()=>{try{const x=JSON.parse(localStorage.getItem('otuken-yerel'));return x&&x.S&&x.S.v===1&&!x.S.win?x:null}catch(e){return null}};
+const check=()=>{$('devam').hidden=!stored()};$('devam').onclick=()=>{const x=stored();x&&local(x.names,x.S)};
+const tab=u=>{$('s1').setAttribute('aria-selected',!u);$('s2').setAttribute('aria-selected',u);$('yerel').hidden=u;$('uzak').hidden=!u;if(u)rooms()};$('s1').onclick=()=>tab(false);$('s2').onclick=()=>tab(true);
+/* --- iki cihaz --- */
+let tok;try{tok=localStorage.getItem('otuken-kim');if(!tok){tok=Math.random().toString(36).slice(2)+Date.now().toString(36);localStorage.setItem('otuken-kim',tok)}}catch(e){tok=Math.random().toString(36).slice(2)}
+let doc=null,roomsOn=false,last=[];
+const NOWRITE='Bu oyuna yazma iznin yok. Sayfanın sahibi seni Paylaş menüsünden e-postanla düzenleyici olarak davet etmeli.';
+const why=e=>e&&e.code==='invalid_argument'?NOWRITE:'Bağlantı kurulamadı. Biraz sonra yeniden dene.';
+const msg=(t,u)=>{$('odalar').innerHTML=`<p class="${u?'uyar':''}">${esc(t)}</p>`};
+const own=(o,k)=>typeof k==='string'&&Object.prototype.hasOwnProperty.call(o,k),num=(...a)=>a.every(Number.isInteger),all=(a,f)=>Array.isArray(a)&&a.length<200&&a.every(f);
+const okS=s=>{try{return s.v===1&&[1,2,3].includes(s.ch)&&'GT'.includes(s.turn)&&s.turn.length===1&&['G','T'].every(p=>{const P=s.p[p];return num(P.coins,P.units,P.forts,P.track)&&all(P.cards,k=>own(CARDS,k))&&all(P.lms,k=>own(LM,k))&&all(P.toks,k=>own(TOK,k))})&&REG.every(r=>num(s.reg[r].G,s.reg[r].T,s.reg[r].fG,s.reg[r].fT))&&all(s.lay,c=>own(CARDS,c.id)&&num(c.r)&&typeof c.x==='number')&&all(s.disc,k=>own(CARDS,k))&&all(s.lmFace,k=>own(LM,k))&&all(s.lmDeck,k=>own(LM,k))&&Object.keys(AL).every(a=>all(s.stacks[a],k=>own(TOK,k)))&&[1,2,3].every(c=>all(s.decks[c],k=>own(CARDS,k)))&&all(s.log,l=>Array.isArray(l)&&[null,'G','T'].includes(l[0])&&typeof l[1]==='string')&&all(s.q,t=>/^(coin|again|rob|fort|track|ally|put|kill|raze|move|grey|revive|race|tok|pick)$/.test(t.k)&&(t.n==null||num(t.n))&&(!t.o||all(t.o,r=>own(RN,r)))&&(!t.c||all(t.c,k=>own(TOK,k)))&&(t.r==null||own(RN,t.r))&&(t.a==null||own(AL,t.a)))&&(s.win===null||([null,'G','T'].includes(s.win.p)&&own(WHY,s.win.by)&&(s.win.by!=='bolge'||num(s.win.g,s.win.t))))}catch(e){return false}};
+const okD=d=>d&&typeof d.code==='string'&&num(d.rev)&&d.seats&&d.names&&okS(d.S);
+async function rooms(){if(WEB)return wRooms();if(roomsOn)return drawRooms();msg('Odalar aranıyor…');const tm=setTimeout(()=>{if(!roomsOn)msg('Odalara ulaşılamıyor. Bu bölüm, sayfa claude.ai üzerinde ve hesabınla açıkken çalışır.',1)},10000);
+ try{db=window.claude&&await window.claude.use('db')}catch(e){}if(!db){clearTimeout(tm);return msg('İki cihazda oynamak için sayfayı claude.ai üzerinde, hesabınla giriş yapmışken aç.',1)}
+ db.collection('odalar').orderBy('t','desc').limit(12).onSnapshot(s=>{clearTimeout(tm);roomsOn=true;last=s.docs.map(d=>d.data());drawRooms()},e=>{clearTimeout(tm);msg(why(e),1)})}
+function drawRooms(){const L=last.filter(d=>d&&d.seats&&d.S&&!(d.S.win));const mine=d=>d.seats.G===tok?'G':d.seats.T===tok?'T':null;const l=L.filter(d=>mine(d)||!d.seats.G||!d.seats.T);
+ $('odalar').innerHTML=l.length?l.map(d=>{const m=mine(d),f=d.seats.G?'T':'G';return`<div class="oda"><span><b>${esc(d.code)}</b> ${esc((d.names||{})[d.seats.G?'G':'T']||'')}</span><button class="line" data-oda="${esc(d.code)}">${m?'Devam et':SIDE[f]+' olarak katıl'}</button></div>`}).join(''):'<p>Açık oda yok. Bir oda kur, arkadaşın bu listede görsün.</p>'}
+$('odalar').onclick=e=>{const b=e.target.closest('[data-oda]');if(b)WEB?wResume(b.dataset.oda):join(b.dataset.oda)};
+const myName=()=>$('nB').value.trim()||'Oyuncu';
+async function host(p){if(WEB)return wHost(p);if(!db)return rooms();const code=Array.from({length:4},()=>'ABCDEFGHJKLMNPRSTUVYZ'[Math.random()*21|0]).join('');const d={code,t:Date.now(),rev:1,seats:{G:null,T:null},names:{G:'Göktürk',T:'Tabgaç'},S:newGame()};d.seats[p]=tok;d.names[p]=myName();
+ try{await db.doc('odalar/'+code).set(d);enter(d,p)}catch(e){msg(why(e),1)}}
+$('kurG').onclick=()=>host('G');$('kurT').onclick=()=>host('T');
+async function join(code){try{const r=db.doc('odalar/'+code);let d=(await r.get()).data();if(!d)return msg('Oda bulunamadı.',1);let p=d.seats.G===tok?'G':d.seats.T===tok?'T':null;
+ if(!p){const a=await r.acquire({holder:tok,ttlMs:5000});if(!a.acquired)return msg('Bu odaya şu an başkası katılıyor. Birazdan yeniden dene.',1);d=copy((await r.get()).data());p=!d.seats.G?'G':!d.seats.T?'T':null;if(!p)return msg('Oda dolmuş.',1);d.seats[p]=tok;d.names[p]=myName();d.rev++;await r.set(d)}
+ enter(copy(d),p)}catch(e){msg(why(e),1)}}
+function enter(d,p){me=p;hist=[];sel=from=null;shown=false;doc=d;net={code:d.code,wait:!d.seats.G||!d.seats.T,err:null};names={...d.names};S=d.S;draw();scrollTo(0,0);
+ net.off=db.doc('odalar/'+d.code).onSnapshot(s=>{const n=s.data();if(!n||!net||n.code!==net.code||n.rev<=doc.rev||!okS(n.S))return;doc=copy(n);net.wait=!n.seats.G||!n.seats.T;names={...n.names};S=doc.S;sel=from=null;draw()},e=>{if(net){net.err=why(e);draw()}})}
+let queue=false;
+async function push(){if(WEB)return wPush();if(net.busy){queue=true;return}net.busy=true;doc={...doc,t:Date.now(),rev:doc.rev+1,S:copy(S)};const N=net;let bad=null;try{await db.doc('odalar/'+N.code).set(doc)}catch(e){bad=why(e)}N.busy=false;if(net!==N)return;N.err=bad;if(bad)draw();if(queue){queue=false;push()}else if(!bad)draw()}
+function rematch(){S=newGame();shown=false;hist=[];sel=from=null;draw();push()}
+/* --- web sürümü: odalar sitenin kendi sunucusunda --- */
+let wt=0;const wList=()=>{try{return JSON.parse(localStorage.getItem('otuken-odalar'))||{}}catch(e){return{}}},wDm=d=>d.rev+'.'+d.t;
+function wSave(){try{const l=wList();l[doc.code]={d:doc,p:me,t:Date.now()};for(const k of Object.keys(l).sort((a,b)=>l[b].t-l[a].t).slice(6))delete l[k];localStorage.setItem('otuken-odalar',JSON.stringify(l))}catch(e){}}
+function wRooms(){const l=Object.values(wList()).filter(r=>okD(r.d)&&!r.d.S.win).sort((a,b)=>b.t-a.t);$('odalar').innerHTML=l.length?'<p><b>Yarım kalan oyunların</b></p>'+l.map(r=>`<div class="oda"><span><b>${esc(r.d.code)}</b> ${esc(r.d.names[opp(r.p==='G'?'G':'T')])}</span><button class="line" data-oda="${esc(r.d.code)}">Devam et</button></div>`).join(''):''}
+async function wApi(o){const r=await fetch('api/oda',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({...o,tok}),signal:AbortSignal.timeout(10000)});if(!r.ok)throw Error('oda '+r.status);return r.json()}
+function wLink(v){if(net&&net.link!==v){net.link=v;if(S)draw()}}
+function wEnter(d,p,kir){me=p;hist=[];sel=from=null;shown=false;doc=d;names={...d.names};S=doc.S;net={code:d.code,wait:!d.seats.G||!d.seats.T,err:null,link:true,kir,hata:0,dl:0,off:()=>clearTimeout(wt)};wSave();draw();scrollTo(0,0);wTick()}
+function wTake(d){if(!okD(d)||d.code!==doc.code||d.rev<doc.rev||wDm(d)===wDm(doc))return;doc=copy(d);names={...doc.names};S=doc.S;hist=[];net.wait=!doc.seats.G||!doc.seats.T;net.kir=false;sel=from=null;wSave();draw()}
+async function wTick(){clearTimeout(wt);const N=net;if(!N)return;if(N.mes){N.tek=true;return}N.mes=true;N.tek=false;const dm=wDm(doc),k=N.kir;let a=null;try{a=await wApi(k?{is:'koy',d:doc}:{is:'bak',kod:N.code,dm})}catch(e){}N.mes=false;if(net!==N)return;
+ let ms;if(!a){ms=3000;if(++N.hata>1)wLink(false)}else{N.hata=0;if(a.dolu&&++N.dl<5)N.kir=true;else if(a.dolu){N.err='Bu oda artık başka iki oyuncuya ait. Yeni bir oda kurun.';N.son=true;draw();return}else N.dl=0;if(a.ok&&k&&wDm(doc)===dm)N.kir=false;if(a.yok||a.eski)N.kir=true;if(a.d&&a.d.rev>=doc.rev)wTake(a.d);wLink(true);ms=a.dolu?900:N.kir?250:N.wait||S.win?2000:myTurn()?4000:1200;if(document.hidden&&!N.kir)ms=Math.max(ms,N.wait?3000:15000)}
+ if(N.tek)ms=0;wt=setTimeout(wTick,ms)}
+function wYeni(p){const code=Array.from({length:5},()=>'ABCDEFGHJKLMNPRSTUVYZ'[Math.random()*21|0]).join(''),d={code,t:Date.now(),rev:1,seats:{G:null,T:null},names:{G:'Göktürk',T:'Tabgaç'},S:newGame()};d.seats[p]=tok;d.names[p]=myName();return d}
+async function wHost(p){if(wHost.m)return;wHost.m=1;msg('Oda kuruluyor…');const d=wYeni(p);try{await wApi({is:'koy',d});wEnter(d,p,false);wRooms()}catch(e){msg('Oda kurulamadı. İnternetini kontrol edip yeniden dene.',1)}wHost.m=0}
+async function wJoin(code){code=code.trim().toUpperCase();if(!/^[A-Z]{5}$/.test(code))return msg('Oda kodu 5 harftir.',1);if(wList()[code])return wResume(code);msg('Odaya bağlanılıyor…');let a;try{for(let i=0;i<3;i++){a=await wApi({is:'gir',kod:code,ad:myName()});if(!a.yok)break;await new Promise(r=>setTimeout(r,700))}}catch(e){return msg('Bağlantı kurulamadı. İnternetini kontrol edip yeniden dene.',1)}if(a.dolu)return msg('Bu odada iki oyuncu var.',1);if(!a.d||!okD(a.d))return msg('Oda bulunamadı. Kodu kontrol et.',1);if(!net){wEnter(a.d,a.d.seats.G===tok?'G':'T',false);wRooms()}}
+function wResume(code){const r=wList()[code];if(r&&okD(r.d)&&(r.p==='G'||r.p==='T'))wEnter(copy(r.d),r.p,false)}
+function wPush(){doc={...doc,t:Date.now(),rev:doc.rev+1,S:copy(S)};net.kir=true;wSave();wTick()}
+function davet(){const u=location.origin+location.pathname+'?oda='+net.code,o=$('dvt');if(navigator.share&&matchMedia('(pointer:coarse)').matches)navigator.share({title:'Ötüken Yolu',text:'Ötüken Yolu oynayalım. Oda: '+net.code,url:u}).catch(()=>{});else if(navigator.clipboard)navigator.clipboard.writeText(u).then(()=>{o.textContent='Bağlantı kopyalandı: '+u},()=>{o.textContent=u});else o.textContent=u}
+if(WEB){$('katil').hidden=false;$('katilB').onclick=()=>wJoin($('kod').value);$('kod').onkeydown=e=>{if(e.key==='Enter')wJoin($('kod').value)};const k=new URLSearchParams(location.search).get('oda');if(k){tab(true);$('kod').value=k.slice(0,5).toUpperCase()}addEventListener('visibilitychange',()=>{if(!document.hidden&&net&&!net.son)wTick()});addEventListener('online',()=>{if(net&&!net.son)wTick()})}
+/* --- açılış --- */
+$('kyt').innerHTML=Object.keys(SK).map(s=>`<span>${yt(s)} ${SK[s]}, ${SKN[s]}</span>`).join('');
+let rz;const ro=new ResizeObserver(()=>{clearTimeout(rz);rz=setTimeout(()=>{if(S&&!d3())drawCards()},60)});ro.observe($('diz'));setTimeout(boot3,30);
+const start=d=>{check();if(d&&d.S&&okS(d.S))local(d.names,d.S)};
+window.claude?.hot?.snapshot?.(()=>S&&!net?{S,names}:{});
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}

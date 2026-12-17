@@ -1,0 +1,122 @@
+<main id="giris">
+<div class="manzara" aria-hidden="true"><div class="toz"></div></div>
+<div class="gk"><header class="gt">
+<div class="tarih">Yıl 682</div><h1>Ötüken Yolu</h1>
+<p>On yedi er, kurt başlı altın tuğu kaçırdı.<br>Kara Atlılar peşlerinde.</p></header>
+<section class="kece gf" aria-label="Oyuna başla">
+<div class="oyma" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+<div class="sek" role="tablist"><button id="s1" role="tab" aria-selected="true">Aynı ekranda</button><button id="s2" role="tab" aria-selected="false">İki ayrı cihazda</button></div>
+<div id="yerel" class="gf"><div class="iki"><label>Göktürk oyuncusu<input id="nG" maxlength="16" value="Göktürk" autocomplete="off"></label><label>Tabgaç oyuncusu<input id="nT" maxlength="16" value="Tabgaç" autocomplete="off"></label></div>
+<button class="gold" id="basla">Yeni oyun başlat</button><button class="line" id="devam" hidden>Kaldığın yerden devam et</button></div>
+<div id="uzak" class="gf" hidden><label>Adın<input id="nB" maxlength="16" autocomplete="off" placeholder="Örneğin Bilge"></label>
+<div class="iki"><button class="gold" id="kurG">Göktürk olarak oda kur</button><button class="gold" id="kurT">Tabgaç olarak oda kur</button></div>
+<div id="katil" class="kt" hidden><label>Oda kodu<input id="kod" maxlength="5" autocomplete="off" autocapitalize="characters" placeholder="5 harf"></label><button class="line" id="katilB">Odaya katıl</button></div><div id="odalar" aria-live="polite"></div></div>
+<div class="gs"><span id="gl0">Görünüm</span><div class="sek" role="group" aria-labelledby="gl0"><button id="v3">3B masa</button><button id="v2">Sade masa</button></div></div><div class="ses-satir"><div id="menu-muzik" class="muzik"></div><button class="line" data-kural><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M12 6Q8 3 2 5V19Q8 17 12 20Q16 17 22 19V5Q16 3 12 6V20"/></svg>Nasıl oynanır?</button></div></section></div></main>
+<audio id="ezgi" preload="none" loop src="masa/tugun-pesinde.mp3"></audio>
+
+<style>
+#oyun{display:grid;gap:14px;padding:0 max(12px,env(safe-area-inset-left,0px)) 0;max-width:1400px;margin:auto}
+.ust{display:flex;align-items:center;gap:8px;padding-top:8px;flex-wrap:wrap}.ust h1{font-size:22px}.ust .bl{margin-right:auto;font-weight:700;font-size:15px;color:#bfe0dd}.ust button{padding:8px 12px;font-size:15px}
+/* yol */
+#yol{position:relative;height:clamp(124px,12.500vw,150px);border-radius:10px;overflow:hidden;background:#d99a3f}
+#yol>svg{position:absolute;inset:0;width:100%;height:100%}
+.hat{position:absolute;left:6%;right:3.500%;bottom:38px;height:0}
+.hat i{position:absolute;width:clamp(7px,1.300vw,14px);aspect-ratio:1;border-radius:50%;background:#f0e8d8;transform:translate(-50%,-50%);transition:left .6s}
+.hat i.b{width:clamp(17px,2.200vw,27px);display:grid;place-items:center;background:var(--is);color:#fff;font-size:clamp(11px,1.450vw,17px)}.hat i.b.T{background:#7d1b21}.hat i.b.G{background:#0d4756}.hat i.gec{opacity:.3}
+.hat b{position:absolute;bottom:8px;width:clamp(44px,6vw,74px);transform:translateX(-72%);transition:left .6s;line-height:0}.hat b svg{width:100%;height:auto;overflow:visible}
+.hat .kur{width:clamp(28px,4vw,48px);transform:translateX(0)}.hat .tg{width:clamp(16px,2.600vw,30px);transform:translateX(-86%);bottom:26px}
+.yet{position:absolute;bottom:4px;font-size:14px;font-weight:700;color:#fff;background:#1b1a17cc;border-radius:4px;padding:1px 7px}
+/* orta */
+.orta{display:grid;grid-template-columns:minmax(0,1.060fr) minmax(0,1fr);gap:14px;align-items:start}
+#diz{position:relative;margin:auto;width:100%}
+.k{position:absolute;width:var(--w);height:calc(var(--w)*1.360);border-radius:calc(var(--w)*.08);padding:0;overflow:hidden;background:var(--kece);color:var(--is);text-align:center;display:flex;flex-direction:column;box-shadow:0 0 0 1.500px #06262f,0 3px 0 1px #06262f99;font-size:var(--w);min-height:0;cursor:default}
+.k.ac{cursor:pointer}.k:not(.ac) .kb,.k:not(.ac) .kr{filter:saturate(.55) brightness(.72)}.k.ac:hover{translate:0 -4px}.k.sec{box-shadow:0 0 0 4px var(--altin);z-index:30!important}
+.k .et{height:36%;background:var(--c);color:var(--ci);display:flex;align-items:center;justify-content:center;gap:.03em;position:relative;flex:none}
+.k .et .ic{font-size:.27em;stroke-width:2.200}.k .et b{font:400 .26em/1 var(--disp)}.k .et small{font-size:.14em;font-weight:700}
+.cx{position:relative;line-height:0;display:inline-block}.cx .ic+.ic{position:absolute;inset:0;color:#ff6a5e}.k .ml .zg{display:grid;place-items:center;align-self:stretch;width:.19em;color:var(--is);background:var(--altin);margin-right:auto;border-radius:0 .04em .04em 0}.k .ml .zg+*{margin-left:.02em}.k .ml .zg~:last-child{margin-right:auto}.k .ml .zg .ic{font-size:.15em;vertical-align:0}.bn{display:grid;place-items:center;width:.27em;height:.29em;border-radius:.03em .03em .06em .06em;box-shadow:0 0 0 .012em #fff;color:#fff}.k .et .bn .ic{font-size:.21em}.k .et.vv{padding-right:.17em}
+.k .ve{position:absolute;right:.030em;top:0;background:#1b1a17;color:#fff;padding:.02em .02em .035em;border-radius:0 0 .05em .05em;line-height:0}.k .ve .ic{font-size:.145em}
+.k .ml{height:17%;background:#1b1a17;display:flex;align-items:center;justify-content:center;gap:.012em;flex:none;color:#cdbf9f}.k .ml:empty{background:#8b7c5d55}
+.k .nm{font:800 .132em/.98 var(--body);padding:0 .2em .35em;margin-top:auto;hyphens:manual}.k .rs{flex:1;display:grid;place-items:center;color:var(--c);min-height:0}.k .rs .ic{font-size:.36em;stroke-width:1.600}
+.k.ks{background:#093642;color:var(--altin);display:block;padding-top:.08em;outline:1.500px dashed #efb63c99;outline-offset:-5px}.k.ks span{display:block;font:400 .36em/1 var(--run)}
+.yt{display:inline-grid;place-items:center;border-radius:50%;width:1.500em;height:1.500em;color:#fff;background:var(--y);line-height:0;box-shadow:inset 0 0 0 .08em #ffffff66}.yt .ic{font-size:1.050em}
+.k .ml .yt{font-size:.135em}.k .et .yt{font-size:.215em}.k .et .yt .ic{font-size:1.080em}.k .ml .yt .ic{font-size:1.080em}.k .ml.m4 .yt{font-size:.118em}.k .ml.m5 .yt{font-size:.104em}.k.s .nm{display:none}.k.s .rs .ic{font-size:.42em}.k.s .ml{height:20%}.yp{background:var(--altin);color:var(--is);font:800 1em/1 var(--body);box-shadow:none}
+.H{--y:#1b1a17}.G{--y:#2b6f9e}.C{--y:#b4282f}.B{--y:#2f7d45}.O{--y:#74337e}
+.zin{background:#1b1a17;border-radius:0 0 .3em .3em}
+#yap{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:14px}
+.yp1{background:var(--kece2);color:var(--is);border-radius:8px;padding:9px 10px;text-align:left;font-weight:500;display:grid;gap:5px;align-content:start;min-height:0;border-bottom:5px solid var(--rb)}button.yp1:hover{background:#eadfc8}.yp1.sec{box-shadow:0 0 0 4px var(--altin)}
+.yp1 strong{font:400 16px/1.100 var(--disp)}.yp1 .ms{display:flex;flex-wrap:wrap;gap:2px;font-size:12.500px}.yp1 .ef{font-size:14px;line-height:1.200}
+/* harita */
+#har{background:#d8b56c;border-radius:10px;overflow:hidden;position:relative}#har svg{display:block;width:100%;height:auto}
+.bg{cursor:default}.bg.hd{cursor:pointer}.bg .pl{fill:#f0e8d8;stroke:#6d5426;stroke-width:2}.bg.hd .pl{stroke:#b4282f;stroke-width:6;animation:nb 1.200s ease-in-out infinite alternate}.bg.sc .pl{stroke:#0d4756;stroke-width:8;fill:#fff}
+@keyframes nb{to{stroke:#efb63c}}.bg:focus-visible .pl{stroke:#000;stroke-width:8}
+.bg text{font-family:var(--disp);fill:#1b1a17}
+/* oyuncular */
+.oy{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.op{border-radius:10px;padding:14px;display:grid;gap:10px;align-content:start;background:var(--ob)}.op.sr{box-shadow:0 0 0 4px var(--altin)}
+#oG{--ob:#17707c}#oT{--ob:#7d1b21}.op header{display:flex;align-items:center;gap:10px}.op h2{font-size:22px;margin-right:auto;overflow-wrap:anywhere}.op .pr{font:400 30px/1 var(--disp);display:flex;align-items:center;gap:6px;color:#ffd271}
+.say{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;text-align:center;font-size:14px;line-height:1.150}.say div{background:#00000030;border-radius:6px;padding:6px 2px}.say b{display:block;font:400 20px/1.100 var(--disp)}
+.sat{display:flex;flex-wrap:wrap;gap:5px;align-items:center}.sat .yt{font-size:17px}.sat .vy{display:inline-flex;border-radius:99px;background:#00000040;padding:2px;gap:1px}
+.et2{display:inline-flex;gap:5px;align-items:center;background:#00000038;border-radius:5px;padding:3px 8px;font-size:15px;font-weight:700}.et2 .ic{font-size:17px}
+.bl2{display:grid;gap:6px;border-top:2px dashed #ffffff3d;padding-top:9px}.bl2 h3{font-size:16px}.bl2 h3 small{font:500 14px var(--body);opacity:.85;margin-left:4px}
+.boy{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px}.boy span{display:grid;justify-items:center;gap:3px;padding:7px 1px 5px;border-radius:8px;font-size:13px;line-height:1.1;text-align:center;box-shadow:inset 0 0 0 2px #ffffff3d;color:#ffffffa8}.boy em{font-style:normal}.boy .ic{font-size:24px}.boy .var{background:#2f7d45;color:#fff;font-weight:700;box-shadow:inset 0 0 0 2px #c9ecd0}
+.zc{display:inline-flex;gap:6px;align-items:center;background:var(--is);color:#fff;border-left:5px solid var(--altin);border-radius:0 5px 5px 0;padding:4px 9px;font-size:15px;font-weight:700}.zc .ic{font-size:17px;color:var(--altin)}
+@media(max-width:1000px){.boy{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.jt{background:var(--kece);color:var(--is);border-radius:6px;padding:6px 10px;font-size:15px;line-height:1.200;width:100%}.jt b{font-family:var(--disp);font-weight:400}
+.bos{font-size:15px;opacity:.8}
+#gun{background:var(--kok2);border-radius:10px;padding:12px 16px}#gun summary{font-weight:700;cursor:pointer;min-height:28px}#gun ol{margin:8px 0 0;padding:0;list-style:none;display:grid;gap:3px;font-size:15px;max-height:220px;overflow:auto}#gun .G{color:#8fe0e0}#gun .T{color:#ffb3ab}
+/* karar çubuğu */
+#cub{position:sticky;bottom:0;z-index:50;background:var(--kece);color:var(--is);border-radius:12px 12px 0 0;border-top:7px solid var(--sb);padding:12px 16px max(12px,env(safe-area-inset-bottom));margin:0 -2px;display:grid;gap:10px;box-shadow:0 -6px 0 #06262f66;max-height:56vh;overflow:auto}
+#cub.G{--sb:#2aa3ad}#cub.T{--sb:#b4282f}#cub h2{font-size:clamp(18px,2.200vw,23px)}#cub p{font-size:16px;line-height:1.300}.dg{display:flex;flex-wrap:wrap;gap:8px}.dg .line{color:var(--kok)}.dg .line:hover{background:#0d475618}
+.sc2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));gap:8px}.sc2 button{background:#fffaf0;box-shadow:inset 0 0 0 2px #8b7c5d;text-align:left;display:grid;gap:2px;align-content:start;font-weight:500}.sc2 button:hover{background:#fff;box-shadow:inset 0 0 0 3px var(--al)}.sc2 b{font:400 17px/1.150 var(--disp)}
+.ik{display:flex;gap:14px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap}.ik>div:first-child{flex:1 1 280px}
+dialog{border:0;border-radius:12px;background:var(--kece);color:var(--is);width:min(760px,calc(100% - 24px));max-height:88vh;padding:24px;font-size:17px}dialog::backdrop{background:#06262fcc}dialog h2{font-size:30px}dialog h3{font-size:20px;margin:18px 0 4px}dialog ul{margin:4px 0;padding-left:20px}dialog .sat{gap:12px;margin-top:6px}dialog .yt{font-size:18px}
+dialog .line{color:var(--kok)}.kp{position:sticky;top:0;float:right}
+#son{text-align:center}#son svg{height:150px;width:auto}
+/* 3B düzen */
+
+.mini{display:none}#sahne{position:relative;overflow:hidden;border-radius:10px;background:#0a3844}#sahne canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:manipulation;display:block}
+#oyun.d3{height:100dvh;max-width:none;overflow:hidden;padding-block:0;gap:8px;grid-template:auto minmax(0,1fr) 154px/minmax(0,330px) minmax(0,1fr) minmax(0,330px);grid-template-areas:"u u u" "s s s" "g c t"}
+#oyun.d3>#yol,#oyun.d3>.orta,#oyun.d3>.oy,#oyun.d3>#gun{display:none}
+.d3 .ust{grid-area:u}.d3 #sahne{grid-area:s}.d3 #mG{grid-area:g}.d3 #mT{grid-area:t}.d3 #cub{grid-area:c;position:relative;align-self:end;min-height:154px;align-content:start;max-height:62dvh;margin:0}
+.d3 .mini{display:grid;gap:4px;align-content:start;text-align:left;background:var(--ob);color:var(--kece);border-radius:12px 12px 0 0;padding:9px 12px;font-weight:700;overflow:hidden;min-height:0}.d3 .mini.sr{box-shadow:inset 0 0 0 4px var(--altin)}#mG{--ob:#17707c}#mT{--ob:#7d1b21}
+.mini .m1{display:flex;align-items:center;gap:8px;font:400 20px/1.25 var(--disp)}.mini .m1 span:first-child{margin-right:auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mini .pr{color:#ffd271;font-size:24px;display:flex;gap:4px;align-items:center}
+.mini .m2{display:flex;gap:12px;font-size:15px;white-space:nowrap}.mini .m2 b{font-weight:800}.mini .m3{display:flex;flex-wrap:wrap;gap:3px;align-items:center}.mini .m3 .yt{font-size:14.500px}.mini .vy{display:inline-flex;border-radius:99px;background:#00000045;padding:1px}
+.mini .m4{display:flex;gap:3px;flex-wrap:wrap;font-size:15.500px}.mini .m4 span{display:grid;place-items:center;width:23px;height:22px;border-radius:5px}.mini .bt{box-shadow:inset 0 0 0 1.500px #ffffff40;color:#ffffff66}.mini .bt.v{background:#2f7d45;color:#fff;box-shadow:inset 0 0 0 1.500px #c9ecd0}.mini .zt{background:var(--is);color:var(--altin);border-left:3px solid var(--altin)}
+.gz{display:none;gap:3px;background:#06262f;border-radius:8px;padding:3px}.d3 .gz{display:flex}.gz button{min-height:38px;padding:6px 12px;font-size:15px}.gz [aria-pressed=true]{background:var(--altin);color:var(--is)}
+#detay{width:min(980px,calc(100% - 20px));background:var(--kok2);color:var(--kece)}#detay .line{color:var(--kece)}#detay ol{list-style:none;padding:0;margin:8px 0 0;font-size:15px;max-height:240px;overflow:auto}#detay h2{margin-bottom:12px}#detay .op{align-content:start}
+@media(max-width:900px){#oyun.d3{grid-template:auto auto minmax(0,1fr) 128px/repeat(2,minmax(0,1fr));grid-template-areas:"u u" "g t" "s s" "c c";gap:6px;padding-inline:6px}.d3 .mini{border-radius:8px;padding:6px 8px;gap:4px}.mini .m1{font-size:17px}.mini .pr{font-size:20px}.mini .m2{font-size:14px;gap:8px}.mini .m3 .yt{font-size:12px}.mini .m4{font-size:14px;gap:3px}.mini .m4 span{width:20px;height:20px}.d3 #cub{min-height:128px;padding:9px 12px}.d3 .ust button{min-height:40px;padding:6px 9px;font-size:14px}.d3 .ust .bl{flex-basis:auto;order:0;font-size:14px}.d3 .ust h1,.d3 .ust .bl span{display:none}.d3 .ust{flex-wrap:nowrap;gap:5px}.d3 .gz button{min-height:38px;padding:5px 9px;font-size:14px}}
+@media(max-width:640px){
+ .d3 .ust{flex-wrap:wrap;padding-top:4px;gap:5px}
+ .d3 .gz{order:6;width:100%;padding:2px;gap:3px}
+ .d3 .gz button{flex:1;min-height:32px}
+ .d3 .ust .bl{font-size:13px}
+ .d3 .ust button{min-height:35px;padding:5px 7px}
+ .d3 .mini .m2{gap:5px;font-size:12px;justify-content:space-between}
+ .d3 .mini .m4{flex-wrap:nowrap;overflow-x:auto}
+ .d3 .mini .m4 span{flex:none}
+}
+@media(max-width:365px){.d3 .ust .bl{display:none}.d3 .ust>button{flex:1}.d3 .mini .m2{font-size:11px}}
+@media(max-width:860px){.orta{grid-template-columns:minmax(0,1fr)}#oyun{padding-inline:10px}}
+@media(max-width:560px){.oy{grid-template-columns:minmax(0,1fr)}#yap{gap:6px}.yp1{padding:7px}.yp1 strong{font-size:14px}.yp1 .ms{font-size:11px}.yp1 .ef{font-size:13px}.ust h1{font-size:19px}.ust .bl{font-size:14px;flex-basis:100%;order:5}.ust h1{margin-right:auto}}
+</style>
+<main id="oyun" hidden>
+<div class="ust"><h1>Ötüken Yolu</h1><span class="bl" id="bol"></span><div class="gz" role="group" aria-label="Bakış"><button data-g="genel">Tüm masa</button><button data-g="kartlar">Kartlar</button><button data-g="harita">Harita</button></div><button class="line" id="gor" hidden>Sade</button><button class="line" id="geri">Geri al</button><button class="line" data-kural>Kurallar</button><div class="muzik" id="masa-muzik"></div><button class="line" id="cik">Çık</button></div>
+<section id="sahne" aria-label="3B oyun masası" hidden></section>
+<button class="mini" id="mG" data-detay></button><button class="mini" id="mT" data-detay></button>
+<section id="yol" aria-label="Tuğun yolu"><svg viewBox="0 0 1200 170" preserveAspectRatio="none" aria-hidden="true"><path fill="#7cc0c0" d="M0 0h1200v170H0z"/><circle cx="1090" cy="50" r="42" fill="#f7c14a"/><path d="M0 84L70 62 130 78 210 52 300 80 420 66 560 84 700 62 820 80 930 64 1200 90V170H0z" fill="#a3cdbf"/><path d="M930 108L1010 62 1050 48 1092 14 1136 50 1200 74V120H930z" fill="#3f8f97"/><path d="M1092 14L1058 45 1074 43 1086 56 1100 42 1114 54 1136 50z" fill="#f4f0e2"/><path d="M0 100V70h16v-8h12v8h16v-8h12v8h16v-8h12v8h16v-8h12v8h14v40z" fill="#8c6a43"/><path d="M0 104Q200 78 420 102T820 96 1200 100V170H0z" fill="#e3ab4e"/><path d="M180 112Q300 84 420 112 520 90 640 114 520 120 420 112 300 122 180 112z" fill="#f0c576"/><path d="M760 96Q800 118 740 134T770 170H830Q790 150 820 130T800 98z" fill="#4fa8b5"/><path d="M0 128Q300 110 620 130T1200 124V170H0z" fill="#b36f2a"/></svg><div class="hat" id="hat"></div><span class="yet" style="left:8px">Çogay</span><span class="yet o" style="left:37%">Gobi</span><span class="yet o" style="left:62%">Ongi Irmağı</span><span class="yet" style="right:8px">Ötüken</span></section>
+<div class="orta"><section aria-label="Kartlar ve yapılar"><div id="diz"></div><div id="yap"></div></section><section id="har" aria-label="Harita"></section></div>
+<div class="oy"><section class="op" id="oG"></section><section class="op" id="oT"></section></div>
+<details id="gun"><summary>Oyun günlüğü</summary><ol id="gl"></ol></details>
+<section id="cub" aria-live="polite"></section>
+</main>
+<dialog id="kural"><button class="line kp" data-kapat>Kapat</button><h2>Nasıl oynanır?</h2>
+<p>Üç bölüm oynanır. Sıra sendeyken ya <b>açık bir kart</b> alırsın ya da <b>bir yapı</b> kurarsın. İlk hamle Tabgaç’ındır.</p>
+<p>3B masada bir karta dokununca kart büyür; haritadaki seçimleri doğrudan bölgeye dokunarak da yaparsın. Oyuncu kutusuna dokununca bütün ayrıntılar açılır. Cihazın zorlanırsa “Sade” düğmesiyle düz görünüme geçebilirsin.</p>
+<h3>Üç zaferden biri oyunu hemen bitirir</h3><ul><li><b>Yol:</b> Ulak 14 adımda Ötüken’e varırsa Göktürk, Kara Atlılar 14 adımda ulağı yakalarsa Tabgaç kazanır. Ulak ilerleyince atlılar da onunla kayar; ara yalnızca kapanır.</li><li><b>Boylar:</b> 6 farklı boyu yanına çek.</li><li><b>Fetih:</b> 7 bölgenin hepsinde birliğin ya da kalen olsun.</li></ul><p>Kimse başaramazsa 3. bölümün sonunda en çok bölgede bulunan kazanır.</p>
+<h3>Kart almak</h3><p>Üstü başka kartla örtülmeyen kart açıktır. Kartı oynarsın ya da satıp bölüm sayısı kadar yarmak alırsın (1, 2, 3). Eksik her yetenek için 1 yarmak ödersin. Sağ üstünde bir işaret taşıyan kartın varsa, aynı işareti isteyen kart sana bedavadır.</p>
+<h3>Yetenekler</h3><div class="sat" id="kyt"></div>
+<h3>Kart renkleri</h3><ul><li><b>Gri:</b> kalıcı yetenek verir. “/” varsa her tur yalnızca birini kullanırsın.</li><li><b>Sarı:</b> yarmak verir.</li><li><b>Mavi:</b> yolda ilerletir.</li><li><b>Yeşil:</b> boy damgası verir. Aynı boydan 2 damga, o boyun 2 jetonundan birini seçtirir. İlk kez 3 farklı damgaya ulaşınca da üç boyun birer jetonundan birini seçersin.</li><li><b>Kırmızı:</b> gösterilen iki bölgeden birine birlik koyar.</li><li><b>Mor:</b> yalnızca 3. bölümde; birlik yürütür, düşman birliği kaldırır, rakibin yarmağını eksiltir.</li></ul>
+<h3>Savaş</h3><p>İki tarafın birlikleri aynı bölgede kalamaz: birer birer karşılıklı eksilirler. Kaleler savaşa girmez; iki taraf aynı bölgede kale ve birlikle bulunabilir.</p>
+<h3>Yapılar</h3><p>Yapı kurmak, haritadaki her kalen için 1 yarmak fazladan tutar. Boşalan yapı yeri yeni bölümde dolar.</p>
+<h3>Yoldaki işaretler</h3><ul><li>3. adım: 1 yarmak</li><li>6. adım: istediğin bölgeye 1 birlik</li><li>9. adım: bir tur daha</li><li>12. adım: 1 düşman kalesini yık</li></ul></dialog>
+<dialog id="son"></dialog><dialog id="detay"></dialog>

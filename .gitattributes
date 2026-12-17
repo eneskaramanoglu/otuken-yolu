@@ -1,0 +1,8 @@
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.webp binary
+*.mp3 binary
+*.svg text eol=lf
+/masa/*.js -text -diff
+/three.min.js -text -diff

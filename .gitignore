@@ -1,0 +1,16 @@
+# Geliştirme ve dağıtım
+node_modules/
+.vercel/
+otuken-yolu-kaynak/site/
+.env
+.env.*
+*.log
+*.zip
+*.xlsx
+Thumbs.db
+.DS_Store
+
+# Çevrimdışı çalışma arşivi. Oyundaki tüm kartların WebP sürümleri depoda.
+/kart-tasarimlari/*
+!/kart-tasarimlari/onizleme/
+!/kart-tasarimlari/onizleme/*.webp

@@ -1,0 +1,1071 @@
+{
+ "kartlar": [
+  {
+   "id": "1-01",
+   "bolum": 1,
+   "renk": "Gri",
+   "etki": {
+    "tip": "yetenek",
+    "semboller": [
+     "G"
+    ],
+    "mod": "ve"
+   },
+   "yetenek": "",
+   "para": 0,
+   "zincir_ister": null,
+   "zincir_verir": null
+  },
+  {
+   "id": "1-02",
+   "bolum": 1,
+   "renk": "Gri",
+   "etki": {
+    "tip": "yetenek",
+    "semboller": [
+     "G"
+    ],
+    "mod": "ve"
+   },
+   "yetenek": "",
+   "para": 0,
+   "zincir_ister": null,
+   "zincir_verir": null
+  },
+  {
+   "id": "1-03",
+   "bolum": 1,
+   "renk": "Gri",
+   "etki": {
+    "tip": "yetenek",
+    "semboller": [
+     "C"
+    ],
+    "mod": "ve"
+   },
+   "yetenek": "",
+   "para": 0,
+   "zincir_ister": null,
+   "zincir_verir": null
+  },
+  {
+   "id": "1-04",
+   "bolum": 1,
+   "renk": "Gri",
+   "etki": {
+    "tip": "yetenek",
+    "semboller": [
+     "C"
+    ],
+    "mod": "ve"
+   },
+   "yetenek": "",
+   "para": 0,
+   "zincir_ister": null,
+   "zincir_verir": null
+  },
+  {
+   "id": "1-05",
+   "bolum": 1,
+   "renk": "Gri",
+   "etki": {
+    "tip": "yetenek",
+    "semboller": [
+     "H"
+    ],
+    "mod": "ve"
+   },
+   "yetenek": "",
+   "para": 0,
+   "zincir_ister": null,
+   "zincir_verir": null
+  },
+  {
+   "id": "1-06",
+   "bolum": 1,
+   "renk": "Gri",
+   "etki": {
+    "tip": "yetenek",
+    "semboller": [
+     "H"
+    ],
+    "mod": "ve"
+   },
+   "yetenek": "",
+   "para": 0,
+   "zincir_ister": null,
+   "zincir_verir": null
+  },
+  {
+   "id": "1-07",
+   "bolum": 1,
+   "renk": "Gri",
+   "etki": {
+    "tip": "yetenek",
+    "semboller": [
+     "O"
+    ],
+    "mod": "ve"
+   },
+   "yetenek": "",
+   "para": 0,
+   "zincir_ister": null,
+   "zincir_verir": null
+  },
+  {
+   "id": "1-08",
+   "bolum": 1,
+   "renk": "Gri",
+   "etki": {
+    "tip": "yetenek",
+    "semboller": [
+     "B"
+    ],
+    "mod": "ve"
+   },
+   "yetenek": "",
+   "para": 0,
+   "zincir_ister": null,
+   "zincir_verir": null
+  },
+  {
+   "id": "1-09",
+   "bolum": 1,
+   "renk": "Sarı",
+   "etki": {
+    "tip": "para",
+    "miktar": 2
+   },
+   "yetenek": "",
+   "para": 0,
+   "zincir_ister": null,
+   "zincir_verir": null
+  },
+  {
+   "id": "1-10",
+   "bolum": 1,
+   "renk": "Sarı",
+   "etki": {
+    "tip": "para",
+    "miktar": 2
+   },
+   "yetenek": "",
+   "para": 0,
+   "zincir_ister": null,
+   "zincir_verir": null
+  },
+  {
+   "id": "1-11",
+   "bolum": 1,
+   "renk": "Sarı",
+   "etki": {
+    "tip": "para",
+    "miktar": 2
+   },
+   "yetenek": "",
+   "para": 0,
+   "zincir_ister": null,
+   "zincir_verir": null
+  },
+  {
+   "id": "1-12",
+   "bolum": 1,
+   "renk": "Sarı",
+   "etki": {
+    "tip": "para",
+    "miktar": 2
+   },
+   "yetenek": "",
+   "para": 0,
+   "zincir_ister": null,
+   "zincir_verir": null
+  },
+  {
+   "id": "1-13",
+   "bolum": 1,
+   "renk": "Mavi",
+   "etki": {
+    "tip": "yol",
+    "adim": 1
+   },
+   "yetenek": "",
+   "para": 0,
+   "zincir_ister": null,
+   "zincir_verir": null
+  },
+  {
+   "id": "1-14",
+   "bolum": 1,
+   "renk": "Mavi",
+   "etki": {
+    "tip": "yol",
+    "adim": 1
+   },
+   "yetenek": "G",
+   "para": 0,
+   "zincir_ister": null,
+   "zincir_verir": "At"
+  },
+  {
+   "id": "1-15",
+   "bolum": 1,
+   "renk": "Mavi",
+   "etki": {
+    "tip": "yol",
+    "adim": 1
+   },
+   "yetenek": "C",
+   "para": 0,
+   "zincir_ister": null,
+   "zincir_verir": "Kupa"
+  },
+  {
+   "id": "1-16",
+   "bolum": 1,
+   "renk": "Mavi",
+   "etki": {
+    "tip": "yol",
+    "adim": 1
+   },
+   "yetenek": "",
+   "para": 1,
+   "zincir_ister": null,
+   "zincir_verir": "Balık"
+  },
+  {
+   "id": "1-17",
+   "bolum": 1,
+   "renk": "Yeşil",
+   "etki": {
+    "tip": "irk",
+    "irk": "Elfler"
+   },
+   "yetenek": "B",
+   "para": 0,
+   "zincir_ister": null,
+   "zincir_verir": "Arp"
+  },
+  {
+   "id": "1-18",
+   "bolum": 1,
+   "renk": "Yeşil",
+   "etki": {
+    "tip": "irk",
+    "irk": "Cüceler"
+   },
+   "yetenek": "O",
+   "para": 0,
+   "zincir_ister": null,
+   "zincir_verir": "Örs"
+  },
+  {
+   "id": "1-19",
+   "bolum": 1,
+   "renk": "Yeşil",
+   "etki": {
+    "tip": "irk",
+    "irk": "İnsanlar"
+   },
+   "yetenek": "B",
+   "para": 0,
+   "zincir_ister": null,
+   "zincir_verir": "Nal"
+  },
+  {
+   "id": "1-20",
+   "bolum": 1,
+   "renk": "Yeşil",
+   "etki": {
+    "tip": "irk",
+    "irk": "Hobbitler"
+   },
+   "yetenek": "O",
+   "para": 0,
+   "zincir_ister": null,
+   "zincir_verir": "Turta"
+  },
+  {
+   "id": "1-21",
+   "bolum": 1,
+   "renk": "Kırmızı",
+   "etki": {
+    "tip": "birlik",
+    "adet": 1,
+    "bolgeler": [
+     "LIN",
+     "ARN"
+    ]
+   },
+   "yetenek": "",
+   "para": 0,
+   "zincir_ister": null,
+   "zincir_verir": "Kılıç"
+  },
+  {
+   "id": "1-22",
+   "bolum": 1,
+   "renk": "Kırmızı",
+   "etki": {
+    "tip": "birlik",
+    "adet": 1,
+    "bolgeler": [
+     "ENE",
+     "RHO"
+    ]
+   },
+   "yetenek": "",
+   "para": 0,
+   "zincir_ister": null,
+   "zincir_verir": "Miğfer"
+  },
+  {
+   "id": "1-23",
+   "bolum": 1,
+   "renk": "Kırmızı",
+   "etki": {
+    "tip": "birlik",
+    "adet": 1,
+    "bolgeler": [
+     "GON",
+     "ROH"
+    ]
+   },
+   "yetenek": "H",
+   "para": 0,
+   "zincir_ister": null,
+   "zincir_verir": "Yay"
+  },
+  {
+   "id": "2-01",
+   "bolum": 2,
+   "renk": "Gri",
+   "etki": {
+    "tip": "yetenek",
+    "semboller": [
+     "G",
+     "G"
+    ],
+    "mod": "ve"
+   },
+   "yetenek": "",
+   "para": 1,
+   "zincir_ister": null,
+   "zincir_verir": null
+  },
+  {
+   "id": "2-02",
+   "bolum": 2,
+   "renk": "Gri",
+   "etki": {
+    "tip": "yetenek",
+    "semboller": [
+     "C",
+     "C"
+    ],
+    "mod": "ve"
+   },
+   "yetenek": "",
+   "para": 1,
+   "zincir_ister": null,
+   "zincir_verir": null
+  },
+  {
+   "id": "2-03",
+   "bolum": 2,
+   "renk": "Gri",
+   "etki": {
+    "tip": "yetenek",
+    "semboller": [
+     "H",
+     "H"
+    ],
+    "mod": "ve"
+   },
+   "yetenek": "",
+   "para": 1,
+   "zincir_ister": null,
+   "zincir_verir": null
+  },
+  {
+   "id": "2-04",
+   "bolum": 2,
+   "renk": "Gri",
+   "etki": {
+    "tip": "yetenek",
+    "semboller": [
+     "H",
+     "G",
+     "C"
+    ],
+    "mod": "veya"
+   },
+   "yetenek": "OB",
+   "para": 1,
+   "zincir_ister": null,
+   "zincir_verir": null
+  },
+  {
+   "id": "2-05",
+   "bolum": 2,
+   "renk": "Gri",
+   "etki": {
+    "tip": "yetenek",
+    "semboller": [
+     "O"
+    ],
+    "mod": "ve"
+   },
+   "yetenek": "",
+   "para": 0,
+   "zincir_ister": null,
+   "zincir_verir": null
+  },
+  {
+   "id": "2-06",
+   "bolum": 2,
+   "renk": "Gri",
+   "etki": {
+    "tip": "yetenek",
+    "semboller": [
+     "B"
+    ],
+    "mod": "ve"
+   },
+   "yetenek": "",
+   "para": 0,
+   "zincir_ister": null,
+   "zincir_verir": null
+  },
+  {
+   "id": "2-07",
+   "bolum": 2,
+   "renk": "Gri",
+   "etki": {
+    "tip": "yetenek",
+    "semboller": [
+     "O",
+     "B"
+    ],
+    "mod": "veya"
+   },
+   "yetenek": "H",
+   "para": 1,
+   "zincir_ister": null,
+   "zincir_verir": null
+  },
+  {
+   "id": "2-08",
+   "bolum": 2,
+   "renk": "Sarı",
+   "etki": {
+    "tip": "para",
+    "miktar": 4
+   },
+   "yetenek": "",
+   "para": 0,
+   "zincir_ister": null,
+   "zincir_verir": null
+  },
+  {
+   "id": "2-09",
+   "bolum": 2,
+   "renk": "Sarı",
+   "etki": {
+    "tip": "para",
+    "miktar": 3
+   },
+   "yetenek": "",
+   "para": 0,
+   "zincir_ister": null,
+   "zincir_verir": "Sandık"
+  },
+  {
+   "id": "2-10",
+   "bolum": 2,
+   "renk": "Mavi",
+   "etki": {
+    "tip": "yol",
+    "adim": 1
+   },
+   "yetenek": "HG",
+   "para": 0,
+   "zincir_ister": null,
+   "zincir_verir": null
+  },
+  {
+   "id": "2-11",
+   "bolum": 2,
+   "renk": "Mavi",
+   "etki": {
+    "tip": "yol",
+    "adim": 1
+   },
+   "yetenek": "CG",
+   "para": 0,
+   "zincir_ister": "At",
+   "zincir_verir": null
+  },
+  {
+   "id": "2-12",
+   "bolum": 2,
+   "renk": "Mavi",
+   "etki": {
+    "tip": "yol",
+    "adim": 1
+   },
+   "yetenek": "",
+   "para": 1,
+   "zincir_ister": "Kupa",
+   "zincir_verir": null
+  },
+  {
+   "id": "2-13",
+   "bolum": 2,
+   "renk": "Mavi",
+   "etki": {
+    "tip": "yol",
+    "adim": 2
+   },
+   "yetenek": "GCC",
+   "para": 0,
+   "zincir_ister": null,
+   "zincir_verir": "Kamp ateşi"
+  },
+  {
+   "id": "2-14",
+   "bolum": 2,
+   "renk": "Mavi",
+   "etki": {
+    "tip": "yol",
+    "adim": 2
+   },
+   "yetenek": "GGB",
+   "para": 0,
+   "zincir_ister": null,
+   "zincir_verir": "Fıçı"
+  },
+  {
+   "id": "2-15",
+   "bolum": 2,
+   "renk": "Yeşil",
+   "etki": {
+    "tip": "irk",
+    "irk": "Elfler"
+   },
+   "yetenek": "COB",
+   "para": 0,
+   "zincir_ister": "Arp",
+   "zincir_verir": null
+  },
+  {
+   "id": "2-16",
+   "bolum": 2,
+   "renk": "Yeşil",
+   "etki": {
+    "tip": "irk",
+    "irk": "Cüceler"
+   },
+   "yetenek": "GGO",
+   "para": 0,
+   "zincir_ister": "Örs",
+   "zincir_verir": null
+  },
+  {
+   "id": "2-17",
+   "bolum": 2,
+   "renk": "Yeşil",
+   "etki": {
+    "tip": "irk",
+    "irk": "İnsanlar"
+   },
+   "yetenek": "CCB",
+   "para": 0,
+   "zincir_ister": "Nal",
+   "zincir_verir": "Sancak"
+  },
+  {
+   "id": "2-18",
+   "bolum": 2,
+   "renk": "Yeşil",
+   "etki": {
+    "tip": "irk",
+    "irk": "Hobbitler"
+   },
+   "yetenek": "HHO",
+   "para": 0,
+   "zincir_ister": "Turta",
+   "zincir_verir": "Meyve"
+  },
+  {
+   "id": "2-19",
+   "bolum": 2,
+   "renk": "Kırmızı",
+   "etki": {
+    "tip": "birlik",
+    "adet": 2,
+    "bolgeler": [
+     "LIN",
+     "ROH"
+    ]
+   },
+   "yetenek": "HGC",
+   "para": 0,
+   "zincir_ister": null,
+   "zincir_verir": null
+  },
+  {
+   "id": "2-20",
+   "bolum": 2,
+   "renk": "Kırmızı",
+   "etki": {
+    "tip": "birlik",
+    "adet": 2,
+    "bolgeler": [
+     "ARN",
+     "RHO"
+    ]
+   },
+   "yetenek": "CCO",
+   "para": 0,
+   "zincir_ister": null,
+   "zincir_verir": null
+  },
+  {
+   "id": "2-21",
+   "bolum": 2,
+   "renk": "Kırmızı",
+   "etki": {
+    "tip": "birlik",
+    "adet": 2,
+    "bolgeler": [
+     "MOR",
+     "ROH"
+    ]
+   },
+   "yetenek": "HHB",
+   "para": 0,
+   "zincir_ister": "Kılıç",
+   "zincir_verir": "Balta"
+  },
+  {
+   "id": "2-22",
+   "bolum": 2,
+   "renk": "Kırmızı",
+   "etki": {
+    "tip": "birlik",
+    "adet": 2,
+    "bolgeler": [
+     "LIN",
+     "ENE"
+    ]
+   },
+   "yetenek": "GGC",
+   "para": 0,
+   "zincir_ister": "Miğfer",
+   "zincir_verir": "Zırh"
+  },
+  {
+   "id": "2-23",
+   "bolum": 2,
+   "renk": "Kırmızı",
+   "etki": {
+    "tip": "birlik",
+    "adet": 2,
+    "bolgeler": [
+     "GON",
+     "MOR"
+    ]
+   },
+   "yetenek": "HHH",
+   "para": 0,
+   "zincir_ister": "Yay",
+   "zincir_verir": null
+  },
+  {
+   "id": "3-01",
+   "bolum": 3,
+   "renk": "Sarı",
+   "etki": {
+    "tip": "para",
+    "miktar": 5
+   },
+   "yetenek": "HOB",
+   "para": 0,
+   "zincir_ister": null,
+   "zincir_verir": null
+  },
+  {
+   "id": "3-02",
+   "bolum": 3,
+   "renk": "Sarı",
+   "etki": {
+    "tip": "para",
+    "miktar": 5
+   },
+   "yetenek": "HHC",
+   "para": 0,
+   "zincir_ister": "Sandık",
+   "zincir_verir": null
+  },
+  {
+   "id": "3-03",
+   "bolum": 3,
+   "renk": "Mavi",
+   "etki": {
+    "tip": "yol",
+    "adim": 2
+   },
+   "yetenek": "GGO",
+   "para": 0,
+   "zincir_ister": null,
+   "zincir_verir": null
+  },
+  {
+   "id": "3-04",
+   "bolum": 3,
+   "renk": "Mavi",
+   "etki": {
+    "tip": "yol",
+    "adim": 3
+   },
+   "yetenek": "",
+   "para": 3,
+   "zincir_ister": null,
+   "zincir_verir": null
+  },
+  {
+   "id": "3-05",
+   "bolum": 3,
+   "renk": "Mavi",
+   "etki": {
+    "tip": "yol",
+    "adim": 2
+   },
+   "yetenek": "HHCC",
+   "para": 0,
+   "zincir_ister": "Balık",
+   "zincir_verir": null
+  },
+  {
+   "id": "3-06",
+   "bolum": 3,
+   "renk": "Mavi",
+   "etki": {
+    "tip": "yol",
+    "adim": 2
+   },
+   "yetenek": "HGGG",
+   "para": 0,
+   "zincir_ister": "Kamp ateşi",
+   "zincir_verir": null
+  },
+  {
+   "id": "3-07",
+   "bolum": 3,
+   "renk": "Mavi",
+   "etki": {
+    "tip": "yol",
+    "adim": 2
+   },
+   "yetenek": "HHHC",
+   "para": 0,
+   "zincir_ister": "Fıçı",
+   "zincir_verir": null
+  },
+  {
+   "id": "3-08",
+   "bolum": 3,
+   "renk": "Yeşil",
+   "etki": {
+    "tip": "irk",
+    "irk": "Entler"
+   },
+   "yetenek": "CCOB",
+   "para": 0,
+   "zincir_ister": null,
+   "zincir_verir": null
+  },
+  {
+   "id": "3-09",
+   "bolum": 3,
+   "renk": "Yeşil",
+   "etki": {
+    "tip": "irk",
+    "irk": "Büyücüler"
+   },
+   "yetenek": "GGOB",
+   "para": 0,
+   "zincir_ister": null,
+   "zincir_verir": null
+  },
+  {
+   "id": "3-10",
+   "bolum": 3,
+   "renk": "Yeşil",
+   "etki": {
+    "tip": "irk",
+    "irk": "Büyücüler"
+   },
+   "yetenek": "HHOO",
+   "para": 0,
+   "zincir_ister": "Sancak",
+   "zincir_verir": null
+  },
+  {
+   "id": "3-11",
+   "bolum": 3,
+   "renk": "Yeşil",
+   "etki": {
+    "tip": "irk",
+    "irk": "Entler"
+   },
+   "yetenek": "GGBB",
+   "para": 0,
+   "zincir_ister": "Meyve",
+   "zincir_verir": null
+  },
+  {
+   "id": "3-12",
+   "bolum": 3,
+   "renk": "Kırmızı",
+   "etki": {
+    "tip": "birlik",
+    "adet": 3,
+    "bolgeler": [
+     "LIN",
+     "MOR"
+    ]
+   },
+   "yetenek": "HHCBB",
+   "para": 0,
+   "zincir_ister": null,
+   "zincir_verir": null
+  },
+  {
+   "id": "3-13",
+   "bolum": 3,
+   "renk": "Kırmızı",
+   "etki": {
+    "tip": "birlik",
+    "adet": 3,
+    "bolgeler": [
+     "RHO",
+     "MOR"
+    ]
+   },
+   "yetenek": "HGGCC",
+   "para": 0,
+   "zincir_ister": null,
+   "zincir_verir": null
+  },
+  {
+   "id": "3-14",
+   "bolum": 3,
+   "renk": "Kırmızı",
+   "etki": {
+    "tip": "birlik",
+    "adet": 3,
+    "bolgeler": [
+     "RHO",
+     "GON"
+    ]
+   },
+   "yetenek": "HHHOO",
+   "para": 0,
+   "zincir_ister": null,
+   "zincir_verir": null
+  },
+  {
+   "id": "3-15",
+   "bolum": 3,
+   "renk": "Kırmızı",
+   "etki": {
+    "tip": "birlik",
+    "adet": 3,
+    "bolgeler": [
+     "ENE",
+     "ARN"
+    ]
+   },
+   "yetenek": "HHCC",
+   "para": 0,
+   "zincir_ister": null,
+   "zincir_verir": null
+  },
+  {
+   "id": "3-16",
+   "bolum": 3,
+   "renk": "Kırmızı",
+   "etki": {
+    "tip": "birlik",
+    "adet": 3,
+    "bolgeler": [
+     "GON",
+     "ARN"
+    ]
+   },
+   "yetenek": "HGOOB",
+   "para": 0,
+   "zincir_ister": "Balta",
+   "zincir_verir": null
+  },
+  {
+   "id": "3-17",
+   "bolum": 3,
+   "renk": "Kırmızı",
+   "etki": {
+    "tip": "birlik",
+    "adet": 3,
+    "bolgeler": [
+     "ENE",
+     "ROH"
+    ]
+   },
+   "yetenek": "GGCC",
+   "para": 0,
+   "zincir_ister": "Zırh",
+   "zincir_verir": null
+  },
+  {
+   "id": "3-18",
+   "bolum": 3,
+   "renk": "Mor",
+   "etki": {
+    "tip": "manevra",
+    "hareket": 3,
+    "birlik_sil": 0,
+    "rakip_para": 0
+   },
+   "yetenek": "CCOB",
+   "para": 0,
+   "zincir_ister": null,
+   "zincir_verir": null
+  },
+  {
+   "id": "3-19",
+   "bolum": 3,
+   "renk": "Mor",
+   "etki": {
+    "tip": "manevra",
+    "hareket": 2,
+    "birlik_sil": 1,
+    "rakip_para": 0
+   },
+   "yetenek": "GGGB",
+   "para": 0,
+   "zincir_ister": null,
+   "zincir_verir": null
+  },
+  {
+   "id": "3-20",
+   "bolum": 3,
+   "renk": "Mor",
+   "etki": {
+    "tip": "manevra",
+    "hareket": 2,
+    "birlik_sil": 0,
+    "rakip_para": 1
+   },
+   "yetenek": "HGCB",
+   "para": 0,
+   "zincir_ister": null,
+   "zincir_verir": null
+  },
+  {
+   "id": "3-21",
+   "bolum": 3,
+   "renk": "Mor",
+   "etki": {
+    "tip": "manevra",
+    "hareket": 1,
+    "birlik_sil": 1,
+    "rakip_para": 1
+   },
+   "yetenek": "GGO",
+   "para": 0,
+   "zincir_ister": null,
+   "zincir_verir": null
+  },
+  {
+   "id": "3-22",
+   "bolum": 3,
+   "renk": "Mor",
+   "etki": {
+    "tip": "manevra",
+    "hareket": 0,
+    "birlik_sil": 1,
+    "rakip_para": 2
+   },
+   "yetenek": "CCCO",
+   "para": 0,
+   "zincir_ister": null,
+   "zincir_verir": null
+  },
+  {
+   "id": "3-23",
+   "bolum": 3,
+   "renk": "Mor",
+   "etki": {
+    "tip": "manevra",
+    "hareket": 0,
+    "birlik_sil": 2,
+    "rakip_para": 1
+   },
+   "yetenek": "GCBB",
+   "para": 0,
+   "zincir_ister": null,
+   "zincir_verir": null
+  }
+ ],
+ "yapilar": [
+  {
+   "ad": "Gri Limanlar",
+   "bolge": "LIN",
+   "yetenek": "GGGOOB",
+   "birlik": 0,
+   "ek": "2 ittifak jetonu aç, 1 tanesini seç"
+  },
+  {
+   "ad": "Bree",
+   "bolge": "ARN",
+   "yetenek": "GGGCCO",
+   "birlik": 2,
+   "ek": "2 hareket"
+  },
+  {
+   "ad": "Erebor",
+   "bolge": "RHO",
+   "yetenek": "HGGCOB",
+   "birlik": 0,
+   "ek": "5 para al, 1 hareket"
+  },
+  {
+   "ad": "Miğfer Dibi",
+   "bolge": "ROH",
+   "yetenek": "HHHOOB",
+   "birlik": 3,
+   "ek": "Yok"
+  },
+  {
+   "ad": "Isengard",
+   "bolge": "ENE",
+   "yetenek": "HHCCCB",
+   "birlik": 0,
+   "ek": "Rakibin 1 gri kartını at, yolda 1 adım"
+  },
+  {
+   "ad": "Minas Tirith",
+   "bolge": "GON",
+   "yetenek": "HHHGBB",
+   "birlik": 1,
+   "ek": "Yolda 2 adım"
+  },
+  {
+   "ad": "Barad-dûr",
+   "bolge": "MOR",
+   "yetenek": "CCCOOB",
+   "birlik": 0,
+   "ek": "Iskartadan 1 kartı gizlice seç, bedava oyna"
+  }
+ ]
+}

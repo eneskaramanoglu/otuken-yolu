@@ -1,0 +1,28 @@
+# Ötüken Yolu
+
+682 yılında bozkırda geçen iki kişilik kart ve harita oyunu. Aynı ekranda veya bir oda koduyla iki ayrı cihazda oynanabilir. Sade ve 3B masalar aynı oyun kurallarını kullanır.
+
+## Yerel oyun
+
+Depoyu indirdikten sonra kökteki `index.html` dosyasını açın. Aynı ekranda oyun için sunucu gerekmez. Görsel ve ses dosyaları için `masa/` klasörü ve `three.min.js` sayfanın yanında kalmalıdır.
+
+## Müzik
+
+Özgün iki dakikalık parça **Tuğun Peşinde**, oyun başlayınca düşük sesle çalar. Menüden parçayı dinleyebilir, masadaki nota düğmesinden sesini değiştirebilirsiniz. Tercih bu tarayıcıda saklanır. Müzik sekme arka plana geçtiğinde durur.
+
+## Geliştirme
+
+Node.js 20 veya daha yeni bir sürümle depo kökünden çalıştırın.
+
+```sh
+node otuken-yolu-kaynak/derle.js --yerel
+node otuken-yolu-kaynak/test/kurallar.js
+```
+
+`--yerel` tarayıcı sayfasını ve masa dosyalarını üretir. Oda sunucusunu da derlemek için [kaynak kılavuzuna](otuken-yolu-kaynak/OKU.md) bakın. Müziği yeniden üretmek için FFmpeg kurulu bir ortamda `node otuken-yolu-kaynak/beste.cjs` komutunu, ardından yerel derlemeyi çalıştırın.
+
+## Yayın
+
+Kökteki `index.html`, `masa/`, `three.min.js`, `favicon.svg`, `og.jpg`, `api/oda.js` ve `vercel.json` birlikte dağıtılır. İki cihazlı oyun `/api/oda` işlevini kullanır. Mevcut Vercel projesinde önce bir önizleme dağıtımında oda oluşturma ve katılma denenmelidir.
+
+Depoda oyunun kullandığı 69 kartın WebP dosyaları bulunur. Baskı boyutundaki kart arşivi, Excel dosyaları ve önceki ZIP sürümleri yerel çalışma klasöründe tutulur.

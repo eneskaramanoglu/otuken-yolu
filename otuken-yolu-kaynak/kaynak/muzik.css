@@ -1,0 +1,30 @@
+/* Menü ve oyun aynı ses düzeyini paylaşır. */
+.ses-satir,.muzik,#ses-ayar,.muzik button{display:flex;align-items:center}
+.ses-satir{gap:12px;justify-content:space-between;border-top:1px solid #907345a6;padding-top:10px}
+#menu-muzik{gap:7px;flex:1}
+.ses-satir [data-kural],.muzik button{gap:6px;padding:5px 2px;border:0;color:#ffde97;white-space:nowrap;min-height:36px}
+.ses-satir [data-kural]{flex:none}
+.muzik .duzey{width:100%;max-width:100px;min-height:32px;padding:0;margin:0;accent-color:#f7c66b;background:transparent;cursor:pointer;box-shadow:none;border:0}
+.muzik.caliyor .sessiz{display:none}
+.muzik:not(.caliyor) svg{color:#e2cfb0}
+#masa-muzik{position:relative;flex:none;z-index:70}
+#masa-muzik .ses-ac{justify-content:center;width:39px;min-height:39px;padding:4px;box-shadow:inset 0 0 0 1px #d6b984b5}
+#masa-muzik [aria-expanded=true]{background:#226267}
+#ses-ayar{position:absolute;right:0;top:calc(100% + 7px);padding:8px 14px;background:#092e37;box-shadow:inset 0 0 0 3px #402a15,0 6px 18px #001016a6;border:2px solid #f1cb84;border-radius:10px;width:225px;justify-content:space-between;gap:10px}
+#ses-ayar .dinle{padding:3px;min-height:36px;flex:none}
+@media(max-width:900px){
+ #masa-muzik .ses-ac{width:34px;min-height:35px}
+ .d3 .ust{flex-wrap:wrap}
+ .d3 .ust .gz{order:6}
+}
+@media(max-width:560px){
+ .d3 .ust .bl{flex-basis:auto;order:0}
+ .ses-satir{gap:6px;padding-top:6px}
+ .ses-satir [data-kural],.muzik button{font-size:14px;gap:4px}
+ #menu-muzik .duzey{max-width:83px}
+}
+@media(max-width:380px){
+ .d3 .ust .bl{display:none}
+ .d3 .ust>button{flex:1}
+ #menu-muzik .dinle span{display:none}
+}

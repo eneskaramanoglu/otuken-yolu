@@ -74,14 +74,15 @@ const eag=M.toObj(M.eagle());eag.scale.setScalar(.55);eag.traverse(o=>{o.castSha
 const ulak=new T.Group,kara=new T.Group;
 {
  const a=M.runner(M.cavalry('G'),'ulak'),w=M.runner(M.wolf('#e3e9ea'),'kurt');
- a.scale.setScalar(.7);w.scale.setScalar(.61);w.position.set(1.21,0,.24);
+ // Aynı taşta da iki model seçilebilsin. Şeritler sabittir, ulak takipçiye göre oynamaz.
+ a.scale.setScalar(.7);a.position.z=-.52;w.scale.setScalar(.61);w.position.set(1.21,0,-.28);
  ulak.add(a,w);ulak.userData.run=[a,w];
  kara.userData.run=[[0,0,.63],[-.75,-.48,.55],[-.92,.42,.54]].map(([x,z,s])=>{
-  const q=M.runner(M.cavalry('T'),'kara');q.scale.setScalar(s);q.position.set(x,0,z);kara.add(q);return q;
+  const q=M.runner(M.cavalry('T'),'kara');q.scale.setScalar(s);q.position.set(x,0,z+.16);kara.add(q);return q;
  });
  gT.add(ulak,kara);
 }
-const trk=(n,z)=>V(nx(n),Math.abs(nx(n)-3.15)<1?.50:.43,z);
+const trk=n=>V(nx(n),Math.abs(nx(n)-3.15)<1?.50:.43,.26);
 /* --- kartlar --- */
 const cw=1.86,chh=cw*CH/CW,shp=(w,h,r)=>{const s=new T.Shape;s.moveTo(-w/2+r,-h/2);s.lineTo(w/2-r,-h/2);s.absarc(w/2-r,-h/2+r,r,-Math.PI/2,0);s.lineTo(w/2,h/2-r);s.absarc(w/2-r,h/2-r,r,0,Math.PI/2);s.lineTo(-w/2+r,h/2);s.absarc(-w/2+r,h/2-r,r,Math.PI/2,Math.PI);s.lineTo(-w/2,-h/2+r);s.absarc(-w/2+r,-h/2+r,r,Math.PI,Math.PI*1.5);return s};
 const fG=new T.ShapeGeometry(shp(cw,chh,.14),5);{const p=fG.attributes.position,u=fG.attributes.uv;for(let i=0;i<p.count;i++)u.setXY(i,p.getX(i)/cw+.5,p.getY(i)/chh+.5)}
@@ -264,12 +265,27 @@ function sync(S,o){const first=!last;let origin=null;last={S,o};const s2=S.lay.m
   }
   const n=R0.G||R0.T,h=hot.includes(r);label(r,n,R0.G?'G':'T',h);q.ring.visible=h||o.from===r;q.ring.material=o.from===r?ringS:ringM}
  /* yol */
- const u=S.p.G.track,t=S.p.T.track;nd.forEach((q,n)=>{const g=n-14,k=n-u;let b='',w='';if(n>14+u&&BONUS[g]){b=BONUS[g];w='G'}else if(n<14+u&&k>t&&BONUS[k]){b=BONUS[k];w='T'}q.bb.visible=!!b;q.a.visible=!b;if(b)q.t.material=ndT[b+w];q.a.material.color.set(n===14+u?'#12d9e0':n===u+t?'#fa392e':n<u+t?'#926944':'#fff4ce')});
- for(const[m,n]of[[ulak,14+u],[kara,u+t]]){const spread=Math.max(0,Math.min(1,(t-11)/2));const p=trk(Math.min(28,n),m===ulak?.26-.52*spread:.26+.16*spread);if((tw.get(m)?.p||m.position).distanceTo(p)>.02){
-  const d=first?0:Math.min(1.6,.5+.28*Math.abs(m.position.x-p.x));
-  m.userData.till=clock+d;m.userData.nextDust=clock+.08;
-  to(m,{p},d,{done:first?null:()=>motion.sparkle(gT,V(p.x,.59,1.02),.44,'gold')});
- }}
+ const yol=yolKonumlari(S),u=S.p.G.track;
+ nd.forEach((q,n)=>{
+  const g=n-GOAL,k=n-u;let b='',w='';
+  if(n>yol.ulak&&BONUS[g]){b=BONUS[g];w='G'}
+  else if(n<yol.ulak&&n>yol.kara&&BONUS[k]){b=BONUS[k];w='T'}
+  q.bb.visible=!!b;q.a.visible=!b;
+  if(b)q.t.material=ndT[b+w];
+  q.a.material.color.set(n===yol.kara?'#fa392e':n===yol.ulak?'#12d9e0':n<yol.kara?'#926944':'#fff4ce');
+  q.a.scale.setScalar(!yol.ara&&n===yol.ulak?1.55:1);
+ });
+ // Yeni hamle önceki animasyon sırasında gelirse iki figür yine aynı anda varır.
+ const hedefler=[[ulak,trk(yol.ulak)],[kara,trk(yol.kara)]];
+ if(first||hedefler.some(([m,p])=>(tw.get(m)?.p||m.position).distanceToSquared(p)>1e-12)){
+  const mesafe=Math.max(...hedefler.map(([m,p])=>Math.abs(m.position.x-p.x)));
+  const d=first||calm?0:Math.min(1.6,.5+.28*mesafe);
+  for(const [m,p] of hedefler){
+   if(m.position.distanceToSquared(p)<1e-12){m.position.copy(p);tw.delete(m);m.userData.till=0;continue}
+   m.userData.till=clock+d;m.userData.nextDust=clock+.08;
+   to(m,{p},d,{done:first?null:()=>motion.sparkle(gT,V(p.x,.59,1.02),.44,'gold')});
+  }
+ }
  wake()}
 /* --- dokunma --- */
 const ray=new T.Raycaster,ptr=new T.Vector2;let hov=null;
@@ -289,7 +305,8 @@ function step(dt){
   a.t+=dt;if(a.t<0)continue;
   const k=Math.min(1,a.t/a.d),e=a.e(k),lift=4*k*(1-k);
   if(a.p){
-   o.position.lerpVectors(a.p0,a.p,e);
+   if(k===1)o.position.copy(a.p);
+   else o.position.lerpVectors(a.p0,a.p,e);
    o.position.y+=lift*a.arc;
   }
   if(a.q){
@@ -327,5 +344,5 @@ function reset(){
  }
  for(const k in tiles){gY.remove(tiles[k]);delete tiles[k]}
 }
-const V3D={sync,setView,resize,get view(){return view},get land(){return land},get running(){return !!raf},reset,start(){if(!raf){lt=performance.now();raf=requestAnimationFrame(frame)}},stop(){cancelAnimationFrame(raf);raf=0},tickAll,screen(o){const v=V(o[0],o[1],o[2]).project(cam),b=canvas.getBoundingClientRect();return[b.left+(v.x+1)/2*b.width,b.top+(1-v.y)/2*b.height]},where:{card:i=>cards[i]&&!cards[i].gone?cards[i].g.position.toArray():null,reg:r=>gM.localToWorld(V(reg[r].x,reg[r].y+.1,reg[r].z)).toArray(),lm:k=>tiles[k]?tiles[k].localToWorld(V(0,.12,0)).toArray():null},info:R.info};
+const V3D={sync,setView,resize,get view(){return view},get land(){return land},get running(){return !!raf},reset,start(){if(!raf){lt=performance.now();raf=requestAnimationFrame(frame)}},stop(){cancelAnimationFrame(raf);raf=0},tickAll,screen(o){const v=V(o[0],o[1],o[2]).project(cam),b=canvas.getBoundingClientRect();return[b.left+(v.x+1)/2*b.width,b.top+(1-v.y)/2*b.height]},where:{yol:()=>({ulak:ulak.position.toArray(),kara:kara.position.toArray()}),card:i=>cards[i]&&!cards[i].gone?cards[i].g.position.toArray():null,reg:r=>gM.localToWorld(V(reg[r].x,reg[r].y+.1,reg[r].z)).toArray(),lm:k=>tiles[k]?tiles[k].localToWorld(V(0,.12,0)).toArray():null},info:R.info};
 canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();api.lost()});return V3D}

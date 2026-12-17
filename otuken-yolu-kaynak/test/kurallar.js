@@ -15,6 +15,27 @@ assert.equal(Object.values(E.ADJ).flat().length,20);
 const fr=()=>{const s=E.newGame();return s};
 {const s=fr();s.p.G.cards=['2-04','2-07'];assert.equal(E.missing(s,'G','HO'),0);assert.equal(E.missing(s,'G','HG'),1);s.p.G.toks=['SOG3'];assert.equal(E.missing(s,'G','HGB'),0);assert.equal(E.missing(s,'G','OOB'),1)}
 {const s=fr();assert.equal(s.turn,'T');assert.equal(s.p.G.coins,3);assert.equal(s.p.T.coins,2);assert.equal(s.lay.filter(c=>c.up).length,12);assert.equal(s.disc.length,3);assert.equal(s.lay.filter((c,i)=>E.isFree(s,i)).length,6)}
+const konum=new Function('GOAL',fs.readFileSync(path.join(__dirname,'../kaynak/yol.js'),'utf8')+'\nreturn yolKonumlari;')(14);
+// Her oynanabilir konumdan bir adımlık hamle ve 14'ü aşan bir takip kartı.
+for(let u=0;u<14;u++)for(let t=0;t<14;t++){
+ for(const p of ['G','T']){
+  const s=fr();s.p.G.track=u;s.p.T.track=t;s.turn=p;
+  const ilk=konum(s);assert.deepEqual(ilk,{ulak:14+u,kara:u+t,ara:14-t});
+  s.q=[{k:'track',n:1}];E.run(s);const son=konum(s);
+  assert.equal(son.ulak-ilk.ulak,p==='G'?1:0);
+  assert.equal(son.kara-ilk.kara,1);
+  assert.equal(son.ara,ilk.ara-(p==='T'?1:0));
+  assert.equal(son.ara===0,p==='T'&&t===13);
+  if(son.ara===0){assert.equal(son.ulak,son.kara);assert.deepEqual(s.win,{p:'T',by:'yol'})}
+  if(p==='G'&&u===13)assert.deepEqual(s.win,{p:'G',by:'yol'});
+ }
+}
+for(let u=0;u<14;u++){
+ const s=fr();s.p.G.track=u;s.p.T.track=13;s.turn='T';
+ s.q=[{k:'track',n:3}];E.run(s);
+ assert.equal(s.p.T.track,14);assert.equal(konum(s).kara,14+u);assert.deepEqual(s.win,{p:'T',by:'yol'});
+}
+console.log('392 yol hamlesi ve 14 çok adımlı yakalama geçti');
 const force=(s,id)=>{const i=s.lay.findIndex((c,i)=>E.isFree(s,i));s.lay[i].id=id;return i};
 {const s=fr();s.p.T.coins=20;s.p.T.track=1;const i=force(s,'3-04');E.act(s,{t:'play',i});assert.equal(s.p.T.track,4);assert.equal(s.p.T.coins,18);assert.equal(s.turn,'G')} // 20-3+1
 {const s=fr();s.p.T.track=8;s.p.T.coins=9;E.act(s,{t:'play',i:force(s,'1-13')});assert.equal(s.turn,'T');assert.equal(s.again,false)} // ek tur

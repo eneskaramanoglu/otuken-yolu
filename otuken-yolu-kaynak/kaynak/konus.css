@@ -1,4 +1,27 @@
 /* İki oyunculu oda • bas konuş */
+.gf .ses-satir{gap:8px}
+#menu-konus{display:flex;align-items:center;gap:4px;white-space:nowrap;flex:none;
+ padding:5px 7px;min-height:36px;color:#ffdf95;background:#15535a;box-shadow:inset 0 0 0 1px #d0a65c}
+#menu-konus:hover{background:#247278}
+#menu-muzik .dinle span{display:none}
+#konus-yardim{width:min(435px,93vw);padding:22px;color:#fff2d4;border:2px solid #e0b765;
+ background:linear-gradient(145deg,#10434b,#041c24);box-shadow:inset 0 0 0 4px #321c0f}
+#konus-yardim section{display:grid;gap:14px}
+#konus-yardim h2{font:bold 28px Georgia,serif;color:#ffdd8c}
+#konus-yardim b,#konus-yardim .line{color:#ffdf95}
+#konus-yardim .gold{background:linear-gradient(#ffeaaf,#e2a542);color:#291a10}
+#konus-yardim button{flex:auto;padding-inline:9px}
+@media(max-width:410px),(max-height:520px) and (max-width:730px){
+ .gf .ses-satir{gap:5px}
+ .gf .ses-satir [data-kural],#menu-konus{font-size:13px;gap:3px}
+ .gf .ses-satir [data-kural] svg{display:none}
+ #menu-muzik{gap:3px}
+ #menu-muzik .duzey{max-width:66px}
+}
+@media(min-width:761px) and (max-width:1050px){
+ .gf .ses-satir [data-kural] svg{display:none}
+ .gf .ses-satir [data-kural],#menu-konus{font-size:14px}
+}
 #telsiz{display:flex;position:relative;align-items:stretch;flex:none;z-index:66;
  color:#ffe2a0;background:#123d45;border-radius:7px;box-shadow:inset 0 0 0 1px #cca867}
 #telsiz button{display:flex;justify-content:center;align-items:center;gap:6px;padding:5px 9px;min-height:39px;font-size:15px}
@@ -23,8 +46,7 @@
 @media(min-width:1181px){#konus{width:146px}}
 @media(max-width:1390px){.d3 .ust:has(#telsiz:not([hidden])) .bl span{display:none}}
 @media(max-width:1180px){
- #konus span{display:none}
- #telsiz #konus{width:40px;padding:4px}
+ #telsiz #konus{width:102px;padding:4px;gap:4px;font-size:14px}
 }
 @media(max-width:900px){
  #telsiz button{min-height:35px}
@@ -33,7 +55,7 @@
  #konus-durum,#konus-panel{right:-72px}
 }
 @media(max-width:720px) and (orientation:portrait){
- #telsiz #konus{width:auto;min-width:42px}
+ #telsiz #konus{width:102px;font-size:13px}
  #konus-durum,#konus-panel{right:-86px}
 }
 @media(max-width:580px){
@@ -43,11 +65,13 @@
  #oyun .ust:has(#telsiz:not([hidden])){gap:4px}
 }
 @media(max-height:520px) and (orientation:landscape){
- #telsiz #konus{width:35px}
+ #telsiz #konus{width:96px;font-size:13px}
  #telsiz #konus-ayar{width:23px}
  #konus-panel{max-height:75dvh;overflow:auto}
 }
-@media(max-width:360px){
- #telsiz #konus{min-width:34px}
+@media(max-width:370px),(max-height:520px) and (max-width:620px){
+ #telsiz #konus{width:62px;flex-direction:column;font-size:11px;line-height:1;padding:2px;gap:1px}
+ #konus svg{width:16px;height:16px}
+ #telsiz #konus-ayar{width:22px}
  #oyun .ust:has(#telsiz:not([hidden]))>button{padding-inline:3px}
 }

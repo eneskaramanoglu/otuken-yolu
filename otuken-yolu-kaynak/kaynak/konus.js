@@ -5,7 +5,7 @@ function sesliSohbet(api){
  const bilgi=el('-bilgi'),durum=el('-durum'),katil=el('-katil'),ayril=el('-ayril'),ses=el('-ses');
  const destek=!!(window.isSecureContext&&window.RTCPeerConnection&&navigator.mediaDevices?.getUserMedia);
  const aciklama='İkiniz de sohbete katılın. Konuşmak için mikrofonu veya V tuşunu basılı tutun. Doğrudan bağlantıda diğer oyuncu IP adresinizi görebilir.';
- let kod=null,taraf=null,oturum=null,tutus=null,bildirim=0;
+ let kod=null,taraf=null,rakipBekle=false,oturum=null,tutus=null,bildirim=0;
  function haber(metin='',ms=0){
   clearTimeout(bildirim);durum.textContent=metin;
   if(ms)bildirim=setTimeout(()=>haber(),ms);
@@ -13,18 +13,19 @@ function sesliSohbet(api){
  function menu(ac){
   panel.hidden=!ac;
   ayar.setAttribute('aria-expanded',String(ac));
+  bas.setAttribute('aria-expanded',String(ac));
   if(ac)haber();
  }
  function goster(){
   const s=oturum,hazir=s?.hazir;
-  const metin=!s?'Sesli sohbet':!hazir?'Bekleniyor':s.engel?'Sesi aç':tutus?.iz?'Konuşuyorsun':tutus?'Mikrofon…':s.duy?'Dinliyorsun':'Bas konuş';
+  const metin=!s?'Bas konuş':!hazir?'Bekliyor':s.engel?'Sesi aç':tutus?.iz?'Ses açık':tutus?'Açılıyor':s.duy?'Dinle':'Bas konuş';
   kutu.dataset.hal=!s?'kapali':!hazir?'bekle':tutus?.iz?'konus':s.duy?'dinle':'hazir';
   bas.querySelector('span').textContent=metin;
-  bas.title=hazir&&!s.engel?metin+' · Basılı tut veya V tuşunu kullan':metin;
+  bas.title=!s?'Bas konuş · Sesli sohbete katıl':hazir&&!s.engel?metin+' · Basılı tut veya V tuşunu kullan':metin;
   bas.setAttribute('aria-label',bas.title);
   bas.setAttribute('aria-pressed',String(!!tutus?.iz));
   ayar.hidden=!s;katil.hidden=!!s||!destek;ayril.hidden=!s;
-  bilgi.textContent=!destek?'Sesli sohbet için güncel bir tarayıcıda HTTPS bağlantısı gerekiyor.':!s?aciklama:
+  bilgi.textContent=!destek?'Sesli sohbet için güncel bir tarayıcıda HTTPS bağlantısı gerekiyor.':!s?(rakipBekle?'Şimdi katılabilirsin. Arkadaşın odaya girip sohbete katıldığında bağlantı kurulur. Mikrofon sadece basılı tutarken açılır. Diğer oyuncu IP adresini görebilir.':aciklama):
    !hazir?'Diğer oyuncu da mikrofon simgesinden sohbete katılmalı.':
    'Konuşmak için mikrofonu veya V tuşunu basılı tut. Bıraktığında mikrofon kapanır.';
   document.getElementById('ezgi').dispatchEvent(new CustomEvent('konusma',{detail:!!(s?.duy||tutus?.iz)}));
@@ -161,12 +162,18 @@ function sesliSohbet(api){
   }
   if(s===oturum&&!s.hazir)s.zaman=setTimeout(()=>ara(s),s.paket?250:1250);
  }
+ function baslat(){
+  oturum.basla=Date.now();
+  haber('Diğer oyuncunun sohbete katılması bekleniyor.',4500);
+  ara(oturum);
+ }
  katil.onclick=()=>{
   if(!kod||oturum||!destek)return;
   const id=Array.from(crypto.getRandomValues(new Uint8Array(16)),x=>x.toString(16).padStart(2,'0')).join('');
-  oturum={id,basla:Date.now(),hata:0,paket:{id,hedef:'',sdp:''}};
-  menu(false);goster();haber('Diğer oyuncunun sohbete katılması bekleniyor.',6000);
-  bas.focus();ara(oturum);
+  oturum={id,hata:0,paket:{id,hedef:'',sdp:''}};
+  menu(false);goster();bas.focus();
+  if(rakipBekle)haber('Hazırsın. Arkadaşın odaya katılınca bağlantı kurulacak.',4500);
+  else baslat();
  };
  ayril.onclick=()=>{kapat();bas.focus()};
  ayar.onclick=()=>menu(panel.hidden);
@@ -196,8 +203,15 @@ function sesliSohbet(api){
  document.addEventListener('visibilitychange',()=>{if(document.hidden)birak()});
  window.addEventListener('pagehide',()=>kapat());
  window.addEventListener('offline',()=>{if(oturum)kapat('Ses bağlantısı kesildi.')});
- return {birak,oda(yeni,p){
-  if(yeni===kod&&p===taraf)return;
-  kapat();kod=yeni;taraf=p;kutu.hidden=!kod;
+ return {birak,oda(yeni,p,bekle=false){
+  if(yeni===kod&&p===taraf){
+   if(rakipBekle===bekle)return;
+   rakipBekle=bekle;
+   if(bekle)kapat();
+   else if(oturum)baslat();
+  }else{
+   kapat();kod=yeni;taraf=p;rakipBekle=bekle;kutu.hidden=!kod;
+  }
+  goster();
  }};
 }

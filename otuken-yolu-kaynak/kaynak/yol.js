@@ -1,4 +1,8 @@
-/* İlerleme yolunun sabit parçaları. Adımların ve ödüllerin sahibi oyun motorudur. */
+// İki masa da aynı yol taşlarını kullanır. Tabgaç sayacı kapatılan mesafedir.
+function yolKonumlari(s){
+ const ulak=GOAL+s.p.G.track,ara=GOAL-s.p.T.track;
+ return {ulak,kara:ulak-ara,ara};
+}
 function makeTrail({T,M,gT,cv,tex,icon,loadImage,wake}){
  const width=26,depth=3.5,top=.42,lane=1.02,nx=n=>(n-14)*.79;
  const b=new M.B,{box,cyl,bar,C}=M;

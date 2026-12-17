@@ -11,7 +11,18 @@
 <div id="uzak" class="gf" hidden><label>Adın<input id="nB" maxlength="16" autocomplete="off" placeholder="Örneğin Bilge"></label>
 <div class="iki"><button class="gold" id="kurG">Göktürk olarak oda kur</button><button class="gold" id="kurT">Tabgaç olarak oda kur</button></div>
 <div id="katil" class="kt" hidden><label>Oda kodu<input id="kod" maxlength="5" autocomplete="off" autocapitalize="characters" placeholder="5 harf"></label><button class="line" id="katilB">Odaya katıl</button></div><div id="odalar" aria-live="polite"></div></div>
-<div class="gs"><span id="gl0">Görünüm</span><div class="sek" role="group" aria-labelledby="gl0"><button id="v3">3B masa</button><button id="v2">Sade masa</button></div></div><div class="ses-satir"><div id="menu-muzik" class="muzik"></div><button class="line" data-kural><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M12 6Q8 3 2 5V19Q8 17 12 20Q16 17 22 19V5Q16 3 12 6V20"/></svg>Nasıl oynanır?</button></div></section></div></main>
+<div class="gs"><span id="gl0">Görünüm</span><div class="sek" role="group" aria-labelledby="gl0"><button id="v3">3B masa</button><button id="v2">Sade masa</button></div></div><div class="ses-satir"><div id="menu-muzik" class="muzik"></div>
+<button id="menu-konus" type="button" aria-haspopup="dialog"><svg width="19" height="19" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4M9 22h6"/></svg>Bas konuş</button>
+<button class="line" data-kural><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M12 6Q8 3 2 5V19Q8 17 12 20Q16 17 22 19V5Q16 3 12 6V20"/></svg>Nasıl oynanır?</button></div></section></div></main>
+<dialog id="konus-yardim" aria-labelledby="konus-baslik">
+ <section>
+  <h2 id="konus-baslik">Bas konuş</h2>
+  <p>Sesli sohbet <b>İki ayrı cihazda</b> modunda çalışır. Bir oda kur ya da arkadaşının oda koduyla katıl.</p>
+  <p>İkiniz de masanın üstündeki <b>Bas konuş</b> düğmesinden <b>Sohbete katıl</b> seçeneğini kullanın.</p>
+  <p>Bağlanınca mikrofonu veya <b>V</b> tuşunu basılı tut. İlk kullanımda mikrofon izni ver. Bırakınca mikrofon kapanır.</p>
+  <div class="dg"><button type="button" id="konus-odalar" class="gold">İki ayrı cihazda oyna</button><button type="button" class="line" data-kapat>Kapat</button></div>
+ </section>
+</dialog>
 <audio id="ezgi" preload="none" loop src="masa/tugun-pesinde.mp3"></audio>
 
 <style>
@@ -24,7 +35,9 @@
 .hat i{position:absolute;width:clamp(7px,1.300vw,14px);aspect-ratio:1;border-radius:50%;background:#f0e8d8;transform:translate(-50%,-50%);transition:left .6s}
 .hat i.b{width:clamp(17px,2.200vw,27px);display:grid;place-items:center;background:var(--is);color:#fff;font-size:clamp(11px,1.450vw,17px)}.hat i.b.T{background:#7d1b21}.hat i.b.G{background:#0d4756}.hat i.gec{opacity:.3}
 .hat b{position:absolute;bottom:8px;width:clamp(44px,6vw,74px);transform:translateX(-72%);transition:left .6s;line-height:0}.hat b svg{width:100%;height:auto;overflow:visible}
-.hat .kur{width:clamp(28px,4vw,48px);transform:translateX(0)}.hat .tg{width:clamp(16px,2.600vw,30px);transform:translateX(-86%);bottom:26px}
+.hat #sT{bottom:0;z-index:1}.hat #sG,.hat #sK{bottom:clamp(21px,2.5vw,28px)}
+.hat i.yakalandi{width:18px;height:18px;background:#ae2227;border:3px solid #ffd679}
+.hat .kur{width:clamp(28px,4vw,48px);transform:translateX(0)}.hat .tg{width:clamp(16px,2.600vw,30px);transform:translateX(-86%);bottom:34px}
 .yet{position:absolute;bottom:4px;font-size:14px;font-weight:700;color:#fff;background:#1b1a17cc;border-radius:4px;padding:1px 7px}
 /* orta */
 .orta{display:grid;grid-template-columns:minmax(0,1.060fr) minmax(0,1fr);gap:14px;align-items:start}
@@ -102,9 +115,9 @@ dialog .line{color:var(--kok)}.kp{position:sticky;top:0;float:right}
 <main id="oyun" hidden>
 <div class="ust"><h1>Ötüken Yolu</h1><span class="bl" id="bol"></span><div class="gz" role="group" aria-label="Bakış"><button data-g="genel">Tüm masa</button><button data-g="kartlar">Kartlar</button><button data-g="harita">Harita</button></div><button class="line" id="gor" hidden>Sade</button><button class="line" id="geri">Geri al</button><button class="line" data-kural>Kurallar</button><button class="line" id="tam" title="Tam ekran" aria-label="Tam ekran" aria-pressed="false"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/><path d="M9 3v6H3m18 0h-6V3m0 18v-6h6M3 15h6v6"/></svg></button>
 <div id="telsiz" hidden>
- <button id="konus" aria-label="Sesli sohbet" aria-pressed="false" aria-keyshortcuts="V" type="button">
+ <button id="konus" aria-label="Bas konuş" aria-controls="konus-panel" aria-pressed="false" aria-keyshortcuts="V" type="button">
   <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4M9 22h6"/></svg>
-  <span>Sesli sohbet</span>
+  <span>Bas konuş</span>
  </button>
  <button id="konus-ayar" type="button" aria-controls="konus-panel" aria-expanded="false" aria-label="Sesli sohbet ayarları" hidden><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m3 6 5 5 5-5"/></svg></button>
  <div id="konus-panel" hidden>

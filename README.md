@@ -14,7 +14,7 @@ Depoyu indirdikten sonra kökteki `index.html` dosyasını açın. Aynı ekranda
 
 ## Bas konuş
 
-İki oyuncu odaya girdiğinde üstte mikrofon simgesi görünür. İkiniz de **Sohbete katıl** seçeneğine dokunun. Bağlantı kurulunca mikrofon düğmesini veya klavyede **V** tuşunu basılı tutarak konuşun. İlk kullanımda mikrofon iznini verdikten sonra gerekirse tekrar basın. Ok düğmesinden sohbeti kapatabilirsiniz.
+Ana menüde **Bas konuş** düğmesinden **İki ayrı cihazda oyna** seçeneğine geçin. İkiniz de odanın üst çubuğunda **Bas konuş** düğmesine, ardından **Sohbete katıl** seçeneğine dokunun. Odayı kuran kişi diğer oyuncuyu beklerken de katılabilir. Bağlantı kurulunca mikrofon düğmesini veya klavyede **V** tuşunu basılı tutarak konuşun. İlk kullanımda mikrofon iznini verdikten sonra gerekirse tekrar basın. Ok düğmesinden sohbeti kapatabilirsiniz.
 
 Mikrofon bırakıldığında veya pencere odağı kaybettiğinde kapanır. Konuşma sırasında müzik kısılır. Ses doğrudan tarayıcılar arasında WebRTC ile iletilir. Oyun sunucusu ses kaydetmez. Bağlantı bilgileri iki oyuncu için 90 saniyelik geçici bir alanda tutulur. Bağlantı kurulurken Cloudflare STUN kullanılır ve diğer oyuncu IP adresinizi görebilir. HTTPS veya localhost gerekir. Doğrudan bağlantıya izin vermeyen ağlarda ses çalışmayabilir.
 

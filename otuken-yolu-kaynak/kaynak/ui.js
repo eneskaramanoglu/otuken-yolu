@@ -38,12 +38,12 @@ function drawMap(){const hot=hots();
  const lab=`${RN[r]}: ${n?`${n} ${SIDE[p]} birliği`:'birlik yok'}${R.fG?', Göktürk kalesi':''}${R.fT?', Tabgaç kalesi':''}`;
  return`<g class="bg${h?' hd':''}${from===r?' sc':''}" data-r="${r}" transform="translate(${x-88} ${y-46})" ${h?'tabindex="0" role="button"':'role="img"'} aria-label="${lab}"><rect class="pl" width="176" height="92" rx="9"/><path d="M0 9Q0 0 9 0H36V92H9Q0 92 0 83z" fill="${RC[r]}"/><svg x="5" y="32" width="27" height="27" color="#fff" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#r-${r}"/></svg><text x="44" y="29" font-size="24">${RN[r]}</text>${n?`<svg x="44" y="38" width="36" height="47" color="${cl[p]}"><use href="#er"/></svg><text x="86" y="76" font-size="32" style="fill:${cl[p]}">${n}</text>`:''}${['G','T'].filter(q=>R['f'+q]).map((q,i)=>`<svg x="${138-i*30}" y="38" width="34" height="46" color="${cl[q]}"><use href="#kale"/></svg>`).join('')}</g>`}).join('')}</svg>`}
 /* --- yol --- */
-function drawTrack(){const u=S.p.G.track,t=S.p.T.track,pc=n=>n/28*100+'%',I={coin:'i-yarmak',unit:'i-er',again:'i-tekrar',fort:'i-kale'},H=$('hat');
+function drawTrack(){const yol=yolKonumlari(S),u=S.p.G.track,t=S.p.T.track,pc=n=>n/(GOAL*2)*100+'%',I={coin:'i-yarmak',unit:'i-er',again:'i-tekrar',fort:'i-kale'},H=$('hat');
  if(!H.childElementCount)H.innerHTML=Array(29).fill('<i></i>').join('')+`<b class="at" id="sT" style="color:#1b1a17"><svg viewBox="0 -8 120 94"><use href="#atli" width="120" height="94" y="-8"/></svg></b><b class="tg" id="sTg"><svg viewBox="0 0 110 250"><use href="#tug" width="110" height="250"/></svg></b><b class="at" id="sG" style="color:#0d4756"><svg viewBox="0 -8 120 94"><use href="#atli" width="120" height="94" y="-8"/></svg></b><b class="kur" id="sK" style="color:#f0e8d8"><svg viewBox="0 0 104 64"><use href="#kurt" width="104" height="64"/></svg></b>`;
- [...H.querySelectorAll('i')].forEach((e,n)=>{const g=n-14,tt=n-u;let b='',o='';if(n>14+u&&BONUS[g]){b=BONUS[g];o='G'}else if(n<14+u&&tt>t&&BONUS[tt]){b=BONUS[tt];o='T'}
-  e.style.left=pc(n);e.className=(b?'b '+o:'')+(n<u+t?' gec':'');e.innerHTML=b?ic(I[b]):'';e.title=b?`${SIDE[o]}, ${o==='G'?g:tt}. adım`:''});
- $('sG').style.left=$('sTg').style.left=$('sK').style.left=pc(14+u);$('sT').style.left=pc(u+t);
- $('yol').setAttribute('aria-label',`Tuğun yolu. Ulak ${u}/14 adımda, Kara Atlılar ${t}/14 adımda.`)}
+ [...H.querySelectorAll('i')].forEach((e,n)=>{const g=n-GOAL,tt=n-u;let b='',o='';if(n>yol.ulak&&BONUS[g]){b=BONUS[g];o='G'}else if(n<yol.ulak&&n>yol.kara&&BONUS[tt]){b=BONUS[tt];o='T'}
+  e.style.left=pc(n);e.className=(b?'b '+o:'')+(n<yol.kara?' gec':'')+(!yol.ara&&n===yol.ulak?' yakalandi':'');e.innerHTML=b?ic(I[b]):'';e.title=b?`${SIDE[o]}, ${o==='G'?g:tt}. adım`:''});
+ $('sG').style.left=$('sTg').style.left=$('sK').style.left=pc(yol.ulak);$('sT').style.left=pc(yol.kara);
+ $('yol').setAttribute('aria-label',`Tuğun yolu. Ulak ${u}/14 adımda, Kara Atlılar ${t}/14 adımda. Aradaki mesafe ${yol.ara} adım.`)}
 /* --- oyuncular --- */
 function drawP(p){const P=S.p[p],{f,x}=skills(S,p),r=races(S,p),e=$('o'+p);e.className='op'+(S.turn===p&&!S.win?' sr':'');
  const give=P.cards.map(i=>CARDS[i].give).filter(Boolean),so='HGCBO';
@@ -78,10 +78,10 @@ function drawBar0(){const B=$('cub'),p=S.turn,n=esc(names[p]);B.className=p;
  if(sel){const C=CARDS[S.lay[sel.i].id],fr=isFree(S,sel.i),c=cardCost(S,p,C.id),z=(C.give?` “${ZN[C.give]}” işareti taşır.`:'')+(C.need&&!c.chain?` “${ZN[C.need]}” işaretin olsa bedavaydı.`:'');
   B.innerHTML=`<div class="ik"><div><h2>${C.name}</h2><p>${say(C)} ${costText(c,p)}${z}${fr?'':' Üstü örtülü, henüz alınamaz.'}</p></div><div class="dg">${fr?`<button class="gold" data-a="oyna" ${c.total>S.p[p].coins?'disabled':''}>Kartı oyna${c.total?` (${c.total})`:''}</button><button class="line" data-a="sat">Sat, ${sellValue(S,p)} yarmak al</button>`:''}<button class="line" data-a="kapa">Vazgeç</button></div></div>`;return}
  const l=S.log.filter(x=>x[0]===opp(p)&&/oynadı|sattı|kurdu/.test(x[1])).at(-1);B.innerHTML=`<h2>${n}, sıra sende. Açık bir kart ya da yapı seç.</h2>${l?`<p>Son hamle: ${esc(names[l[0]])} ${esc(l[1])}</p>`:''}`}
-const WHY={yol:p=>p==='G'?'Tuğ Ötüken’e dikildi.':'Kara Atlılar tuğu ele geçirdi.',boy:()=>'Altı boy tek tuğ altında toplandı.',fetih:()=>'Yedi bölgenin tamamına birlik yerleştirildi.',bolge:()=>`Bölgeler: ${SIDE.G} ${S.win.g}, ${SIDE.T} ${S.win.t}.`};
+const WHY={yol:p=>p==='G'?'Tuğ Ötüken’e dikildi.':'Kara Atlılar ulağı yakaladı ve tuğu ele geçirdi.',boy:()=>'Altı boy tek tuğ altında toplandı.',fetih:()=>'Yedi bölgenin tamamına birlik yerleştirildi.',bolge:()=>`Bölgeler: ${SIDE.G} ${S.win.g}, ${SIDE.T} ${S.win.t}.`};
 const winTitle=()=>S.win.p?`${esc(names[S.win.p])} kazandı. ${WHY[S.win.by](S.win.p)}`:`Zafer paylaşıldı. ${WHY.bolge()}`;
 function sonucGoster(){
- sohbet.birak();
+ clearTimeout(sonZaman);sohbet.birak();
  const {p,by}=S.win,d=$('son');
  const tur=!p?'berabere':net&&p!==me?'yenilgi':'zafer';
  const baslik={berabere:'Beraberlik',yenilgi:'Mağlubiyet',zafer:'Zafer'}[tur];
@@ -97,13 +97,27 @@ function sonucGoster(){
   '<button class="line" data-kapat autofocus>Tahtaya bak</button></div></section>';
  d.showModal();
 }
-let shown=false;
+let shown=false,sonZaman;
+function macSonu(){
+ if(!S.win){
+  clearTimeout(sonZaman);shown=false;
+  if($('son').open)$('son').close();
+  return;
+ }
+ if(shown)return;
+ shown=true;
+ if(S.win.by!=='yol'||matchMedia('(prefers-reduced-motion:reduce)').matches)return sonucGoster();
+ // Son adımın ve yakalamanın görünmesi için masayı kısa süre açık bırak.
+ if(d3()&&V.view!=='genel'){V.setView('genel');gz()}
+ const mac=S;
+ sonZaman=setTimeout(()=>{if(S===mac&&S.win&&!$('son').open)sonucGoster()},d3()?1800:950);
+}
 function draw(){if(!S)return;
- sohbet.oda(WEB&&net&&!net.wait&&!net.son?net.code:null,me);$('giris').hidden=true;$('oyun').hidden=false;
+ sohbet.oda(WEB&&net&&!net.son?net.code:null,me,!!net?.wait);$('giris').hidden=true;$('oyun').hidden=false;
  $('bol').innerHTML=`${S.ch}. bölüm<span>: ${['','On Yedi Er','Yetmiş Er','Yedi Yüz Er'][S.ch]}</span>${net?`, oda ${esc(net.code)}`:''}`;$('geri').hidden=!!net;$('geri').disabled=!hist.length;
  stage();drawP('G');drawP('T');drawBar();if(d3())draw3();else{drawTrack();drawCards();drawLm();drawMap()}
  $('gl').innerHTML=S.log.slice().reverse().map(([p,t])=>`<li class="${p||''}">${p?esc(names[p])+': ':''}${esc(t)}</li>`).join('');
- if(S.win&&!shown){shown=true;sonucGoster()}if(!S.win){shown=false;if($('son').open)$('son').close()}}
+ macSonu()}
 /* --- 3B görünüm --- */
 let V=null,want3=true,cnv=null,seenQ=null;try{want3=localStorage.getItem('otuken-gor')!=='sade'}catch(e){}
 {const g=WEB&&new URLSearchParams(location.search).get('gor');if(g)want3=g!=='sade'}
@@ -135,7 +149,7 @@ function mini(p){
   '<span class="m2">'+stat('Yol',P.track,14)+stat('Boy',raceCount(S,p),6)+stat('Bölge',present(S,p),7)+'</span>'+
   '<span class="m4">'+tribes+chain+summary+'</span><span class="m3">'+fixed+choices+'</span>';
 }
-function detay(){const d=$('detay');d.innerHTML=`<button class="line kp" data-kapat>Kapat</button><h2>Oyuncular</h2><p style="margin-bottom:12px">${$('bol').innerHTML}</p><div class="oy"><section class="op gok" style="--ob:#17707c">${$('oG').innerHTML}</section><section class="op" style="--ob:#7d1b21">${$('oT').innerHTML}</section></div><h2 style="margin-top:18px">Oyun günlüğü</h2><ol>${$('gl').innerHTML}</ol>`;d.showModal()}
+function detay(){const d=$('detay');d.innerHTML=`<button class="line kp" data-kapat>Kapat</button><h2>Oyuncular</h2><p style="margin-bottom:12px">${$('bol').innerHTML} · Ulak ile Kara Atlılar arasındaki mesafe ${yolKonumlari(S).ara} adım.</p><div class="oy"><section class="op gok" style="--ob:#17707c">${$('oG').innerHTML}</section><section class="op" style="--ob:#7d1b21">${$('oT').innerHTML}</section></div><h2 style="margin-top:18px">Oyun günlüğü</h2><ol>${$('gl').innerHTML}</ol>`;d.showModal()}
 function draw3(){
  mini('G');mini('T');
  const t=S.q[0],w=t&&myTurn()&&['put','kill','raze','move'].includes(t.k)?'harita':'kartlar';
@@ -244,6 +258,12 @@ function wSave(){try{const l=wList();l[doc.code]={d:doc,p:me,t:Date.now()};for(c
 function wRooms(){const l=Object.values(wList()).filter(r=>okD(r.d)&&!r.d.S.win).sort((a,b)=>b.t-a.t);$('odalar').innerHTML=l.length?'<p><b>Yarım kalan oyunların</b></p>'+l.map(r=>`<div class="oda"><span><b>${esc(r.d.code)}</b> ${esc(r.d.names[opp(r.p==='G'?'G':'T')])}</span><button class="line" data-oda="${esc(r.d.code)}">Devam et</button></div>`).join(''):''}
 async function wApi(o){const r=await fetch('api/oda',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({...o,tok}),signal:AbortSignal.timeout(10000)});if(!r.ok)throw Error('oda '+r.status);return r.json()}
 const sohbet=sesliSohbet(wApi);
+$('menu-konus').onclick=()=>$('konus-yardim').showModal();
+$('konus-odalar').onclick=()=>{
+ $('konus-yardim').close();
+ tab(true);
+ $('nB').focus();
+};
 function wLink(v){if(net&&net.link!==v){net.link=v;if(S)draw()}}
 function wEnter(d,p,kir){me=p;hist=[];sel=from=null;shown=false;doc=d;names={...d.names};S=doc.S;net={code:d.code,wait:!d.seats.G||!d.seats.T,err:null,link:true,kir,hata:0,dl:0,off:()=>clearTimeout(wt)};wSave();draw();scrollTo(0,0);wTick()}
 function wTake(d){if(!okD(d)||d.code!==doc.code||d.rev<doc.rev||wDm(d)===wDm(doc))return;doc=copy(d);names={...doc.names};S=doc.S;hist=[];net.wait=!doc.seats.G||!doc.seats.T;net.kir=false;sel=from=null;wSave();draw()}

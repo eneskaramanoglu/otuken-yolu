@@ -1,5 +1,13 @@
 # Ötüken Yolu, kaynak dosyaları
 
+## Oyuncu defteri
+Ana menüden **Profil ve maçlar** düğmesini aç. Profil adı, arma, unvan, masa, kart arkası ve etkin turnuva bu tarayıcının yerel deposunda tutulur. Biten maçlar IndexedDB içindeki `otuken-maclar` veritabanına kaydedilir. Tarayıcı verilerini silmek kayıtları kaldırır. Cihazlar arasında eşitleme yoktur.
+
+- **Profil ve sıralama** aynı ekrandaki iki oyuncuyu adlarına göre gruplar. Bilgisayara karşı ve çevrimiçi maçlarda yalnızca yerel oyuncu sayılır. Eğitim maçları sayılmaz. Sekiz başarım birer unvan açar.
+- **Maçlar** bölümünde tür filtresi, karşılaştırmalı özet ve önemli anlara geçiş bulunur. Tekrar, ilk dağıtımı ve onaylanan hamleleri kullanır. Yeni çevrimiçi maçlarda sunucu bu bilgiyi maçın sonunda iki oyuncuya verir. Mikrofon sesi kaydedilmez. Eski yerel kayıtlarda tekrar devam edilen noktada başlar.
+- **Turnuva** aynı cihazdaki 2–8 oyuncu için çift devreli lig kurar. Her rakiple iki taraf da oynanır. Galibiyet 3, beraberlik 1, mağlubiyet 0 puan getirir. Puan eşitse galibiyet sayısı karşılaştırılır. İkisi de eşitse şampiyonluk paylaşılır. Yarım kalan her maçın kaydı ayrıdır.
+- **Masalar** bölümünde beş temadan ve üç kart arkasından birini seçebilirsin. Görünüm, başarımlar ve lig puanları maç kurallarına etki etmez.
+
 ## Klasörler
 - `kaynak/menu.css` menünün masaüstü ve mobil düzenini tanımlar. Derleme `kaynak/susleme/ulak.webp` ve `armalar.webp` dosyalarını `masa/` dizinine kopyalar.
 - `kaynak/hamle.js` yarmak hareketlerini, tozu ve taşların yerleşme efektlerini yönetir. `kaynak/view3d.js` kartların hareketlerini ve kamera konumunu belirler. Yolun önündeki alanı ayarlamak için aynı dosyadaki `roadBack` konumunu kullan. Sistem hareket azaltma tercihi açıkken taşlar doğrudan son konuma yerleşir.

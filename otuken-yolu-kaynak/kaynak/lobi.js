@@ -130,7 +130,7 @@ async function odaYokla(N){
   if(islem===N.islem&&islem){N.sending=false;N.islem=null}
   if(a.d&&okD(a.d)&&a.d.rev>doc.rev){
    const yeni=a.d.mac!==doc.mac;
-   if(yeni){$('son').close();$('rovans').close();shown=false;izle(null);N.r=null;N.hazir=false}
+   if(yeni){biten=null;defter.close();$('son').close();$('rovans').close();shown=false;izle(null);N.r=null;N.hazir=false}
    doc=a.d;S=doc.S;me=doc.seats.G===tok?'G':'T';names={...doc.names};sel=from=null;hist=[];
    N.wait=!doc.bas||doc.bas>a.simdi;
    wSave();draw();if(!N.wait&&myTurn())see();

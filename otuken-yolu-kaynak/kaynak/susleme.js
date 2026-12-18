@@ -5,23 +5,37 @@ function makeDecor({T,cv,tex,loadImage,wake,RC,icon,badge,rr,tileFx}){
  const get=id=>loadImage('susleme',id);
  const [rug,rx]=cv(1470,1070),rugTex=tex(rug);
  rx.fillStyle='#6c1319';rx.fillRect(0,0,rug.width,rug.height);
- get('kilim').then(im=>{
-  rx.drawImage(im,0,0);rugTex.needsUpdate=true;wake();
- }).catch(()=>{});
+ let kilim,arka;
+ get('kilim').then(im=>{kilim=im;giydir()}).catch(()=>{});
  for(let ch=1;ch<=3;ch++){
   const [c,x]=cv(620,844);
   x.fillStyle=backColors[ch];x.fillRect(0,0,c.width,c.height);
   x.strokeStyle='#f3bc60';x.lineWidth=12;x.strokeRect(25,25,570,794);
   backs.push(tex(c));
  }
- get('kart-arkalari').then(im=>{
+ get('kart-arkalari').then(im=>{arka=im;giydir()}).catch(()=>{});
+ function giydir(){
+  if(kilim){
+   rx.drawImage(kilim,0,0,rug.width,rug.height);
+   if(temaNo)kumasBoyasi(rx,rug.width,rug.height,temalar[temaNo][5],46);
+   rugTex.needsUpdate=true;wake();
+  }
+  if(!arka)return;
+  const im=arka;
   for(let ch=1;ch<=3;ch++){
    const t=backs[ch],c=t.image,x=c.getContext('2d'),w=im.width/3;
    x.drawImage(im,(ch-1)*w+2,0,w-4,im.height,0,0,c.width,c.height);
+   if(sirtNo){
+    kumasBoyasi(x,c.width,c.height,sirtNo===1?'#067580':'#991933',12);
+    x.save();x.translate(c.width/2,c.height/2);x.rotate(Math.PI/4);
+    x.fillStyle=sirtNo===1?'#064953':'#641a2e';x.strokeStyle='#ffda88';x.lineWidth=10;
+    x.fillRect(-88,-88,176,176);x.strokeRect(-88,-88,176,176);x.rotate(-Math.PI/4);
+    x.drawImage(icon(sirtNo===1?'c-at':'c-tulga','#ffda88'),-67,-67,134,134);x.restore();
+   }
    t.needsUpdate=true;
   }
   wake();
- }).catch(()=>{});
+ }
  get('armalar').then(im=>document.documentElement.style.setProperty('--armalar','url('+im.src+')')).catch(()=>{});
  let sheet;
  get('yapilar').then(im=>{
@@ -80,5 +94,5 @@ function makeDecor({T,cv,tex,loadImage,wake,RC,icon,badge,rr,tileFx}){
   }
   return murals[k];
  }
- return {backs,rugTex,tileMap};
+ return {backs,rugTex,tileMap,giydir};
 }

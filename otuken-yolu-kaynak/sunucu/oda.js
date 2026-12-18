@@ -22,7 +22,10 @@ function gor(d,t){
  for(const i of [1,2,3])S.decks[i].fill(i+'-01');
  S.lmDeck=[];
  for(const a in S.stacks)S.stacks[a].fill(a+'1');
- return {...d,S,seats:{[p]:t,[o]:d.seats[o]?'rakip':null}};
+ // Canlı maçta kayıt, deste sıraları ve rakip anahtarı istemciye gönderilmez.
+ const {kayit,...gorunum}=d;
+ if(S.win&&kayit)gorunum.kayit=kayit;
+ return {...gorunum,S,seats:{[p]:t,[o]:d.seats[o]?'rakip':null}};
 }
 async function masa(b,d){
  const simdi=Date.now(),t=b.tok;
@@ -62,6 +65,7 @@ async function masa(b,d){
    if(!d.bas||simdi<d.bas||d.S.turn!==p||!a)return {...cevap,red:1};
    const h=yasalHamleler(d.S).find(h=>h.t===a.t&&h.i===a.i&&h.k===a.k);
    if(!h)return {...cevap,red:1};
+   if(d.kayit){d.kayit.adim.push(h);d.kayit.son=simdi}
    hamleUygula(d.S,h);yazilacak=true;
   }else if(d.S.win&&b.komut==='teklif'&&!d.teklif){
    d.teklif={p,degis:!!b.degis};yazilacak=true;
@@ -72,7 +76,10 @@ async function masa(b,d){
     for(const x of [d.names,d.seats])[x.G,x.T]=[x.T,x.G];
     d.kuran=opp(d.kuran);
    }
-   d.mac++;d.teklif=null;d.bas=simdi+3200;d.S=newGame();yazilacak=true;
+   d.mac++;d.teklif=null;d.bas=simdi+3200;d.kayit=null;d.S=newGame();yazilacak=true;
+  }
+  if(yazilacak&&d.bas>simdi&&!d.S.win){
+   d.kayit={id:d.code+'-'+d.bas+'-'+d.mac,bas:d.bas,ilk:structuredClone(d.S),adim:[]};
   }
   if(yazilacak){d.rev++;d.t=simdi;await yaz(d)}
  }

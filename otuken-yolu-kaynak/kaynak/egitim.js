@@ -14,7 +14,7 @@ function bilgisayar(){
 function tekBaslat(){
  const insan=$('taraf').value,z=+$('zorluk').value,tarz=$('tarz').value;
  const ad=['','Er','Tarkan','Kağan'][z];
- local({[insan]:'Sen',[opp(insan)]:ad},null,{insan,z,tarz});
+ local({[insan]:profil.ad,[opp(insan)]:ad},null,{insan,z,tarz});
 }
 function derseGit(i){
  if(i>=dersler.length)return $('cik').click();
@@ -43,7 +43,7 @@ function uygun(i,k){return !ders||!ders.bitti&&(k?ders.hedef.k===k:ders.hedef.i=
 $('ogren').onclick=()=>$('ilk').showModal();
 $('ders-basla').onclick=()=>{$('ilk').close();derseGit(0)};
 $('tek-basla').onclick=tekBaslat;
-$('tek-devam').onclick=()=>{const x=stored(true);if(x)local(x.names,x.S,x.bot)};
+$('tek-devam').onclick=()=>{const x=stored(true);if(x)local(x.names,x.S,x.bot,null,x.gunluk)};
 $('cub').addEventListener('click',e=>{
  const a=e.target.closest('[data-ders]')?.dataset.ders;
  if(!ders||!a)return;

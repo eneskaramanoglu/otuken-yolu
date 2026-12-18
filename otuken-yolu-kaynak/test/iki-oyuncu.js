@@ -23,6 +23,14 @@ const sonuc=async p=>p.textContent('#son[open] h2',{timeout:5000});
 const sonuclar=await Promise.all([sonuc(A),sonuc(B)]);
 console.log('bitti',adim,sonuclar);
 assert.deepEqual(sonuclar.sort(),sonuclar.includes('Beraberlik')?['Beraberlik','Beraberlik']:['Mağlubiyet','Zafer']);
+const ozetler=[];
+for(const page of [A,B]){
+ await page.click('#son [data-ozet]');
+ ozetler.push(await page.innerText('#defter table'));
+ assert.equal(await page.locator('#defter [data-def^=izle-]').count(),0);
+ await page.click('#defter [data-kapat]');
+}
+assert.equal(ozetler[0],ozetler[1]);
 await B.click('#son [data-kapat]');await B.click('#cub [data-a=sonuc]');await sonuc(B);
 await A.click('#son [data-a=yeni]');await A.click('[data-rov=degis]');await B.click('[data-rov=kabul]');
 for(const page of [A,B])await page.waitForSelector('#oyun:not(.lobide) #cub h2',{timeout:20000});

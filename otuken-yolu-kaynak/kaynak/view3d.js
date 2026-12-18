@@ -2,7 +2,15 @@
 async function make3D(T,canvas,api,D){
 const {COL,RC,ART}=D,M=makeModels(T),C=M.C,V=(x,y,z)=>new T.Vector3(x,y,z),calm=matchMedia('(prefers-reduced-motion:reduce)').matches,touch=matchMedia('(pointer:coarse)').matches;
 const R=new T.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'});R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=.86;R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;R.shadowMap.autoUpdate=false;
-const PR=Math.min(devicePixelRatio||1,touch?1.75:2);R.setPixelRatio(PR);
+let PR=1;
+function kalite(){
+ const v=cihaz.kalite(),px=v==='dusuk'?0:v==='orta'?1024:3072;
+ PR=Math.min(devicePixelRatio||1,v==='dusuk'?1:v==='orta'?1.45:2);R.setPixelRatio(PR);
+ R.shadowMap.enabled=sun.castShadow=!!px;
+ if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}
+ sun.shadow.mapSize.set(px||512,px||512);R.shadowMap.needsUpdate=true;
+}
+
 /* ışık */
 const env=new T.Scene;env.add(new T.Mesh(new T.SphereGeometry(8,16,8),new T.MeshBasicMaterial({side:T.BackSide,color:'#a8bcb8'})));const es=new T.Mesh(new T.SphereGeometry(2),new T.MeshBasicMaterial({color:new T.Color(13,10,6)}));es.position.set(-4,4,3);env.add(es);const eg=new T.Mesh(new T.CircleGeometry(9,12),new T.MeshBasicMaterial({color:'#4a3c28'}));eg.rotation.x=-Math.PI/2;eg.position.y=-2;env.add(eg);const envT=new T.PMREMGenerator(R).fromScene(env,.03).texture;
 let art;
@@ -53,7 +61,7 @@ function horn(x,cx,cy,s,c){x.strokeStyle=c;x.lineWidth=s*.14;x.lineCap='round';f
 
 /* sahne */
 const S3=new T.Scene();S3.background=new T.Color('#0a3844');S3.environment=envT;S3.environmentIntensity=.5;
-const hemi=new T.HemisphereLight('#dcecec','#7a5c38',.55),sun=new T.DirectionalLight('#ffe3b4',2.5);sun.castShadow=true;sun.shadow.mapSize.set(touch?2048:3072,touch?2048:3072);sun.shadow.normalBias=.035;sun.shadow.bias=-.0004;S3.add(hemi,sun,sun.target);
+const hemi=new T.HemisphereLight('#dcecec','#7a5c38',.55),sun=new T.DirectionalLight('#ffe3b4',2.5);sun.castShadow=true;sun.shadow.mapSize.set(touch?2048:3072,touch?2048:3072);sun.shadow.normalBias=.035;sun.shadow.bias=-.0004;S3.add(hemi,sun,sun.target);kalite();
 // Aynalı tekrar deri yüzeyin kenarlarında dikiş oluşmasını önler.
 const leather=new T.MeshStandardMaterial({color:'#10353a',roughness:.93});
 const table=new T.Mesh(new T.PlaneGeometry(120,120),leather);
@@ -178,7 +186,7 @@ function slot(i,n){
  return [[-.42,-.12,.309],[.42,-.12,.309],[0,.52,.315]][i];
 }
 const mkU=p=>{const m=M.get('U'+p,()=>M.suvari(p));m.rotation.y=p==='G'?-.67:Math.PI+.67;m.scale.setScalar(.001);gM.add(m);return m};
-function sync(S,o){if(last&&o!==last.o)savas.bitir();const first=!last;let origin=null;last={S,o};const s2=S.lay.map(c=>c.id).join();
+function sync(S,o){if(last&&o!==last.o)savas.bitir();const first=!last;let origin=null;last={S,o};const s2=o.masa||S.lay.map(c=>c.id).join();
  if(s2!==sig){for(const c of cards)if(c&&c.g){tw.delete(c.g);S3.remove(c.g);c.g.userData.f.material.dispose();c.g.userData.b.material.dispose()}for(const id in faces)if(!S.lay.some(c=>c.id===id)){faces[id].t.dispose();delete faces[id]}artQ=artQ.filter(i=>faces[i]);sig=s2;cards=S.lay.map((L,i)=>{if(L.gone)return{gone:true};const g=mkCard(L.id,L.up),P=pose(i,S,{});S3.add(g);// Üstten başlayarak desteden sırayla dağıt.
  g.position.set(gC.position.x-.2,1.64-i*.052,gC.position.z-.86);
  g.quaternion.setFromEuler(eul.set(-Math.PI/2,Math.PI,.075));
@@ -206,7 +214,7 @@ function sync(S,o){if(last&&o!==last.o)savas.bitir();const first=!last;let origi
    return
   }
   if(!c||c.gone){const g=mkCard(L.id,L.up);S3.add(g);for(const m of[g.userData.f,g.userData.b])m.userData.card=i;c=cards[i]={g,up:L.up};rest(i,0)}
-  const fr=isFree(S,i),on=fr&&L.up&&o.my&&!S.q.length&&!S.win,sel=!!(o.sel&&o.sel.i===i);c.on=on;if(L.up&&!c.up){c.up=true;c.g.userData.f.material.map=face(L.id).t;rest(i,.57,{arc:1.26,delay:.16,tilt:L.x<0?-.12:.12})}else if(!L.up&&c.up){c.up=false;rest(i,.4)}else if(sel!==!!c.sel)rest(i,.39,{arc:.4,tilt:sel?.064:-.08});c.sel=sel;c.g.userData.e.castShadow=!sel;c.g.userData.f.material.color.set(fr||sel?'#ffffff':'#bebbb5');const aday=o.plan?.acilacak.includes(i);
+  const fr=isFree(S,i),on=fr&&L.up&&o.my&&!S.q.length&&!S.win,sel=!!(o.sel&&o.sel.i===i);c.on=on;if(L.up&&!c.up){c.up=true;c.g.userData.f.material.map=face(L.id).t;rest(i,.57,{arc:1.26,delay:.16,tilt:L.x<0?-.12:.12})}else if(!L.up&&c.up){c.up=false;rest(i,.4)}else if(sel!==!!c.sel)rest(i,.39,{arc:.4,tilt:sel?.064:-.08});c.sel=sel;c.g.userData.e.castShadow=!sel;c.g.userData.f.material.color.set(fr||sel?'#ffffff':'#bebbb5');const aday=o.ders?.i===i||o.plan?.acilacak.includes(i);
   isaret.kart(c.g,on&&!sel?bedel(S,S.turn,L.id):null,aday,!sel&&o.plan?.i===i,L.up);
  });
  /* levhalar */
@@ -227,7 +235,7 @@ function sync(S,o){if(last&&o!==last.o)savas.bitir();const first=!last;let origi
    to(g,target,.5,{delay:.3+i*.1,back:1});
   }else if(g.userData.sel!==sel||g.userData.index!==i)to(g,target,.36);
   Object.assign(g.userData,{sel,index:i,on:o.my&&!S.q.length&&!S.win});
-  g.userData.bs.castShadow=!sel;
+  g.userData.bs.castShadow=!sel;g.children[0].material.color.set(o.ders?.k&&o.ders.k!==k?'#898585':'#ffffff');
   isaret.fiyat(g,!sel&&g.userData.on?bedel(S,S.turn,null,k):null,true);
  });
  /* birlikler */
@@ -305,7 +313,17 @@ const ray=new T.Raycaster,ptr=new T.Vector2;let hov=null;
 function hitAt(e){const b=canvas.getBoundingClientRect();ptr.set((e.clientX-b.left)/b.width*2-1,-(e.clientY-b.top)/b.height*2+1);ray.setFromCamera(ptr,cam);
  // Geri alma ve yeniden dizmeden sonraki ilk kareden önce de güncel yerleri kullan.
  S3.updateMatrixWorld();const l=ray.intersectObjects(S3.children,true);for(const h of l){const u=h.object.userData;if(u.card!=null&&!cards[u.card].gone)return{c:u.card};if(u.lm)return{l:u.lm};if(u.reg)return{r:u.reg}}return null}
-let dn=null;canvas.addEventListener('pointerdown',e=>{dn=[e.clientX,e.clientY]});canvas.addEventListener('pointerup',e=>{if(!dn||!last)return;const m=Math.hypot(e.clientX-dn[0],e.clientY-dn[1]);dn=null;if(m>12)return;const h=hitAt(e);if(!h)return api.none();if(h.c!=null)api.pickCard(h.c);else if(h.l)api.pickLm(h.l);else api.region(h.r)});
+let dn=null,basili=0;
+canvas.addEventListener('pointerdown',e=>{
+ dn=[e.clientX,e.clientY];clearTimeout(basili);
+ basili=setTimeout(()=>{
+  if(!dn||!last)return;
+  const h=hitAt(e);if(h&&api.isaretle(h.r,h.c))dn=null;
+ },620);
+});
+canvas.addEventListener('pointercancel',()=>{dn=null;clearTimeout(basili)});
+canvas.addEventListener('pointermove',e=>{if(dn&&Math.hypot(e.clientX-dn[0],e.clientY-dn[1])>12)clearTimeout(basili)});
+canvas.addEventListener('pointerup',e=>{clearTimeout(basili);if(!dn||!last)return;const m=Math.hypot(e.clientX-dn[0],e.clientY-dn[1]);dn=null;if(m>12)return;const h=hitAt(e);if(!h)return api.none();if(h.c!=null)api.pickCard(h.c);else if(h.l)api.pickLm(h.l);else api.region(h.r)});
 canvas.addEventListener('pointermove',e=>{if(touch||!last)return;const h=hitAt(e);let n=null;if(h&&h.c!=null&&cards[h.c].on)n=h.c;canvas.style.cursor=h&&(h.c!=null||h.l||(h.r&&(last.o.hot||[]).includes(h.r)))?'pointer':'default';if(n!==hov){if(hov!=null&&cards[hov]&&!cards[hov].gone&&!cards[hov].sel)rest(hov,.18);hov=n;if(n!=null&&!cards[n].sel){const P=pose(n,last.S,last.o);P.p.y+=.35;P.p.z+=.12;to(cards[n].g,P,.18)}}});
 canvas.addEventListener('pointerleave',()=>{if(hov!=null&&cards[hov]&&!cards[hov].gone&&!cards[hov].sel)rest(hov,.18);hov=null});
 /* --- atlılar --- */
@@ -358,5 +376,5 @@ function reset(){
  }
  for(const k in tiles){gY.remove(tiles[k]);delete tiles[k]}
 }
-const V3D={sync,setView,resize,get view(){return view},get land(){return land},get running(){return !!raf},reset,start(){if(!raf){lt=performance.now();raf=requestAnimationFrame(frame)}},stop(){savas.bitir();cancelAnimationFrame(raf);raf=0},tickAll,screen(o){const v=V(o[0],o[1],o[2]).project(cam),b=canvas.getBoundingClientRect();return[b.left+(v.x+1)/2*b.width,b.top+(1-v.y)/2*b.height]},where:{yol:()=>({ulak:ulak.position.toArray(),kara:kara.position.toArray()}),card:i=>cards[i]&&!cards[i].gone?cards[i].g.position.toArray():null,reg:r=>gM.localToWorld(V(reg[r].x,reg[r].y+.1,reg[r].z)).toArray(),lm:k=>tiles[k]?tiles[k].localToWorld(V(0,.12,0)).toArray():null},info:R.info};
+const V3D={kalite(){kalite();resize(true);wake()},sync,setView,resize,get view(){return view},get land(){return land},get running(){return !!raf},reset,start(){if(!raf){lt=performance.now();raf=requestAnimationFrame(frame)}},stop(){savas.bitir();cancelAnimationFrame(raf);raf=0},tickAll,screen(o){const v=V(o[0],o[1],o[2]).project(cam),b=canvas.getBoundingClientRect();return[b.left+(v.x+1)/2*b.width,b.top+(1-v.y)/2*b.height]},where:{yol:()=>({ulak:ulak.position.toArray(),kara:kara.position.toArray()}),card:i=>cards[i]&&!cards[i].gone?cards[i].g.position.toArray():null,reg:r=>gM.localToWorld(V(reg[r].x,reg[r].y+.1,reg[r].z)).toArray(),lm:k=>tiles[k]?tiles[k].localToWorld(V(0,.12,0)).toArray():null},info:R.info};
 canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();api.lost()});return V3D}

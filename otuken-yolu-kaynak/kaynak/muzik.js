@@ -116,7 +116,7 @@
  };
  // İlk ses doğrudan kullanıcı etkileşiminden doğar.
  document.addEventListener('click',e=>{
-  if(e.target.closest('#basla,#devam,#kurG,#kurT,#katilB,[data-oda]')&&(!started||retry))start();
+  if(e.target.closest('#basla,#devam,#tek-basla,#tek-devam,#ders-basla,#kurG,#kurT,#katilB,[data-oda]')&&(!started||retry))start();
   if(e.target.closest('#cik'))show(false);
  });
  document.getElementById('kod').addEventListener('keydown',e=>{if(e.key==='Enter'&&!started)start()});

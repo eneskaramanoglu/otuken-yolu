@@ -6,6 +6,24 @@
 
 Depoyu indirdikten sonra kökteki `index.html` dosyasını açın. Aynı ekranda oyun için sunucu gerekmez. Görsel ve ses dosyaları için `masa/` klasörü ve `three.min.js` sayfanın yanında kalmalıdır.
 
+## Bilgisayara karşı
+
+Tarafını seç. Her iki taraf için de kurallar, başlangıç kaynakları ve zafer hedefleri aynıdır. Er bazen daha zayıf hamleleri seçer. Tarkan maliyetleri, zincirleri ve yakın tehditleri değerlendirir. Kağan görünen kartlarla rakibin yanıtını ve devam hamlelerini de inceler. Oyun tarzı seçimi rakibin yol, boy, bölge ve ekonomi önceliklerini etkiler. Hesaplar cihazda yapılır. Bilgisayarlı ve aynı ekran maçlarının ayrı devam kayıtları vardır.
+
+## Uygulamalı eğitim
+
+Ana menüde **Uygulamalı eğitim** ile on bağımsız alıştırma açılır. Her adımda vurgulanan kartı veya yapı düğmesini seçip hamleyi kendin yap. Alıştırmalar kayıtlı maçları değiştirmez.
+
+## İki ayrı cihazda
+
+Web sürümünde odanı kur, davet bağlantısını veya QR kodu paylaş. İkiniz de **Hazırım** seçeneğine dokunduğunuzda geri sayım başlar. Sesli sohbete hazırlık sırasında da katılabilirsin. Oyun sırasında bağlantı düğmesinden kısa ifadeler gönder. Açık bir karta ya da bölgeye basılı tutarak rakibine işaret et. Rövanş için rakibinin onayı gerekir. İsterseniz tarafları değiştirebilirsiniz.
+
+Yeni Vercel odalarında sunucu sırayı, sürümü ve her hamleyi aynı oyun motoruyla doğrular. Oda verileri süreli önbellekte saklanır. Eski odalar ve ayrı Cloudflare KV sürümü önceki bağlantı biçimini kullanır.
+
+## Telefona yükleme
+
+Siteyi internet bağlantısıyla aç. **Cihaz ayarları** ekranında çevrimdışı dosyaların hazır olduğunu gördüğünde tarayıcının yükleme veya ana ekrana ekleme seçeneğini kullanabilirsin. Aynı ekran, bilgisayar ve eğitim modları çevrimdışı çalışır. İnternet üzerinden iki cihazla oynama bağlantı gerektirir. Otomatik grafik ayarını değiştirebilir, desteklenen cihazlarda titreşimi veya ekranı açık tutmayı seçebilirsin.
+
 ## Hamle önizlemesi
 
 Sıra sendeyken yeşil tik ücretsiz kartları, turkuaz zincir elindeki bir kart sayesinde ücretsiz oynayabileceklerini gösterir. Altın ve kırmızı sayılar toplam yarmak bedelidir. Kırmızı, kesenin yetmediğini belirtir.
@@ -44,6 +62,7 @@ Node.js 20 veya daha yeni bir sürümle depo kökünden çalıştırın.
 
 ```sh
 node otuken-yolu-kaynak/derle.js --yerel
+node otuken-yolu-kaynak/test/rakip.js
 node otuken-yolu-kaynak/test/sahne.js
 node otuken-yolu-kaynak/test/strateji.js
 node otuken-yolu-kaynak/test/kurallar.js
@@ -53,6 +72,6 @@ node otuken-yolu-kaynak/test/kurallar.js
 
 ## Yayın
 
-Kökteki `index.html`, `masa/`, `three.min.js`, `favicon.svg`, `og.jpg`, `api/oda.js` ve `vercel.json` birlikte dağıtılır. İki cihazlı oyun `/api/oda` işlevini kullanır. Mevcut Vercel projesinde önce bir önizleme dağıtımında oda oluşturma ve katılma denenmelidir.
+Kökteki `index.html`, `oyun.webmanifest`, `oyun-sw.js`, `masa/`, `three.min.js`, `favicon.svg`, `og.jpg`, `api/oda.js` ve `vercel.json` birlikte dağıtılır. İki cihazlı oyun `/api/oda` işlevini kullanır. Mevcut Vercel projesinde önce bir önizleme dağıtımında oda oluşturma ve katılma denenmelidir.
 
 Depoda oyunun kullandığı 69 kartın WebP dosyaları bulunur. Baskı boyutundaki kart arşivi, Excel dosyaları ve önceki ZIP sürümleri yerel çalışma klasöründe tutulur.

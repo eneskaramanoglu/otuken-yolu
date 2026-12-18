@@ -2,10 +2,11 @@
 const fs=require('fs'),path=require('path');const K=f=>path.join(__dirname,f),oku=f=>fs.readFileSync(K(f),'utf8');
 const EK=`<meta name="description" content="682 Göktürk ayaklanmasında geçen, iki kişilik 3B kart ve harita oyunu. Aynı ekranda ya da iki ayrı cihazda.">
 <meta property="og:title" content="Ötüken Yolu"><meta property="og:description" content="Kurt başlı tuğu Ötüken’e ulaştır ya da peşine düş. İki kişilik 3B masa oyunu."><meta property="og:type" content="website"><meta property="og:url" content="https://otuken-yolu.vercel.app/"><meta property="og:locale" content="tr_TR"><meta property="og:image" content="https://otuken-yolu.vercel.app/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
-<meta name="robots" content="noindex"><meta name="theme-color" content="#0d4756"><link rel="icon" href="favicon.svg"><link rel="preload" href="three.min.js" as="script"><script>window.OTUKEN_WEB=1</script>
+<meta name="robots" content="noindex"><meta name="theme-color" content="#0d4756"><link rel="icon" href="favicon.svg"><link rel="manifest" href="oyun.webmanifest"><link rel="apple-touch-icon" href="masa/tug-192.png"><link rel="preload" href="three.min.js" as="script"><script>window.OTUKEN_WEB=1</script>
 </head>`;
-let s=['head.html','sprites.html','body.html'].map(f=>oku('kaynak/'+f)).join('')+'<script>\n'+['engine.js','sahne.js','bozkir.js','savas.js','sesler.js','strateji.js','rehber.js','models.js','art.js','harita.js','yol.js','susleme.js','hamle.js','isaret.js','view3d.js','konus.js','ui.js','muzik.js'].map(f=>oku('kaynak/'+f)).join('')+'</script></body></html>\n';
-s=s.replace('<main id="oyun"',()=>'<style>'+oku('kaynak/paneller.css')+oku('kaynak/ekran.css')+oku('kaynak/konus.css')+oku('kaynak/rehber.css')+'</style><main id="oyun"');
+let s=['head.html','sprites.html','body.html'].map(f=>oku('kaynak/'+f)).join('')+'<script>\n'+['engine.js','ders.js','rakip.js','sahne.js','bozkir.js','savas.js','sesler.js','strateji.js','rehber.js','models.js','art.js','harita.js','yol.js','susleme.js','hamle.js','isaret.js','view3d.js','konus.js','cihaz.js','ui.js','muzik.js'].map(f=>oku('kaynak/'+f)).join('')+'</script></body></html>\n';
+s=s.replace('/* MASA EKLERİ */',()=>oku('kaynak/egitim.js')+'\n'+oku('kaynak/lobi.js'));
+s=s.replace('<main id="oyun"',()=>'<style>'+oku('kaynak/paneller.css')+oku('kaynak/ekran.css')+oku('kaynak/konus.css')+oku('kaynak/rehber.css')+oku('kaynak/modlar.css')+'</style><main id="oyun"');
 s=s.replace('<main id="giris"',()=>'<style>'+oku('kaynak/menu.css')+oku('kaynak/muzik.css')+'</style><main id="giris"');
 const i=s.indexOf('<meta name="claude:search"');if(i>=0)s=s.slice(0,i)+s.slice(s.indexOf('>',i)+2);
 if(s.split('</head>').length!==2)throw Error('</head> bir kez geçmeli');s=s.replace('</head>',()=>EK);
@@ -34,9 +35,23 @@ fs.copyFileSync(K('kaynak/tugun-pesinde.mp3'),path.join(hedef,'masa/tugun-pesind
 for(const ad of ['ulak','armalar','sonuc'])fs.copyFileSync(K('kaynak/susleme/'+ad+'.webp'),path.join(hedef,'masa',ad+'.webp'));
 for(const [ad,paket] of paketler)fs.writeFileSync(path.join(hedef,'masa',ad+'.js'),'document.currentScript.dokular='+JSON.stringify(paket)+';\n');
 fs.writeFileSync(path.join(hedef,'index.html'),s);
+const yaz=(ad,x)=>fs.writeFileSync(path.join(hedef,ad),x);
+for(const n of [192,512])yaz('masa/tug-'+n+'.png',fs.readFileSync(K('kaynak/tug-'+n+'.png')));
+yaz('oyun.webmanifest',oku('yayin/oyun.webmanifest'));
+const qr=oku('node_modules/qrcode-generator/qrcode.js');
+const lisans=`/*! QR Code Generator for JavaScript, Copyright (c) 2009 Kazuhiko Arase
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
+The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE. */
+`;
+yaz('masa/qr.js',lisans+require('esbuild').transformSync(qr,{minify:true,legalComments:'none'}).code);
+const liste=['/','/oyun.webmanifest','/favicon.svg','/three.min.js',...fs.readdirSync(path.join(hedef,'masa')).sort().map(f=>'/masa/'+f)];
+const hash=require('node:crypto').createHash('sha256').update(s);
+for(const ad of liste.slice(1))hash.update(fs.readFileSync(ad==='/three.min.js'?K('node_modules/three/build/three.min.js'):ad==='/favicon.svg'?K('yayin/favicon.svg'):path.join(hedef,ad)));
+yaz('oyun-sw.js',oku('kaynak/mobil-sw.js').replace('__REV__',hash.digest('hex').slice(0,16)).replace('__FILES__',JSON.stringify(liste)));
 if(yerel){console.log('Yerel oyun hazır');return}
 fs.mkdirSync(K('site/api'),{recursive:true});
 for(const f of fs.readdirSync(K('yayin')))fs.copyFileSync(K('yayin/'+f),K('site/'+f));
 fs.copyFileSync(K('node_modules/three/build/three.min.js'),K('site/three.min.js'));
-require('esbuild').buildSync({entryPoints:[K('sunucu/oda.js')],bundle:true,platform:'node',target:'node20',format:'cjs',outfile:K('site/api/oda.js'),logLevel:'warning',alias:{'@vercel/functions':K('node_modules/@vercel/functions/cache/index.js')}});
+require('esbuild').buildSync({stdin:{contents:oku('kaynak/engine.js')+'\n'+oku('kaynak/rakip.js')+'\n'+oku('sunucu/oda.js'),resolveDir:K('sunucu'),sourcefile:'oda.js'},bundle:true,platform:'node',target:'node20',format:'cjs',outfile:K('site/api/oda.js'),logLevel:'warning',alias:{'@vercel/functions':K('node_modules/@vercel/functions/cache/index.js')}});
 console.log('Hazır: site klasörü');

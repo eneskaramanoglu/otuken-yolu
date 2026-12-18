@@ -1,0 +1,66 @@
+/* Oyun biçimleri ve oda hazırlığı */
+#giris .modlar{grid-template-columns:1.25fr 1fr 1fr}
+#giris .modlar button{font-size:15px;padding:6px 4px;line-height:1.18}
+#giris .ogren{display:grid;grid-template-columns:1.4fr 1fr;gap:8px}
+#giris .ogren button{min-height:36px;font-size:15px}
+#giris .ogren button:first-child{color:#a0f5dd;box-shadow:inset 0 0 0 1px #63aca6;background:#0f4a4f}
+#giris .kece.gf{gap:12px}
+#tek select,.yeni-pano select{font:600 16px system-ui;width:100%;background:#fff0d2;color:#241706;min-height:42px;padding:6px;border:1px solid #c89547;border-radius:6px}
+.yeni-pano{color:#ffebc7;background:linear-gradient(135deg,#10434a,#071e27);border:2px solid #e5be76;max-height:90dvh;width:min(425px,94vw);padding:0}
+.yeni-pano::backdrop{background:#001017ca;backdrop-filter:blur(4px)}
+.yeni-pano section{display:grid;gap:16px;padding:24px}
+.yeni-pano h2{color:#ffda8a;font:700 25px Georgia,serif}
+.yeni-pano .gold,.yeni-pano .line{padding:10px 16px;min-height:40px}
+.yeni-pano .line{color:#ffe7b3;border:1px solid #b89659}
+.yeni-pano .gold{background:linear-gradient(#ffe598,#e8a741);color:#40200a}
+.yeni-pano label{display:flex;align-items:center;gap:9px}
+.yeni-pano select{width:55%;margin-left:auto}
+.yeni-pano input{width:20px;min-height:22px;margin:0;accent-color:#188081}
+.ders{display:grid;gap:6px;justify-items:start}
+.ders>b{font:bold 19px Georgia,serif;color:#07555a}
+.ders-yapi{outline:4px solid #12a5a8}
+#oyun.egitim #cub{overflow-y:auto}
+#oyun.egitim #cub .ders p{font-size:16px;line-height:1.2}
+#oyun.egitim #cub .ders button{min-height:36px;padding:7px 12px}
+#oyun.lobide{display:flex;flex-direction:column;align-items:center;gap:12px;min-height:100dvh;height:auto;background:radial-gradient(ellipse at 50% 40%,#175357,#041820)}
+#oyun.lobide>*:not(.ust,#cub),#oyun.lobide .ust :is(.gz,#gor,#geri,.bl){display:none!important}
+#oyun.lobide .ust{width:min(780px,100%);justify-content:center}
+#oyun.lobide .ust h1{margin-right:auto}
+#oyun.lobide #cub{background:linear-gradient(145deg,#11414a,#071c23);color:#ffeccc;align-self:center;position:relative;margin:auto 0;padding:22px;display:block;border:2px solid #d7ac62;box-shadow:0 16px 45px #0008,inset 0 0 0 4px #132428,inset 0 0 0 5px #d4ac6055;height:auto;max-height:none;width:min(506px,98%);border-radius:16px;overflow:visible}
+#oyun.lobide #cub:before,#oyun.lobide #cub:after{display:none}
+.hazirlik{display:grid;gap:15px;text-align:center}
+.hazirlik>small{letter-spacing:.18em;color:#e4bc74}
+#oyun.lobide #cub h2{color:#fff1c9;font:700 27px Georgia,serif}
+#oyun.lobide #cub p{color:#f8e7ce;font-size:16px;overflow-wrap:anywhere}
+#dvt:empty{display:none}
+.koltuklar,.paylas{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.koltuklar>div{min-width:0;padding:15px 5px;display:grid;justify-items:center;gap:6px;border-radius:11px;background:linear-gradient(#0d777d,#07353e);border:1px solid #dbb56c}
+.koltuklar #kol-T{background:linear-gradient(#94272a,#44111e)}
+.koltuklar i{width:66px;height:66px;background:url(masa/armalar.webp) left center/200% 100% no-repeat;border-radius:50%}
+#kol-T i{background-position:right center}
+.koltuklar strong{font:bold 20px Georgia,serif}
+.koltuklar span{max-width:100%;overflow-wrap:anywhere}
+.koltuklar small{color:#ffdd91}
+#oyun.lobide #cub button.line{border:1px solid #bf9455;color:#ffe5ac;background:#072830}
+#oyun.lobide #cub button.gold{background:linear-gradient(#ffe79a,#e7a333);min-height:46px;color:#2a1d0b}
+#karekod svg{max-width:180px;width:100%;height:auto}
+#duyuru{position:fixed;top:20%;left:50%;transform:translateX(-50%);z-index:89;padding:10px 18px;color:#ffeac4;border:1px solid #dca556;background:#07232bf2;border-radius:12px;font-size:16px;width:max-content;max-width:90vw;pointer-events:none}
+#bag{color:#ffd4ae;font-size:13px;padding-inline:6px}
+#bag.var{color:#8fffe4}
+.ping{pointer-events:none;position:fixed;z-index:80;width:58px;height:58px;border:5px solid #fff080;border-radius:50%;box-shadow:0 0 16px #ff6823;animation:ping 950ms ease-out 3}
+@keyframes ping{from{transform:translate(-50%,-50%) scale(.5)}to{transform:translate(-50%,-50%) scale(1.7);opacity:.2}}
+@media(max-width:720px){
+ #giris .kece.gf{gap:10px}
+ #giris .modlar button,#giris .ogren button{font-size:13px}
+ #oyun.egitim #cub .ders p{font-size:14px}
+ #oyun.lobide #cub{padding:18px}
+ #oyun.egitim.d3 #cub{max-height:40dvh}
+ .hazirlik{gap:11px}
+ #bag{font-size:12px}
+}
+@media(orientation:landscape) and (max-height:550px){
+ #oyun.lobide{overflow-y:auto;height:100dvh}
+ #oyun.lobide #cub{padding:13px}
+ .hazirlik{gap:7px}.koltuklar>div{padding:6px}.koltuklar i{display:none}
+ #oyun.egitim.d3 #cub{max-height:100%}
+}

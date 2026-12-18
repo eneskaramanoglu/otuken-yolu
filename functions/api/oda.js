@@ -27,6 +27,8 @@ function depo(kv) {
 
 async function is(b, { oku, surum, yaz, baglanti }) {
   if (!b || typeof b !== "object" || !b.tok || !kim(b.tok)) return { hata: "istek" };
+  // Bu KV sürümü, eski çevrimiçi kayıt biçimiyle çalışmaya devam eder.
+  if (b.is === "kur") return { eskiSurum: 1 };
   if (b.is === "koy") {
     const d = b.d;
     if (!gecerli(d) || (d.seats.G !== b.tok && d.seats.T !== b.tok)) return { hata: "istek" };

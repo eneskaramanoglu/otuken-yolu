@@ -5,15 +5,29 @@
 <p>On yedi er, kurt başlı altın tuğu kaçırdı.<br>Kara Atlılar peşlerinde.</p></header>
 <section class="kece gf" aria-label="Oyuna başla">
 <div class="oyma" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
-<div class="sek" role="tablist"><button id="s1" role="tab" aria-selected="true">Aynı ekranda</button><button id="s2" role="tab" aria-selected="false">İki ayrı cihazda</button></div>
+<div class="sek modlar" role="tablist"><button id="s3" role="tab" aria-selected="false">Bilgisayara karşı</button><button id="s1" role="tab" aria-selected="true">Aynı ekranda</button><button id="s2" role="tab" aria-selected="false">İki ayrı cihazda</button></div>
+<div id="tek" class="gf" hidden>
+<div class="iki"><label>Tarafın<select id="taraf"><option value="G">Göktürk</option><option value="T">Tabgaç</option></select></label>
+<label>Zorluk<select id="zorluk"><option value="1">Er · Kolay</option><option value="2" selected>Tarkan · Orta</option><option value="3">Kağan · Zor</option></select></label></div>
+<label>Rakibin oyun tarzı<select id="tarz"><option value="denge">Dengeli</option><option value="yol">Bozkır Süvarisi · Yol</option><option value="boy">Boy Beyi · İttifak</option><option value="kale">Kale Muhafızı · Bölge</option><option value="elci">Kurnaz Elçi · Ekonomi</option></select></label>
+<button class="gold" id="tek-basla">Bilgisayara karşı oyna</button>
+<button class="line" id="tek-devam" hidden>Maça devam et</button></div>
 <div id="yerel" class="gf"><div class="iki"><label>Göktürk oyuncusu<input id="nG" maxlength="16" value="Göktürk" autocomplete="off"></label><label>Tabgaç oyuncusu<input id="nT" maxlength="16" value="Tabgaç" autocomplete="off"></label></div>
 <button class="gold" id="basla">Yeni oyun başlat</button><button class="line" id="devam" hidden>Kaldığın yerden devam et</button></div>
 <div id="uzak" class="gf" hidden><label>Adın<input id="nB" maxlength="16" autocomplete="off" placeholder="Örneğin Bilge"></label>
 <div class="iki"><button class="gold" id="kurG">Göktürk olarak oda kur</button><button class="gold" id="kurT">Tabgaç olarak oda kur</button></div>
 <div id="katil" class="kt" hidden><label>Oda kodu<input id="kod" maxlength="5" autocomplete="off" autocapitalize="characters" placeholder="5 harf"></label><button class="line" id="katilB">Odaya katıl</button></div><div id="odalar" aria-live="polite"></div></div>
+<div class="ogren"><button id="ogren" class="line">Uygulamalı eğitim</button><button id="cihaz" class="line">Cihaz ayarları</button></div>
 <div class="gs"><span id="gl0">Görünüm</span><div class="sek" role="group" aria-labelledby="gl0"><button id="v3">3B masa</button><button id="v2">Sade masa</button></div></div><div class="ses-satir"><div id="menu-muzik" class="muzik"></div>
 <button id="menu-konus" type="button" aria-haspopup="dialog"><svg width="19" height="19" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4M9 22h6"/></svg>Bas konuş</button>
 <button class="line" data-kural><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M12 6Q8 3 2 5V19Q8 17 12 20Q16 17 22 19V5Q16 3 12 6V20"/></svg>Nasıl oynanır?</button></div></section></div></main>
+<dialog class="yeni-pano" id="ilk"><section><small>Uygulamalı eğitim · 10 adım</small><h2>Yıl 682</h2><p>Göktürkler kurt başlı altın tuğu kaçırdı. Tabgaç atlılarına komuta ederek ulağı yakalamaya çalış.</p><p>Her adım ayrı bir alıştırma. Kayıtlı maçların korunur.</p><div class="dg"><button class="gold" id="ders-basla">Eğitime başla</button><button class="line" data-kapat>Kapat</button></div></section></dialog>
+<dialog class="yeni-pano" id="cihaz-pano"><section><h2>Cihaz ayarları</h2>
+<label>3B grafik kalitesi<select id="kalite"><option value="oto">Otomatik</option><option value="dusuk">Düşük</option><option value="orta">Orta</option><option value="yuksek">Yüksek</option></select></label>
+<label><input id="uyan" type="checkbox"> Oyun sırasında ekranı açık tut</label>
+<label><input id="titresim" type="checkbox"> Hamlelerde titreşim</label>
+<p id="cevrim"></p><button id="yukle" class="gold" hidden>Uygulamayı yükle</button>
+<button class="line" data-kapat>Kapat</button></section></dialog>
 <dialog id="konus-yardim" aria-labelledby="konus-baslik">
  <section>
   <h2 id="konus-baslik">Bas konuş</h2>
@@ -129,7 +143,7 @@ dialog .line{color:var(--kok)}.kp{position:sticky;top:0;float:right}
  <div id="konus-durum" role="status" aria-live="polite"></div>
  <audio id="konus-ses" autoplay playsinline></audio>
 </div>
-<div class="muzik" id="masa-muzik"></div><button class="line" id="cik">Çık</button></div>
+<button class="line" id="bag" hidden title="Rakibin bağlantısı ve kısa ifadeler">Bekleniyor</button><div class="muzik" id="masa-muzik"></div><button class="line" id="cik">Çık</button></div>
 <section id="sahne" aria-label="3B oyun masası" hidden></section>
 <button class="mini" id="mG" data-detay></button><button class="mini" id="mT" data-detay></button>
 <section id="yol" aria-label="Tuğun yolu"><svg viewBox="0 0 1200 170" preserveAspectRatio="none" aria-hidden="true"><path fill="#7cc0c0" d="M0 0h1200v170H0z"/><circle cx="1090" cy="50" r="42" fill="#f7c14a"/><path d="M0 84L70 62 130 78 210 52 300 80 420 66 560 84 700 62 820 80 930 64 1200 90V170H0z" fill="#a3cdbf"/><path d="M930 108L1010 62 1050 48 1092 14 1136 50 1200 74V120H930z" fill="#3f8f97"/><path d="M1092 14L1058 45 1074 43 1086 56 1100 42 1114 54 1136 50z" fill="#f4f0e2"/><path d="M0 100V70h16v-8h12v8h16v-8h12v8h16v-8h12v8h16v-8h12v8h14v40z" fill="#8c6a43"/><path d="M0 104Q200 78 420 102T820 96 1200 100V170H0z" fill="#e3ab4e"/><path d="M180 112Q300 84 420 112 520 90 640 114 520 120 420 112 300 122 180 112z" fill="#f0c576"/><path d="M760 96Q800 118 740 134T770 170H830Q790 150 820 130T800 98z" fill="#4fa8b5"/><path d="M0 128Q300 110 620 130T1200 124V170H0z" fill="#b36f2a"/></svg><div class="hat" id="hat"></div><span class="yet" style="left:8px">Çogay</span><span class="yet o" style="left:37%">Gobi</span><span class="yet o" style="left:62%">Ongi Irmağı</span><span class="yet" style="right:8px">Ötüken</span></section>
@@ -152,4 +166,6 @@ dialog .line{color:var(--kok)}.kp{position:sticky;top:0;float:right}
 <h3>Savaş</h3><p>İki tarafın birlikleri aynı bölgede kalamaz: birer birer karşılıklı eksilirler. Kaleler savaşa girmez; iki taraf aynı bölgede kale ve birlikle bulunabilir.</p>
 <h3>Yapılar</h3><p>Yapı kurmak, haritadaki her kalen için 1 yarmak fazladan tutar. Boşalan yapı yeri yeni bölümde dolar.</p>
 <h3>Yoldaki işaretler</h3><ul><li>3. adım: 1 yarmak</li><li>6. adım: istediğin bölgeye 1 birlik</li><li>9. adım: bir tur daha</li><li>12. adım: 1 düşman kalesini yık</li></ul></dialog>
+<div id="duyuru" role="status" hidden></div><dialog id="rovans" class="yeni-pano"></dialog>
+<dialog class="yeni-pano" id="ifadeler"><section><h2>Kısa ifadeler</h2><p>Rakibine göstermek için açık bir karta veya bölgeye basılı tut.</p><div class="dg"><button class="line" data-soz="selam">Selam!</button><button class="line" data-soz="iyi">İyi hamle!</button><button class="line" data-soz="bekle">Bir dakika…</button><button class="line" data-soz="tebrik">Tebrikler!</button></div><button class="gold" data-kapat>Kapat</button></section></dialog>
 <dialog id="son" aria-labelledby="son-baslik" aria-describedby="son-neden"></dialog><dialog id="detay"></dialog>

@@ -11,7 +11,12 @@ async function api(tok,b){
 (async()=>{
  const x=await api(G,{is:'kur',ad:'Alp',p:'G'});
  assert(x.d.v3);
+ const anahtar=[...h.keys()].find(k=>h.get(k)?.code===kod),ilk=h.get(anahtar);
  const {d}=await api(T,{is:'gir',ad:'Tuğ'});
+ const katildi=h.get(anahtar);
+ h.set(anahtar,ilk);
+ assert.deepEqual(await api(T,{rev:d.rev}),{eski:1});
+ h.set(anahtar,katildi);
  assert(!JSON.stringify(d).includes(G));assert(d.S.lay.every(c=>c.up||c.id==='1-01'));
  const hamle={komut:'hamle',rev:d.rev,a:{t:'sell',i:16}};
  assert((await api(T,hamle)).red);

@@ -3754,13 +3754,14 @@ async function odaYokla(N){
  try{a=await wApi({is:'masa',kod:N.code,mac:doc.mac,rev:doc.rev,ara:document.hidden,soz,hazir,...islem})}catch{}
  if(net!==N)return;
  N.mes=false;
+ if(a?.dolu&&++N.dl<6)a={eski:1};
  if(!a||a.eski||a.yok){
   if(soz&&!N.soz)N.soz=soz;
-  if(++N.hata>1)wLink(false);
+  if(++N.hata>(a?.eski?6:1))wLink(false);
   if(N.hata>=6&&a?.yok){N.err='Oda süresi doldu.';N.son=true;draw();return}
  }else if(a.dolu){N.son=true;N.err='Bu oda başka bir oyuncuya ait.';draw();return}
  else{
-  N.hata=0;const kesildi=!N.link;
+  N.hata=0;N.dl=0;const kesildi=!N.link;
   N.fark=a.simdi-Date.now();N.r=a.r;
   if(islem===N.islem&&islem){N.sending=false;N.islem=null}
   if(a.d&&okD(a.d)&&a.d.rev>doc.rev){

@@ -1069,6 +1069,7 @@ async function masa(b, d) {
     return { d: gor(d, t), simdi };
   }
   if (!d || !d.v3) return { yok: 1 };
+  if (b.is === "masa" && b.rev > d.rev) return { eski: 1 };
   let p = koltuk(d, t);
   if (b.is === "gir" && !p) {
     p = opp(d.kuran);
@@ -1092,7 +1093,6 @@ async function masa(b, d) {
   if (!kendi || simdi - kendi.t > 3800 || ben.hazir !== kendi.hazir || ben.ara !== kendi.ara || b.soz)
     await c().set(anahtar(p), ben, { ttl: 90, name: "durum" });
   const cevap = { simdi, r: r || null, ben: !!ben.hazir };
-  if (b.rev > d.rev) return { eski: 1 };
   if (b.rev === d.rev) {
     let yazilacak = false;
     if (!d.bas && p === d.kuran && ben.hazir && r?.hazir && !ben.ara && !r.ara && simdi - r.t < 15e3) {

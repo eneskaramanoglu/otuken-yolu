@@ -72,7 +72,7 @@ function drawBar(){
 function drawBar0(){const B=$('cub'),p=S.turn,n=esc(names[p]);B.className=p;
  if(uzakOda()&&net.wait){odaHazir();return}
  if(uzakOda()&&net.sending&&!net.son){B.innerHTML='<h2>Hamle gönderiliyor…</h2>';return}
- if(S.win){B.innerHTML=`<div class="ik"><h2>${winTitle()}</h2><div class="dg"><button class="line" data-a="sonuc">Sonucu gör</button><button class="gold" data-a="yeni">${gunluk?.eslesme?'Fikstüre dön':uzakOda()?'Rövanş iste':net?'Rövanş başlat':'Yeni oyun'}</button></div></div>`;return}
+ if(S.win){B.innerHTML=`<div class="ik"><h2>${winTitle()}</h2><div class="dg"><button class="line" data-a="sonuc">Sonucu gör</button><button class="gold" data-a="yeni">${gunluk?.eslesme||net&&doc?.turnuva?'Fikstüre dön':uzakOda()?'Rövanş iste':net?'Rövanş başlat':'Yeni oyun'}</button></div></div>`;return}
  if(net&&net.wait){B.innerHTML=`<h2>Rakip bekleniyor. Oda kodu: ${esc(net.code)}</h2><p>${WEB?'Davet bağlantısını arkadaşına gönder. Katılınca oyun kendiliğinden başlar.':'Arkadaşın bu sayfayı açıp “İki ayrı cihazda” bölümünden odana katılsın.'}</p>${WEB?'<div class="dg"><button class="gold" data-a="davet">Davet bağlantısını gönder</button></div><p id="dvt"></p>':''}`;return}
  if(net&&net.err){B.innerHTML=`<div class="ik"><div><h2>${net.son?'Oda kapandı':'Hamle gönderilemedi'}</h2><p>${esc(net.err)}</p></div><div class="dg">${net.son?'':'<button class="gold" data-a="gonder">Yeniden gönder</button>'}</div></div>`;return}
  if(bot&&!myTurn()){B.innerHTML='<h2>'+n+' düşünüyor…</h2><p>Bilgisayara karşı · '+SIDE[p]+'</p>';return}
@@ -109,7 +109,7 @@ function sonucGoster(){
   '<button class="line" data-kapat autofocus>Tahtaya bak</button></div></section>';
  if(biten){
   const dg=d.querySelector('.dg');
-  if(biten.eslesme)dg.querySelector('[data-a=yeni]').outerHTML='<button class="gold" data-lige>Fikstüre dön</button>';
+  if(biten.eslesme||net&&doc?.turnuva)dg.querySelector('[data-a=yeni]').outerHTML='<button class="gold" data-lige>Fikstüre dön</button>';
   dg.insertAdjacentHTML('afterend','<button class="line ozet-ac" data-ozet>Maç özeti'+(net?'':' ve tekrar')+' ›</button>');
   if(biten.yeni?.length)dg.insertAdjacentHTML('beforebegin','<p class="yeni-nisan">Yeni başarım · '+biten.yeni.map(i=>basarimlar[i][0]).join(' · ')+'</p>');
  }
@@ -220,7 +220,7 @@ function save(){
  if(net)return push();
  if(gunluk?.eslesme&&S.win)return;
  const anahtar=gunluk?.eslesme?'fikstur-'+gunluk.eslesme:bot?'bot':'yerel';
- sakla(anahtar,{S,names,bot,gunluk});
+ sakla((uye?uye.id+':':'')+anahtar,{S,names,bot,gunluk});
 }
 function local(n,s,r=null,d=null,eski=null,eslesme=null){izle(null);bot=r;ders=d;net=null;me=bot?.insan||null;$('oyun').classList.toggle('egitim',!!ders);names=n;S=s||newGame();baslangic(eski,eslesme,!!s);hist=[];sel=from=null;shown=false;draw();save();scrollTo(0,0)}
 const dec=c=>{from=null;go({t:'sec',k:c})};
@@ -234,7 +234,7 @@ document.addEventListener('click',e=>{const q=s=>e.target.closest(s);let b;
  if(b=q('[data-r]'))return region(b.dataset.r);if(b=q('[data-f]')){from=b.dataset.f;return draw()}if(b=q('[data-c]'))return dec(b.dataset.c);
  if(b=q('[data-a]')){const a=b.dataset.a;if(a==='kapa'){sel=null;draw()}if(a==='vaz'){from=null;draw()}if(a==='gec')dec('skip');
   if(a==='oyna'){const i=sel.i;go({t:'play',i})}if(a==='sat'){const i=sel.i;go({t:'sell',i})}if(a==='kur'){const k=sel.k;go({t:'lm',k})}
-  if(a==='sonuc'&&S.win)sonucGoster();if(a==='gonder')push();if(a==='davet')davet();if(a==='yeni'){$('son').open&&$('son').close();if(gunluk?.eslesme){$('cik').click();sayfa('lig')}else net?rematch():local(names,null,bot)}}});
+  if(a==='sonuc'&&S.win)sonucGoster();if(a==='gonder')push();if(a==='davet')davet();if(a==='yeni'){$('son').open&&$('son').close();if(gunluk?.eslesme||net&&doc?.turnuva){ligeDon()}else net?rematch():local(names,null,bot)}}});
 document.addEventListener('keydown',e=>{const g=e.target.closest&&e.target.closest('g[data-r]');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();region(g.dataset.r)}if(e.key==='Escape'&&S&&(sel||from)&&!document.querySelector('dialog[open]')){sel=from=null;draw()}});
 $('geri').onclick=()=>{if(!hist.length)return;izle(null);do{kaydiGeriAl();S=hist.pop()}while(bot&&hist.length&&S.turn!==bot.insan);sel=from=null;draw();save()};
 const tam=$('tam'),kok=document.documentElement;
@@ -267,7 +267,7 @@ document.addEventListener('keydown',e=>{
 tamDurum();
 $('cik').onclick=()=>{izle(null);gunluk=biten=null;bot=ders=null;clearTimeout(dusun);$('oyun').classList.remove('egitim');cihaz.durum(false);$('ezgi').dispatchEvent(new CustomEvent('masa',{detail:{ch:0,olay:{}}}));sohbet.oda(null);tamKapat();if(net&&net.off)net.off();net=null;S=null;$('oyun').hidden=true;$('giris').hidden=false;check();stage();filmKapat()};
 $('basla').onclick=()=>local({G:$('nG').value.trim()||'Göktürk',T:$('nT').value.trim()||'Tabgaç'});
-const stored=(tek=false)=>{try{const x=JSON.parse(localStorage.getItem(tek?'otuken-bot':'otuken-yerel'));return x&&(!tek||x.bot)&&x.S&&x.S.v===1&&!x.S.win?x:null}catch(e){return null}};
+const stored=(tek=false)=>{try{const x=JSON.parse(localStorage.getItem(cihazAnahtari(tek?'bot':'yerel')));return x&&(!tek||x.bot)&&x.S&&x.S.v===1&&!x.S.win?x:null}catch(e){return null}};
 const check=()=>{$('devam').hidden=!stored();$('tek-devam').hidden=!stored(true)};$('devam').onclick=()=>{const x=stored();x&&local(x.names,x.S,null,null,x.gunluk)};
 const tab=u=>{
  for(const [id,p,v] of [['s1','yerel',false],['s2','uzak',true],['s3','tek','tek']]){
@@ -305,10 +305,15 @@ let queue=false;
 async function push(){if(WEB)return wPush();if(net.busy){queue=true;return}net.busy=true;doc={...doc,t:Date.now(),rev:doc.rev+1,S:copy(S)};const N=net;let bad=null;try{await db.doc('odalar/'+N.code).set(doc)}catch(e){bad=why(e)}N.busy=false;if(net!==N)return;N.err=bad;if(bad)draw();if(queue){queue=false;push()}else if(!bad)draw()}
 function rematch(){if(uzakOda())return teklifAc();S=newGame();shown=false;hist=[];sel=from=null;draw();push()}
 /* --- web sürümü: odalar sitenin kendi sunucusunda --- */
-let wt=0;const wList=()=>{try{return JSON.parse(localStorage.getItem('otuken-odalar'))||{}}catch(e){return{}}},wDm=d=>d.rev+'.'+d.t;
-function wSave(){try{const l=wList();l[doc.code]={d:doc,p:me,t:Date.now()};for(const k of Object.keys(l).sort((a,b)=>l[b].t-l[a].t).slice(6))delete l[k];localStorage.setItem('otuken-odalar',JSON.stringify(l))}catch(e){}}
-function wRooms(){const l=Object.values(wList()).filter(r=>okD(r.d)&&(!r.d.S.win||r.d.v3&&r.d.teklif)).sort((a,b)=>b.t-a.t);$('odalar').innerHTML=l.length?'<p><b>Yarım kalan oyunların</b></p>'+l.map(r=>`<div class="oda"><span><b>${esc(r.d.code)}</b> ${esc(r.d.names[opp(r.p==='G'?'G':'T')])}</span><button class="line" data-oda="${esc(r.d.code)}">Devam et</button></div>`).join(''):''}
-async function wApi(o){const r=await fetch('api/oda',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({...o,tok}),signal:AbortSignal.timeout(10000)});if(!r.ok)throw Error('oda '+r.status);return r.json()}
+let wt=0;const wList=()=>{if(uye)return {};try{return JSON.parse(localStorage.getItem('otuken-odalar'))||{}}catch(e){return{}}},wDm=d=>d.rev+'.'+d.t;
+function wSave(){if(uye){if(!doc.turnuva)uye.odalar=[doc.code,...uye.odalar.filter(k=>k!==doc.code)].slice(0,12);return}try{const l=wList();l[doc.code]={d:doc,p:me,t:Date.now()};for(const k of Object.keys(l).sort((a,b)=>l[b].t-l[a].t).slice(6))delete l[k];localStorage.setItem('otuken-odalar',JSON.stringify(l))}catch(e){}}
+function wRooms(){
+ if(uye){
+  $('odalar').innerHTML=uye.odalar.length?'<p><b>Son odaların</b></p>'+uye.odalar.map(k=>'<div class="oda"><b>'+esc(k)+'</b><button class="line" data-oda="'+esc(k)+'">Odaya dön</button></div>').join(''):'';
+  return;
+ }
+ const l=Object.values(wList()).filter(r=>okD(r.d)&&(!r.d.S.win||r.d.v3&&r.d.teklif)).sort((a,b)=>b.t-a.t);$('odalar').innerHTML=l.length?'<p><b>Yarım kalan oyunların</b></p>'+l.map(r=>`<div class="oda"><span><b>${esc(r.d.code)}</b> ${esc(r.d.names[opp(r.p==='G'?'G':'T')])}</span><button class="line" data-oda="${esc(r.d.code)}">Devam et</button></div>`).join(''):''}
+async function wApi(o){const r=await fetch('api/oda',{method:'POST',headers:{'content-type':'application/json','x-otuken':'1'},body:JSON.stringify({...o,tok}),signal:AbortSignal.timeout(10000)});if(!r.ok)throw Error('oda '+r.status);return r.json()}
 const sohbet=sesliSohbet(wApi);
 $('menu-konus').onclick=()=>$('konus-yardim').showModal();
 $('konus-odalar').onclick=()=>{
@@ -323,9 +328,9 @@ async function wTick(){clearTimeout(wt);const N=net;if(!N)return;if(doc.v3)retur
  let ms;if(!a){ms=3000;if(++N.hata>1)wLink(false)}else{N.hata=0;if(a.dolu&&++N.dl<5)N.kir=true;else if(a.dolu){N.err='Bu oda artık başka iki oyuncuya ait. Yeni bir oda kurun.';N.son=true;draw();return}else N.dl=0;if(a.ok&&k&&wDm(doc)===dm)N.kir=false;if(a.yok||a.eski)N.kir=true;if(a.d&&a.d.rev>=doc.rev)wTake(a.d);wLink(true);ms=a.dolu?900:N.kir?250:N.wait||S.win?2000:myTurn()?4000:1200;if(document.hidden&&!N.kir)ms=Math.max(ms,N.wait?3000:15000)}
  if(N.tek)ms=0;wt=setTimeout(wTick,ms)}
 function wYeni(p){const code=Array.from({length:5},()=>'ABCDEFGHJKLMNPRSTUVYZ'[Math.random()*21|0]).join(''),d={code,t:Date.now(),rev:1,seats:{G:null,T:null},names:{G:'Göktürk',T:'Tabgaç'},S:newGame()};d.seats[p]=tok;d.names[p]=myName();return d}
-async function wHost(p){if(wHost.m)return;wHost.m=1;msg('Oda kuruluyor…');const d=wYeni(p);try{const a=await wApi({is:'kur',p,kod:d.code,ad:myName()});if(a.eskiSurum){const y=await wApi({is:'koy',d});if(!y.ok)throw Error();a.d=d}if(!okD(a.d))throw Error();wEnter(a.d,p,false);wRooms()}catch(e){msg('Oda kurulamadı. İnternetini kontrol edip yeniden dene.',1)}wHost.m=0}
-async function wJoin(code){code=code.trim().toUpperCase();if(!/^[A-Z]{5}$/.test(code))return msg('Oda kodu 5 harftir.',1);if(wList()[code])return wResume(code);msg('Odaya bağlanılıyor…');let a;try{for(let i=0;i<3;i++){a=await wApi({is:'gir',kod:code,ad:myName()});if(!a.yok)break;await new Promise(r=>setTimeout(r,700))}}catch(e){return msg('Bağlantı kurulamadı. İnternetini kontrol edip yeniden dene.',1)}if(a.dolu)return msg('Bu odada iki oyuncu var.',1);if(!a.d||!okD(a.d))return msg('Oda bulunamadı. Kodu kontrol et.',1);if(!net){wEnter(a.d,a.d.seats.G===tok?'G':'T',false);wRooms()}}
-function wResume(code){const r=wList()[code];if(r&&okD(r.d)&&(r.p==='G'||r.p==='T')){wEnter(copy(r.d),r.p,false);if(uzakOda()&&doc.bas)net.ozet=true}}
+async function wHost(p){await hesapHazir;if(wHost.m)return;wHost.m=1;msg('Oda kuruluyor…');const d=wYeni(p);try{const a=await wApi({is:'kur',p,kod:d.code,ad:myName()});if(a.eskiSurum){const y=await wApi({is:'koy',d});if(!y.ok)throw Error();a.d=d}if(!okD(a.d))throw Error();wEnter(a.d,p,false);wRooms()}catch(e){msg('Oda kurulamadı. İnternetini kontrol edip yeniden dene.',1)}wHost.m=0}
+async function wJoin(code){await hesapHazir;code=code.trim().toUpperCase();if(!/^[A-Z]{5}$/.test(code))return msg('Oda kodu 5 harftir.',1);if(wList()[code])return wResume(code);msg('Odaya bağlanılıyor…');let a;try{for(let i=0;i<3;i++){a=await wApi({is:'gir',kod:code,ad:myName()});if(!a.yok)break;await new Promise(r=>setTimeout(r,700))}}catch(e){return msg('Bağlantı kurulamadı. İnternetini kontrol edip yeniden dene.',1)}if(a.dolu)return msg('Bu odada iki oyuncu var.',1);if(!a.d||!okD(a.d))return msg('Oda bulunamadı. Kodu kontrol et.',1);if(!net){wEnter(a.d,a.d.seats.G===tok?'G':'T',false);wRooms()}}
+function wResume(code){if(uye)return wJoin(code);const r=wList()[code];if(r&&okD(r.d)&&(r.p==='G'||r.p==='T')){wEnter(copy(r.d),r.p,false);if(uzakOda()&&doc.bas)net.ozet=true}}
 function wPush(){doc={...doc,t:Date.now(),rev:doc.rev+1,S:copy(S)};net.kir=true;wSave();wTick()}
 function davet(){const u=location.origin+location.pathname+'?oda='+net.code,o=$('dvt');if(navigator.share&&matchMedia('(pointer:coarse)').matches)navigator.share({title:'Ötüken Yolu',text:'Ötüken Yolu oynayalım. Oda: '+net.code,url:u}).catch(()=>{});else if(navigator.clipboard)navigator.clipboard.writeText(u).then(()=>{o.textContent='Bağlantı kopyalandı: '+u},()=>{o.textContent=u});else o.textContent=u}
 if(WEB){$('katil').hidden=false;$('katilB').onclick=()=>wJoin($('kod').value);$('kod').onkeydown=e=>{if(e.key==='Enter')wJoin($('kod').value)};const k=new URLSearchParams(location.search).get('oda');if(k){tab(true);$('kod').value=k.slice(0,5).toUpperCase()}addEventListener('visibilitychange',()=>{if(net&&!net.son&&(!document.hidden||uzakOda()))wTick()});addEventListener('online',()=>{if(net&&!net.son)wTick()})}

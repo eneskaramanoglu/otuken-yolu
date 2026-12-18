@@ -1,0 +1,20 @@
+#defter .ag-satir,#defter .ag-kutu,.ag-aktar{display:flex;align-items:center;gap:9px;padding:12px;border:1px solid #ba975880;background:linear-gradient(105deg,#09272e,#163d39);border-radius:8px}
+#defter .ag-satir>:first-child{margin-right:auto;min-width:0;overflow-wrap:anywhere}
+#defter .ag-satir strong,#defter .ag-kutu strong{color:#ffdc8d}
+#defter .ag-kutu,.ag-aktar{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+#defter .ag-kutu label{color:#ffdda0}
+#defter .ag-kutu :is(input,button){min-height:43px}
+#defter #davet-kodu{font:700 25px/1.3 monospace;letter-spacing:.12em;text-align:center;border:1px dashed #c09b59aa;padding:9px 2px;user-select:all}
+.ag-aktar summary{cursor:pointer;font-weight:700;color:#ffdd93}
+.ag-aktar p{padding:10px 0}
+#defter #ag-uyari{padding:10px;color:#ffc6ae;background:#4b211f;border-radius:6px}
+#defter .puanlar tr.benim-puan{color:#ffe2a0;background:#e29c3729;box-shadow:inset 3px 0 #f7bd5e}
+#defter[aria-busy=true] :is(form button,[data-ag],[data-def]){pointer-events:none;opacity:.57}
+#defter[aria-busy=true] header small::after{content:" · Bağlanıyor…";letter-spacing:0}
+#defter-ac small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:440px){
+ #defter .ag-satir{padding:8px;gap:6px;flex-wrap:wrap}
+ #defter .ag-satir button{padding-inline:8px}
+ #defter .ag-satir>div{flex:1 1 82px}
+ #defter-ac small{font-size:13px}
+}

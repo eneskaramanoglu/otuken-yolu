@@ -1,5 +1,6 @@
 // Masa arayüzüyle aynı kapsam. Kayıtlar, eğitim ve tekrar birbirinden bağımsızdır.
-const arsiv=macArsivi(),defter=$('defter');
+let arsiv=macArsivi();
+const defter=$('defter');
 let gunluk=null,film=null,biten=null,sekme='profil',lig=null,profil={ad:'Alp',arma:'G',unvan:'Bozkır Yolcusu',tema:0,sirt:0,cerceve:0,sancak:0};
 try{
  Object.assign(profil,JSON.parse(localStorage.getItem('otuken-profil')));
@@ -18,13 +19,17 @@ function sonucuKaydet(){
  try{
   const {say,anlar,son}=macCoz(kayit);
   if(son.win?.by!==S.win.by||son.win.p!==S.win.p)return;
-  const tur=net?'oda':bot?'bot':kayit.eslesme?'kupa':'masa';
+  const tur=net?(doc.turnuva?'kupa':'oda'):bot?'bot':kayit.eslesme?'kupa':'masa';
   const kisi=net||bot?me:null;
   const ad={...names};
   if(!kisi&&isimAnahtari(ad.G)===isimAnahtari(ad.T))ad.T+=' (Tabgaç)';
   const m={id:kayit.id,bas:kayit.bas,son:kayit.son||Date.now(),ad,tur,insan:kisi,win:copy(S.win),
    eslesme:kayit.eslesme,say,anlar,kayit:copy(kayit),zorluk:bot?.z};
   if(kisi)m.sahip=gunluk?.sahip||profil.ad;
+  if(uye){
+   m.insan=kisi||(isimAnahtari(names.T)===isimAnahtari(profil.ad)?'T':'G');m.sahip=profil.ad;
+   if(!net)m.id='yerel-'+kayit.id;
+  }
   biten=m;
   if(!arsiv.tum.has(m.id)){
    const once=oyuncuHesabi(arsiv.liste(),profil.ad).kazan;
@@ -35,7 +40,7 @@ function sonucuKaydet(){
  }catch(e){console.warn('Maç kaydı okunamadı',e)}
 }
 function kaydiGeriAl(){
- if(biten){arsiv.degistir(biten.id,null);biten=null}
+ if(biten){arsiv.degistir(biten.id,null);if(uye&&gunluk)gunluk.id=kimlikUret();biten=null}
  gunluk?.adim.pop();
 }
 const basliklar={profil:'Profil',maclar:'Maçlar',masa:'Masalar',puan:'Sıralama',lig:'Turnuva'};
@@ -50,7 +55,7 @@ function profilGuncelle(){
  const kok=document.documentElement;
  kok.dataset.cerceve=profil.cerceve;
  kok.style.setProperty('--sancak',['#126577','#9d2336','#643b90','#84622c'][profil.sancak]||'#126577');
- $('defter-ac').innerHTML=rozet(profil.arma)+'<span>'+esc(profil.ad)+'</span><small>Profil ve maçlar ›</small>';
+ $('defter-ac').innerHTML=rozet(profil.arma)+'<span>'+esc(profil.ad)+'</span><small>'+(uye?'@'+esc(uye.id)+' · Profil ›':'Profil ve maçlar ›')+'</small>';
  $('nG').value=profil.ad;
  $('nB').placeholder=profil.ad;
  masaSec(profil.tema,profil.sirt);
@@ -60,7 +65,7 @@ function profilSayfasi(){
  const unvanlar=['Bozkır Yolcusu',...[...z.kazan].sort().map(i=>basarimlar[i][0])];
  const unvan=unvanlar.includes(profil.unvan)?profil.unvan:unvanlar[0];
  const secenek=(k,y,a)=>'<label>'+y+'<select id="profil-'+k+'">'+a.map((ad,i)=>'<option value="'+i+'" '+(i===profil[k]?'selected':'')+'>'+ad+'</option>').join('')+'</select></label>';
- return '<div class="kimlik"><span class="sancak">'+rozet(profil.arma)+'</span>'+'<div><small>'+esc(unvan)+'</small><h3>'+esc(profil.ad)+'</h3></div>'+tus('duzen','Düzenle')+'</div>'+
+ return hesapPaneli()+'<div class="kimlik"><span class="sancak">'+rozet(profil.arma)+'</span>'+'<div><small>'+esc(unvan)+'</small><h3>'+esc(profil.ad)+'</h3></div>'+tus('duzen','Düzenle')+'</div>'+
   '<form id="profil-form" hidden><label>Oyuncu adı<input id="profil-ad" required maxlength="16" value="'+esc(profil.ad)+'"></label>'+
   '<label>Arma<select id="profil-arma"><option value="G">Kurt</option><option value="T" '+(profil.arma==='T'?'selected':'')+'>At</option></select></label>'+
   '<label>Unvan<select id="profil-unvan">'+unvanlar.map(u=>'<option '+(unvan===u?'selected':'')+'>'+esc(u)+'</option>').join('')+'</select></label>'+
@@ -69,11 +74,11 @@ function profilSayfasi(){
   '<div class="sayilar">'+[['Maç',z.mac],['Galibiyet',z.galip],['Beraberlik',z.berabere],['Mağlubiyet',z.maglup]].map(([a,n])=>'<span><b>'+n+'</b>'+a+'</span>').join('')+'</div>'+
   baslik('Başarımlar · '+z.kazan.size+'/8','Her başarım, profilinde seçebileceğin bir unvan açar.')+
   '<div class="nisanlar">'+basarimlar.map(([ad,ac,ikon],i)=>'<div class="'+(z.kazan.has(i)?'aldi':'')+'">'+ic(ikon)+'<div><b>'+ad+'</b><small>'+ac+'</small></div><span aria-label="'+(z.kazan.has(i)?'Açıldı':'Kilitli')+'">'+(z.kazan.has(i)?'✓':'◇')+'</span></div>').join('')+'</div>'+
-  '<p class="soluk">Bu tarayıcıdaki maçlar oyuncu adına göre gruplanır. Farklı bir ad seçersen o ada ait istatistikleri görürsün.</p>';
+  (uye?'<p class="soluk">Profil adını değiştirdiğinde geçmişin korunur. Çevrimiçi maçlarda kullanıcı adın görünür.</p>':'<p class="soluk">Bu tarayıcıdaki maçlar oyuncu adına göre gruplanır.</p>');
 }
 function maclarSayfasi(){
  const a=arsiv.liste();
- return baslik('Maç geçmişi · '+a.length,'Bu tarayıcıda tamamlanan maçlar. Eğitim alıştırmaları dahil edilmez.')+
+ return baslik('Maç geçmişi · '+a.length,uye?'Hesabına ait maçlar ve özel tekrarlar.':'Bu tarayıcıda tamamlanan maçlar. Eğitim alıştırmaları dahil edilmez.')+
   (a.length?'<label class="filtre">Oyun türü<select id="mac-filtre"><option value="">Tüm maçlar</option>'+Object.entries(oyunTuru).map(([k,v])=>'<option value="'+k+'">'+v+'</option>').join('')+'</select></label>':
   '<div class="bos-kayit">İlk maçını bitirdiğinde özetini ve tekrarını burada bulacaksın.</div>')+
   a.map(m=>'<article class="mac-kutu" data-tur="'+m.tur+'"><div><small>'+tarih(m.son)+' · '+oyunTuru[m.tur]+(m.zorluk?' · '+['','Er','Tarkan','Kağan'][m.zorluk]:'')+'</small><h4>'+adlar(m)+'</h4><span>'+galip(m)+'</span></div><div class="dg">'+tus('ozet-'+m.id,'Özet')+tus('izle-'+m.id,'▶ İzle','gold')+'</div></article>').join('')+'<p id="filtre-bos" hidden>Bu türde henüz tamamlanan maç yok.</p>';
@@ -87,16 +92,16 @@ function ozet(m){
   const ad=(x.p?esc(m.ad[x.p])+' · ':'')+esc(x.ad)+(t==='savas'?' · İki taraf da '+x.n+' birlik kaybetti':t==='gelir'?' · +'+x.n+' yarmak':'');
   liste+='<div class="an"><span><small>'+l+'</small>'+ad+'</span>'+tus('an-'+x.i,x.i+'. adım ›')+'</div>';
  }
- return '<div class="ozet-ust"><div><h3>'+galip(m)+'</h3><small>'+tarih(m.son)+' · '+sure(m)+' · '+m.kayit.adim.length+' adım</small></div>'+tus('izle-'+m.id,'▶ Tekrar izle','gold')+'</div>'+
-  (m.kayit.kismi?'<p class="soluk">Eski kayıt. Hamleler, süre ve maç içi sayaçlar oyuna devam edildiği andan itibaren tutuldu.</p>':'')+
+ return '<div class="ozet-ust"><div><h3>'+galip(m)+'</h3><small>'+tarih(m.son)+' · '+sure(m)+' · '+(m.kayit?.adim.length??m.adim)+' adım</small></div>'+tus('izle-'+m.id,'▶ Tekrar izle','gold')+'</div>'+
+  (m.kayit?.kismi||m.kismi?'<p class="soluk">Eski kayıt. Hamleler, süre ve maç içi sayaçlar oyuna devam edildiği andan itibaren tutuldu.</p>':'')+
   '<table><thead><tr><th>Maç özeti</th><th>Göktürk<br>'+esc(m.ad.G)+'</th><th>Tabgaç<br>'+esc(m.ad.T)+'</th></tr></thead><tbody>'+
   Object.entries(ad).map(([k,y])=>'<tr><td>'+y+'</td><td>'+m.say.G[k]+'</td><td>'+m.say.T[k]+'</td></tr>').join('')+'</tbody></table>'+
   baslik('Önemli anlar')+liste;
 }
-function puan(liste,kisiler=[]){
- const a=puanTablosu(liste,kisiler);
+function puan(liste,kisiler=[],tablo=null){
+ const a=tablo||puanTablosu(liste,kisiler);
  return '<table class="puanlar"><thead><tr><th>Oyuncu</th><th>O</th><th>G</th><th>B</th><th>M</th><th>P</th></tr></thead><tbody>'+
-  a.map((x,i)=>'<tr><td>'+(i+1)+'. '+esc(x.ad)+'</td><td>'+x.mac+'</td><td>'+x.g+'</td><td>'+x.b+'</td><td>'+x.m+'</td><td><b>'+x.puan+'</b></td></tr>').join('')+
+  a.map((x,i)=>'<tr'+(uye&&x.ad===uye.id?' class="benim-puan"':'')+'><td>'+(i+1)+'. '+esc(x.ad)+'</td><td>'+x.mac+'</td><td>'+x.g+'</td><td>'+x.b+'</td><td>'+x.m+'</td><td><b>'+x.puan+'</b></td></tr>').join('')+
   '</tbody></table><p class="soluk">Oynanan · Galibiyet · Beraberlik · Mağlubiyet · Puan</p>';
 }
 function siralama(){

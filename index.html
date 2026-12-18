@@ -1006,6 +1006,26 @@ html:not([data-sirt="0"]) .k.ks span{font-family:var(--body)}
  .film-ic{gap:2px;font-size:14px}
  .film-tus button{padding:4px 7px;font-size:14px;min-height:32px}
 }
+#defter .ag-satir,#defter .ag-kutu,.ag-aktar{display:flex;align-items:center;gap:9px;padding:12px;border:1px solid #ba975880;background:linear-gradient(105deg,#09272e,#163d39);border-radius:8px}
+#defter .ag-satir>:first-child{margin-right:auto;min-width:0;overflow-wrap:anywhere}
+#defter .ag-satir strong,#defter .ag-kutu strong{color:#ffdc8d}
+#defter .ag-kutu,.ag-aktar{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+#defter .ag-kutu label{color:#ffdda0}
+#defter .ag-kutu :is(input,button){min-height:43px}
+#defter #davet-kodu{font:700 25px/1.3 monospace;letter-spacing:.12em;text-align:center;border:1px dashed #c09b59aa;padding:9px 2px;user-select:all}
+.ag-aktar summary{cursor:pointer;font-weight:700;color:#ffdd93}
+.ag-aktar p{padding:10px 0}
+#defter #ag-uyari{padding:10px;color:#ffc6ae;background:#4b211f;border-radius:6px}
+#defter .puanlar tr.benim-puan{color:#ffe2a0;background:#e29c3729;box-shadow:inset 3px 0 #f7bd5e}
+#defter[aria-busy=true] :is(form button,[data-ag],[data-def]){pointer-events:none;opacity:.57}
+#defter[aria-busy=true] header small::after{content:" · Bağlanıyor…";letter-spacing:0}
+#defter-ac small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:440px){
+ #defter .ag-satir{padding:8px;gap:6px;flex-wrap:wrap}
+ #defter .ag-satir button{padding-inline:8px}
+ #defter .ag-satir>div{flex:1 1 82px}
+ #defter-ac small{font-size:13px}
+}
 </style><main id="oyun" hidden>
 <div class="ust"><h1>Ötüken Yolu</h1><span class="bl" id="bol"></span><div class="gz" role="group" aria-label="Bakış"><button data-g="genel">Tüm masa</button><button data-g="kartlar">Kartlar</button><button data-g="harita">Harita</button></div><button class="line" id="gor" hidden>Sade</button><button class="line" id="geri">Geri al</button><button class="line" data-kural>Kurallar</button><button class="line" id="tam" title="Tam ekran" aria-label="Tam ekran" aria-pressed="false"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/><path d="M9 3v6H3m18 0h-6V3m0 18v-6h6M3 15h6v6"/></svg></button>
 <div id="telsiz" hidden>
@@ -1446,13 +1466,13 @@ function fikstur(kisiler){
  return [...ilk,...ilk.map(x=>({G:x.T,T:x.G}))];
 }
 // Maç başına tek kayıt. Oda anahtarı, mikrofon ve bağlantı bilgileri burada tutulmaz.
-function macArsivi(){
+function macArsivi(ad='otuken-maclar'){
  const tum=new Map(),silinen=new Set();
  let db=null,bekliyor=true;
  const hazir=new Promise(resolve=>{
   function bitir(){bekliyor=false;resolve()}
   try{
-   const a=indexedDB.open('otuken-maclar',1);
+   const a=indexedDB.open(ad,1);
    a.onupgradeneeded=()=>a.result.createObjectStore('mac',{keyPath:'id'});
    a.onerror=a.onblocked=bitir;
    a.onsuccess=()=>{
@@ -3718,7 +3738,7 @@ function drawBar(){
 function drawBar0(){const B=$('cub'),p=S.turn,n=esc(names[p]);B.className=p;
  if(uzakOda()&&net.wait){odaHazir();return}
  if(uzakOda()&&net.sending&&!net.son){B.innerHTML='<h2>Hamle gönderiliyor…</h2>';return}
- if(S.win){B.innerHTML=`<div class="ik"><h2>${winTitle()}</h2><div class="dg"><button class="line" data-a="sonuc">Sonucu gör</button><button class="gold" data-a="yeni">${gunluk?.eslesme?'Fikstüre dön':uzakOda()?'Rövanş iste':net?'Rövanş başlat':'Yeni oyun'}</button></div></div>`;return}
+ if(S.win){B.innerHTML=`<div class="ik"><h2>${winTitle()}</h2><div class="dg"><button class="line" data-a="sonuc">Sonucu gör</button><button class="gold" data-a="yeni">${gunluk?.eslesme||net&&doc?.turnuva?'Fikstüre dön':uzakOda()?'Rövanş iste':net?'Rövanş başlat':'Yeni oyun'}</button></div></div>`;return}
  if(net&&net.wait){B.innerHTML=`<h2>Rakip bekleniyor. Oda kodu: ${esc(net.code)}</h2><p>${WEB?'Davet bağlantısını arkadaşına gönder. Katılınca oyun kendiliğinden başlar.':'Arkadaşın bu sayfayı açıp “İki ayrı cihazda” bölümünden odana katılsın.'}</p>${WEB?'<div class="dg"><button class="gold" data-a="davet">Davet bağlantısını gönder</button></div><p id="dvt"></p>':''}`;return}
  if(net&&net.err){B.innerHTML=`<div class="ik"><div><h2>${net.son?'Oda kapandı':'Hamle gönderilemedi'}</h2><p>${esc(net.err)}</p></div><div class="dg">${net.son?'':'<button class="gold" data-a="gonder">Yeniden gönder</button>'}</div></div>`;return}
  if(bot&&!myTurn()){B.innerHTML='<h2>'+n+' düşünüyor…</h2><p>Bilgisayara karşı · '+SIDE[p]+'</p>';return}
@@ -3755,7 +3775,7 @@ function sonucGoster(){
   '<button class="line" data-kapat autofocus>Tahtaya bak</button></div></section>';
  if(biten){
   const dg=d.querySelector('.dg');
-  if(biten.eslesme)dg.querySelector('[data-a=yeni]').outerHTML='<button class="gold" data-lige>Fikstüre dön</button>';
+  if(biten.eslesme||net&&doc?.turnuva)dg.querySelector('[data-a=yeni]').outerHTML='<button class="gold" data-lige>Fikstüre dön</button>';
   dg.insertAdjacentHTML('afterend','<button class="line ozet-ac" data-ozet>Maç özeti'+(net?'':' ve tekrar')+' ›</button>');
   if(biten.yeni?.length)dg.insertAdjacentHTML('beforebegin','<p class="yeni-nisan">Yeni başarım · '+biten.yeni.map(i=>basarimlar[i][0]).join(' · ')+'</p>');
  }
@@ -3866,7 +3886,7 @@ function save(){
  if(net)return push();
  if(gunluk?.eslesme&&S.win)return;
  const anahtar=gunluk?.eslesme?'fikstur-'+gunluk.eslesme:bot?'bot':'yerel';
- sakla(anahtar,{S,names,bot,gunluk});
+ sakla((uye?uye.id+':':'')+anahtar,{S,names,bot,gunluk});
 }
 function local(n,s,r=null,d=null,eski=null,eslesme=null){izle(null);bot=r;ders=d;net=null;me=bot?.insan||null;$('oyun').classList.toggle('egitim',!!ders);names=n;S=s||newGame();baslangic(eski,eslesme,!!s);hist=[];sel=from=null;shown=false;draw();save();scrollTo(0,0)}
 const dec=c=>{from=null;go({t:'sec',k:c})};
@@ -3880,7 +3900,7 @@ document.addEventListener('click',e=>{const q=s=>e.target.closest(s);let b;
  if(b=q('[data-r]'))return region(b.dataset.r);if(b=q('[data-f]')){from=b.dataset.f;return draw()}if(b=q('[data-c]'))return dec(b.dataset.c);
  if(b=q('[data-a]')){const a=b.dataset.a;if(a==='kapa'){sel=null;draw()}if(a==='vaz'){from=null;draw()}if(a==='gec')dec('skip');
   if(a==='oyna'){const i=sel.i;go({t:'play',i})}if(a==='sat'){const i=sel.i;go({t:'sell',i})}if(a==='kur'){const k=sel.k;go({t:'lm',k})}
-  if(a==='sonuc'&&S.win)sonucGoster();if(a==='gonder')push();if(a==='davet')davet();if(a==='yeni'){$('son').open&&$('son').close();if(gunluk?.eslesme){$('cik').click();sayfa('lig')}else net?rematch():local(names,null,bot)}}});
+  if(a==='sonuc'&&S.win)sonucGoster();if(a==='gonder')push();if(a==='davet')davet();if(a==='yeni'){$('son').open&&$('son').close();if(gunluk?.eslesme||net&&doc?.turnuva){ligeDon()}else net?rematch():local(names,null,bot)}}});
 document.addEventListener('keydown',e=>{const g=e.target.closest&&e.target.closest('g[data-r]');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();region(g.dataset.r)}if(e.key==='Escape'&&S&&(sel||from)&&!document.querySelector('dialog[open]')){sel=from=null;draw()}});
 $('geri').onclick=()=>{if(!hist.length)return;izle(null);do{kaydiGeriAl();S=hist.pop()}while(bot&&hist.length&&S.turn!==bot.insan);sel=from=null;draw();save()};
 const tam=$('tam'),kok=document.documentElement;
@@ -3913,7 +3933,7 @@ document.addEventListener('keydown',e=>{
 tamDurum();
 $('cik').onclick=()=>{izle(null);gunluk=biten=null;bot=ders=null;clearTimeout(dusun);$('oyun').classList.remove('egitim');cihaz.durum(false);$('ezgi').dispatchEvent(new CustomEvent('masa',{detail:{ch:0,olay:{}}}));sohbet.oda(null);tamKapat();if(net&&net.off)net.off();net=null;S=null;$('oyun').hidden=true;$('giris').hidden=false;check();stage();filmKapat()};
 $('basla').onclick=()=>local({G:$('nG').value.trim()||'Göktürk',T:$('nT').value.trim()||'Tabgaç'});
-const stored=(tek=false)=>{try{const x=JSON.parse(localStorage.getItem(tek?'otuken-bot':'otuken-yerel'));return x&&(!tek||x.bot)&&x.S&&x.S.v===1&&!x.S.win?x:null}catch(e){return null}};
+const stored=(tek=false)=>{try{const x=JSON.parse(localStorage.getItem(cihazAnahtari(tek?'bot':'yerel')));return x&&(!tek||x.bot)&&x.S&&x.S.v===1&&!x.S.win?x:null}catch(e){return null}};
 const check=()=>{$('devam').hidden=!stored();$('tek-devam').hidden=!stored(true)};$('devam').onclick=()=>{const x=stored();x&&local(x.names,x.S,null,null,x.gunluk)};
 const tab=u=>{
  for(const [id,p,v] of [['s1','yerel',false],['s2','uzak',true],['s3','tek','tek']]){
@@ -3951,10 +3971,15 @@ let queue=false;
 async function push(){if(WEB)return wPush();if(net.busy){queue=true;return}net.busy=true;doc={...doc,t:Date.now(),rev:doc.rev+1,S:copy(S)};const N=net;let bad=null;try{await db.doc('odalar/'+N.code).set(doc)}catch(e){bad=why(e)}N.busy=false;if(net!==N)return;N.err=bad;if(bad)draw();if(queue){queue=false;push()}else if(!bad)draw()}
 function rematch(){if(uzakOda())return teklifAc();S=newGame();shown=false;hist=[];sel=from=null;draw();push()}
 /* --- web sürümü: odalar sitenin kendi sunucusunda --- */
-let wt=0;const wList=()=>{try{return JSON.parse(localStorage.getItem('otuken-odalar'))||{}}catch(e){return{}}},wDm=d=>d.rev+'.'+d.t;
-function wSave(){try{const l=wList();l[doc.code]={d:doc,p:me,t:Date.now()};for(const k of Object.keys(l).sort((a,b)=>l[b].t-l[a].t).slice(6))delete l[k];localStorage.setItem('otuken-odalar',JSON.stringify(l))}catch(e){}}
-function wRooms(){const l=Object.values(wList()).filter(r=>okD(r.d)&&(!r.d.S.win||r.d.v3&&r.d.teklif)).sort((a,b)=>b.t-a.t);$('odalar').innerHTML=l.length?'<p><b>Yarım kalan oyunların</b></p>'+l.map(r=>`<div class="oda"><span><b>${esc(r.d.code)}</b> ${esc(r.d.names[opp(r.p==='G'?'G':'T')])}</span><button class="line" data-oda="${esc(r.d.code)}">Devam et</button></div>`).join(''):''}
-async function wApi(o){const r=await fetch('api/oda',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({...o,tok}),signal:AbortSignal.timeout(10000)});if(!r.ok)throw Error('oda '+r.status);return r.json()}
+let wt=0;const wList=()=>{if(uye)return {};try{return JSON.parse(localStorage.getItem('otuken-odalar'))||{}}catch(e){return{}}},wDm=d=>d.rev+'.'+d.t;
+function wSave(){if(uye){if(!doc.turnuva)uye.odalar=[doc.code,...uye.odalar.filter(k=>k!==doc.code)].slice(0,12);return}try{const l=wList();l[doc.code]={d:doc,p:me,t:Date.now()};for(const k of Object.keys(l).sort((a,b)=>l[b].t-l[a].t).slice(6))delete l[k];localStorage.setItem('otuken-odalar',JSON.stringify(l))}catch(e){}}
+function wRooms(){
+ if(uye){
+  $('odalar').innerHTML=uye.odalar.length?'<p><b>Son odaların</b></p>'+uye.odalar.map(k=>'<div class="oda"><b>'+esc(k)+'</b><button class="line" data-oda="'+esc(k)+'">Odaya dön</button></div>').join(''):'';
+  return;
+ }
+ const l=Object.values(wList()).filter(r=>okD(r.d)&&(!r.d.S.win||r.d.v3&&r.d.teklif)).sort((a,b)=>b.t-a.t);$('odalar').innerHTML=l.length?'<p><b>Yarım kalan oyunların</b></p>'+l.map(r=>`<div class="oda"><span><b>${esc(r.d.code)}</b> ${esc(r.d.names[opp(r.p==='G'?'G':'T')])}</span><button class="line" data-oda="${esc(r.d.code)}">Devam et</button></div>`).join(''):''}
+async function wApi(o){const r=await fetch('api/oda',{method:'POST',headers:{'content-type':'application/json','x-otuken':'1'},body:JSON.stringify({...o,tok}),signal:AbortSignal.timeout(10000)});if(!r.ok)throw Error('oda '+r.status);return r.json()}
 const sohbet=sesliSohbet(wApi);
 $('menu-konus').onclick=()=>$('konus-yardim').showModal();
 $('konus-odalar').onclick=()=>{
@@ -3969,9 +3994,9 @@ async function wTick(){clearTimeout(wt);const N=net;if(!N)return;if(doc.v3)retur
  let ms;if(!a){ms=3000;if(++N.hata>1)wLink(false)}else{N.hata=0;if(a.dolu&&++N.dl<5)N.kir=true;else if(a.dolu){N.err='Bu oda artık başka iki oyuncuya ait. Yeni bir oda kurun.';N.son=true;draw();return}else N.dl=0;if(a.ok&&k&&wDm(doc)===dm)N.kir=false;if(a.yok||a.eski)N.kir=true;if(a.d&&a.d.rev>=doc.rev)wTake(a.d);wLink(true);ms=a.dolu?900:N.kir?250:N.wait||S.win?2000:myTurn()?4000:1200;if(document.hidden&&!N.kir)ms=Math.max(ms,N.wait?3000:15000)}
  if(N.tek)ms=0;wt=setTimeout(wTick,ms)}
 function wYeni(p){const code=Array.from({length:5},()=>'ABCDEFGHJKLMNPRSTUVYZ'[Math.random()*21|0]).join(''),d={code,t:Date.now(),rev:1,seats:{G:null,T:null},names:{G:'Göktürk',T:'Tabgaç'},S:newGame()};d.seats[p]=tok;d.names[p]=myName();return d}
-async function wHost(p){if(wHost.m)return;wHost.m=1;msg('Oda kuruluyor…');const d=wYeni(p);try{const a=await wApi({is:'kur',p,kod:d.code,ad:myName()});if(a.eskiSurum){const y=await wApi({is:'koy',d});if(!y.ok)throw Error();a.d=d}if(!okD(a.d))throw Error();wEnter(a.d,p,false);wRooms()}catch(e){msg('Oda kurulamadı. İnternetini kontrol edip yeniden dene.',1)}wHost.m=0}
-async function wJoin(code){code=code.trim().toUpperCase();if(!/^[A-Z]{5}$/.test(code))return msg('Oda kodu 5 harftir.',1);if(wList()[code])return wResume(code);msg('Odaya bağlanılıyor…');let a;try{for(let i=0;i<3;i++){a=await wApi({is:'gir',kod:code,ad:myName()});if(!a.yok)break;await new Promise(r=>setTimeout(r,700))}}catch(e){return msg('Bağlantı kurulamadı. İnternetini kontrol edip yeniden dene.',1)}if(a.dolu)return msg('Bu odada iki oyuncu var.',1);if(!a.d||!okD(a.d))return msg('Oda bulunamadı. Kodu kontrol et.',1);if(!net){wEnter(a.d,a.d.seats.G===tok?'G':'T',false);wRooms()}}
-function wResume(code){const r=wList()[code];if(r&&okD(r.d)&&(r.p==='G'||r.p==='T')){wEnter(copy(r.d),r.p,false);if(uzakOda()&&doc.bas)net.ozet=true}}
+async function wHost(p){await hesapHazir;if(wHost.m)return;wHost.m=1;msg('Oda kuruluyor…');const d=wYeni(p);try{const a=await wApi({is:'kur',p,kod:d.code,ad:myName()});if(a.eskiSurum){const y=await wApi({is:'koy',d});if(!y.ok)throw Error();a.d=d}if(!okD(a.d))throw Error();wEnter(a.d,p,false);wRooms()}catch(e){msg('Oda kurulamadı. İnternetini kontrol edip yeniden dene.',1)}wHost.m=0}
+async function wJoin(code){await hesapHazir;code=code.trim().toUpperCase();if(!/^[A-Z]{5}$/.test(code))return msg('Oda kodu 5 harftir.',1);if(wList()[code])return wResume(code);msg('Odaya bağlanılıyor…');let a;try{for(let i=0;i<3;i++){a=await wApi({is:'gir',kod:code,ad:myName()});if(!a.yok)break;await new Promise(r=>setTimeout(r,700))}}catch(e){return msg('Bağlantı kurulamadı. İnternetini kontrol edip yeniden dene.',1)}if(a.dolu)return msg('Bu odada iki oyuncu var.',1);if(!a.d||!okD(a.d))return msg('Oda bulunamadı. Kodu kontrol et.',1);if(!net){wEnter(a.d,a.d.seats.G===tok?'G':'T',false);wRooms()}}
+function wResume(code){if(uye)return wJoin(code);const r=wList()[code];if(r&&okD(r.d)&&(r.p==='G'||r.p==='T')){wEnter(copy(r.d),r.p,false);if(uzakOda()&&doc.bas)net.ozet=true}}
 function wPush(){doc={...doc,t:Date.now(),rev:doc.rev+1,S:copy(S)};net.kir=true;wSave();wTick()}
 function davet(){const u=location.origin+location.pathname+'?oda='+net.code,o=$('dvt');if(navigator.share&&matchMedia('(pointer:coarse)').matches)navigator.share({title:'Ötüken Yolu',text:'Ötüken Yolu oynayalım. Oda: '+net.code,url:u}).catch(()=>{});else if(navigator.clipboard)navigator.clipboard.writeText(u).then(()=>{o.textContent='Bağlantı kopyalandı: '+u},()=>{o.textContent=u});else o.textContent=u}
 if(WEB){$('katil').hidden=false;$('katilB').onclick=()=>wJoin($('kod').value);$('kod').onkeydown=e=>{if(e.key==='Enter')wJoin($('kod').value)};const k=new URLSearchParams(location.search).get('oda');if(k){tab(true);$('kod').value=k.slice(0,5).toUpperCase()}addEventListener('visibilitychange',()=>{if(net&&!net.son&&(!document.hidden||uzakOda()))wTick()});addEventListener('online',()=>{if(net&&!net.son)wTick()})}
@@ -4174,7 +4199,8 @@ async function odaYokla(N){
 }
 
 // Masa arayüzüyle aynı kapsam. Kayıtlar, eğitim ve tekrar birbirinden bağımsızdır.
-const arsiv=macArsivi(),defter=$('defter');
+let arsiv=macArsivi();
+const defter=$('defter');
 let gunluk=null,film=null,biten=null,sekme='profil',lig=null,profil={ad:'Alp',arma:'G',unvan:'Bozkır Yolcusu',tema:0,sirt:0,cerceve:0,sancak:0};
 try{
  Object.assign(profil,JSON.parse(localStorage.getItem('otuken-profil')));
@@ -4193,13 +4219,17 @@ function sonucuKaydet(){
  try{
   const {say,anlar,son}=macCoz(kayit);
   if(son.win?.by!==S.win.by||son.win.p!==S.win.p)return;
-  const tur=net?'oda':bot?'bot':kayit.eslesme?'kupa':'masa';
+  const tur=net?(doc.turnuva?'kupa':'oda'):bot?'bot':kayit.eslesme?'kupa':'masa';
   const kisi=net||bot?me:null;
   const ad={...names};
   if(!kisi&&isimAnahtari(ad.G)===isimAnahtari(ad.T))ad.T+=' (Tabgaç)';
   const m={id:kayit.id,bas:kayit.bas,son:kayit.son||Date.now(),ad,tur,insan:kisi,win:copy(S.win),
    eslesme:kayit.eslesme,say,anlar,kayit:copy(kayit),zorluk:bot?.z};
   if(kisi)m.sahip=gunluk?.sahip||profil.ad;
+  if(uye){
+   m.insan=kisi||(isimAnahtari(names.T)===isimAnahtari(profil.ad)?'T':'G');m.sahip=profil.ad;
+   if(!net)m.id='yerel-'+kayit.id;
+  }
   biten=m;
   if(!arsiv.tum.has(m.id)){
    const once=oyuncuHesabi(arsiv.liste(),profil.ad).kazan;
@@ -4210,7 +4240,7 @@ function sonucuKaydet(){
  }catch(e){console.warn('Maç kaydı okunamadı',e)}
 }
 function kaydiGeriAl(){
- if(biten){arsiv.degistir(biten.id,null);biten=null}
+ if(biten){arsiv.degistir(biten.id,null);if(uye&&gunluk)gunluk.id=kimlikUret();biten=null}
  gunluk?.adim.pop();
 }
 const basliklar={profil:'Profil',maclar:'Maçlar',masa:'Masalar',puan:'Sıralama',lig:'Turnuva'};
@@ -4225,7 +4255,7 @@ function profilGuncelle(){
  const kok=document.documentElement;
  kok.dataset.cerceve=profil.cerceve;
  kok.style.setProperty('--sancak',['#126577','#9d2336','#643b90','#84622c'][profil.sancak]||'#126577');
- $('defter-ac').innerHTML=rozet(profil.arma)+'<span>'+esc(profil.ad)+'</span><small>Profil ve maçlar ›</small>';
+ $('defter-ac').innerHTML=rozet(profil.arma)+'<span>'+esc(profil.ad)+'</span><small>'+(uye?'@'+esc(uye.id)+' · Profil ›':'Profil ve maçlar ›')+'</small>';
  $('nG').value=profil.ad;
  $('nB').placeholder=profil.ad;
  masaSec(profil.tema,profil.sirt);
@@ -4235,7 +4265,7 @@ function profilSayfasi(){
  const unvanlar=['Bozkır Yolcusu',...[...z.kazan].sort().map(i=>basarimlar[i][0])];
  const unvan=unvanlar.includes(profil.unvan)?profil.unvan:unvanlar[0];
  const secenek=(k,y,a)=>'<label>'+y+'<select id="profil-'+k+'">'+a.map((ad,i)=>'<option value="'+i+'" '+(i===profil[k]?'selected':'')+'>'+ad+'</option>').join('')+'</select></label>';
- return '<div class="kimlik"><span class="sancak">'+rozet(profil.arma)+'</span>'+'<div><small>'+esc(unvan)+'</small><h3>'+esc(profil.ad)+'</h3></div>'+tus('duzen','Düzenle')+'</div>'+
+ return hesapPaneli()+'<div class="kimlik"><span class="sancak">'+rozet(profil.arma)+'</span>'+'<div><small>'+esc(unvan)+'</small><h3>'+esc(profil.ad)+'</h3></div>'+tus('duzen','Düzenle')+'</div>'+
   '<form id="profil-form" hidden><label>Oyuncu adı<input id="profil-ad" required maxlength="16" value="'+esc(profil.ad)+'"></label>'+
   '<label>Arma<select id="profil-arma"><option value="G">Kurt</option><option value="T" '+(profil.arma==='T'?'selected':'')+'>At</option></select></label>'+
   '<label>Unvan<select id="profil-unvan">'+unvanlar.map(u=>'<option '+(unvan===u?'selected':'')+'>'+esc(u)+'</option>').join('')+'</select></label>'+
@@ -4244,11 +4274,11 @@ function profilSayfasi(){
   '<div class="sayilar">'+[['Maç',z.mac],['Galibiyet',z.galip],['Beraberlik',z.berabere],['Mağlubiyet',z.maglup]].map(([a,n])=>'<span><b>'+n+'</b>'+a+'</span>').join('')+'</div>'+
   baslik('Başarımlar · '+z.kazan.size+'/8','Her başarım, profilinde seçebileceğin bir unvan açar.')+
   '<div class="nisanlar">'+basarimlar.map(([ad,ac,ikon],i)=>'<div class="'+(z.kazan.has(i)?'aldi':'')+'">'+ic(ikon)+'<div><b>'+ad+'</b><small>'+ac+'</small></div><span aria-label="'+(z.kazan.has(i)?'Açıldı':'Kilitli')+'">'+(z.kazan.has(i)?'✓':'◇')+'</span></div>').join('')+'</div>'+
-  '<p class="soluk">Bu tarayıcıdaki maçlar oyuncu adına göre gruplanır. Farklı bir ad seçersen o ada ait istatistikleri görürsün.</p>';
+  (uye?'<p class="soluk">Profil adını değiştirdiğinde geçmişin korunur. Çevrimiçi maçlarda kullanıcı adın görünür.</p>':'<p class="soluk">Bu tarayıcıdaki maçlar oyuncu adına göre gruplanır.</p>');
 }
 function maclarSayfasi(){
  const a=arsiv.liste();
- return baslik('Maç geçmişi · '+a.length,'Bu tarayıcıda tamamlanan maçlar. Eğitim alıştırmaları dahil edilmez.')+
+ return baslik('Maç geçmişi · '+a.length,uye?'Hesabına ait maçlar ve özel tekrarlar.':'Bu tarayıcıda tamamlanan maçlar. Eğitim alıştırmaları dahil edilmez.')+
   (a.length?'<label class="filtre">Oyun türü<select id="mac-filtre"><option value="">Tüm maçlar</option>'+Object.entries(oyunTuru).map(([k,v])=>'<option value="'+k+'">'+v+'</option>').join('')+'</select></label>':
   '<div class="bos-kayit">İlk maçını bitirdiğinde özetini ve tekrarını burada bulacaksın.</div>')+
   a.map(m=>'<article class="mac-kutu" data-tur="'+m.tur+'"><div><small>'+tarih(m.son)+' · '+oyunTuru[m.tur]+(m.zorluk?' · '+['','Er','Tarkan','Kağan'][m.zorluk]:'')+'</small><h4>'+adlar(m)+'</h4><span>'+galip(m)+'</span></div><div class="dg">'+tus('ozet-'+m.id,'Özet')+tus('izle-'+m.id,'▶ İzle','gold')+'</div></article>').join('')+'<p id="filtre-bos" hidden>Bu türde henüz tamamlanan maç yok.</p>';
@@ -4262,16 +4292,16 @@ function ozet(m){
   const ad=(x.p?esc(m.ad[x.p])+' · ':'')+esc(x.ad)+(t==='savas'?' · İki taraf da '+x.n+' birlik kaybetti':t==='gelir'?' · +'+x.n+' yarmak':'');
   liste+='<div class="an"><span><small>'+l+'</small>'+ad+'</span>'+tus('an-'+x.i,x.i+'. adım ›')+'</div>';
  }
- return '<div class="ozet-ust"><div><h3>'+galip(m)+'</h3><small>'+tarih(m.son)+' · '+sure(m)+' · '+m.kayit.adim.length+' adım</small></div>'+tus('izle-'+m.id,'▶ Tekrar izle','gold')+'</div>'+
-  (m.kayit.kismi?'<p class="soluk">Eski kayıt. Hamleler, süre ve maç içi sayaçlar oyuna devam edildiği andan itibaren tutuldu.</p>':'')+
+ return '<div class="ozet-ust"><div><h3>'+galip(m)+'</h3><small>'+tarih(m.son)+' · '+sure(m)+' · '+(m.kayit?.adim.length??m.adim)+' adım</small></div>'+tus('izle-'+m.id,'▶ Tekrar izle','gold')+'</div>'+
+  (m.kayit?.kismi||m.kismi?'<p class="soluk">Eski kayıt. Hamleler, süre ve maç içi sayaçlar oyuna devam edildiği andan itibaren tutuldu.</p>':'')+
   '<table><thead><tr><th>Maç özeti</th><th>Göktürk<br>'+esc(m.ad.G)+'</th><th>Tabgaç<br>'+esc(m.ad.T)+'</th></tr></thead><tbody>'+
   Object.entries(ad).map(([k,y])=>'<tr><td>'+y+'</td><td>'+m.say.G[k]+'</td><td>'+m.say.T[k]+'</td></tr>').join('')+'</tbody></table>'+
   baslik('Önemli anlar')+liste;
 }
-function puan(liste,kisiler=[]){
- const a=puanTablosu(liste,kisiler);
+function puan(liste,kisiler=[],tablo=null){
+ const a=tablo||puanTablosu(liste,kisiler);
  return '<table class="puanlar"><thead><tr><th>Oyuncu</th><th>O</th><th>G</th><th>B</th><th>M</th><th>P</th></tr></thead><tbody>'+
-  a.map((x,i)=>'<tr><td>'+(i+1)+'. '+esc(x.ad)+'</td><td>'+x.mac+'</td><td>'+x.g+'</td><td>'+x.b+'</td><td>'+x.m+'</td><td><b>'+x.puan+'</b></td></tr>').join('')+
+  a.map((x,i)=>'<tr'+(uye&&x.ad===uye.id?' class="benim-puan"':'')+'><td>'+(i+1)+'. '+esc(x.ad)+'</td><td>'+x.mac+'</td><td>'+x.g+'</td><td>'+x.b+'</td><td>'+x.m+'</td><td><b>'+x.puan+'</b></td></tr>').join('')+
   '</tbody></table><p class="soluk">Oynanan · Galibiyet · Beraberlik · Mağlubiyet · Puan</p>';
 }
 function siralama(){
@@ -4381,6 +4411,211 @@ document.addEventListener('visibilitychange',()=>{
  if(film&&document.hidden){film.oyna=false;clearTimeout(film.saat);izleyici($('cub'))}
 });
 
+// Oturum HTTP çerezinde kalır. Misafir arşivi ve hesaba ait geçici görünüm ayrıdır.
+const misafir={arsiv,tok,profil:copy(profil)};
+let uye=null,seciliLig='',hesapIslem=Promise.resolve(),girisTuru='',uyari='',isli=false;
+const agAcik=WEB&&/^https?:$/.test(location.protocol);
+const cihazAnahtari=k=>'otuken-'+(uye?uye.id+':':'')+k;
+const agTus=(a,y,cls='line')=>'<button type="button" class="'+cls+'" data-ag="'+a+'">'+y+'</button>';
+async function istek(a,ek={}){
+ const cevap=await fetch('/api/oda',{method:'POST',headers:{'content-type':'application/json','x-otuken':'1'},
+  body:JSON.stringify({is:'hesap',a,sahip:uye?.id,...ek}),signal:AbortSignal.timeout(20000)});
+ const x=await cevap.json();
+ if(!cevap.ok)throw Error(x.hata||'İşlem tamamlanamadı.');
+ return x;
+}
+function bildir(m){
+ uyari=m;
+ const p=$('ag-uyari');
+ if(p){p.textContent=m;p.hidden=!m}
+ if(m&&!defter.open)duyuru(m);
+}
+function agHatasi(e){
+ bildir(e.name==='TypeError'||e.name==='TimeoutError'||e.name==='SyntaxError'?'Bağlantı kurulamadı. İnternetini kontrol edip tekrar dene.':e.message);
+}
+function sirala(fn){
+ const id=uye.id;
+ hesapIslem=hesapIslem.then(async()=>{if(uye?.id===id)await fn()}).catch(agHatasi);
+}
+function profilKaydet(){
+ if(!uye){misafir.profil=copy(profil);return sakla('profil',profil)}
+ const yeni=copy(profil);
+ sirala(async()=>{
+  const x=await istek('profil',{profil:yeni,surum:uye.surum});
+  uye.surum=x.surum;uye.profil=x.profil;bildir('');
+ });
+}
+// Her hesabın gönderilmeyi bekleyen yerel sonuçları ayrı tutulur.
+const kuyruk=macArsivi('otuken-bekleyen');
+async function ilet(k){
+ await istek(k.m?'aktar':'geri',k.m?{m:k.m}:{id:k.mid});
+ if(kuyruk.tum.get(k.id)===k)await kuyruk.degistir(k.id,null);
+}
+function bekleyen(id){
+ return kuyruk.liste().filter(k=>k.sahip===id);
+}
+function hesapArsivi(maclar){
+ const tum=new Map(maclar.map(m=>[m.id,{...m,sahip:profil.ad}]));
+ for(const k of bekleyen(uye.id)){
+  if(k.m)tum.set(k.mid,{...k.m,sahip:profil.ad});else tum.delete(k.mid);
+ }
+ return {tum,hazir:Promise.resolve(),kalici:true,liste:()=>[...tum.values()].sort((a,b)=>b.son-a.son),
+  async degistir(id,m){
+   if(m)tum.set(id,m);else tum.delete(id);
+   if(id.startsWith('yerel-')){
+    const k={id:uye.id+':'+id,mid:id,sahip:uye.id,m,son:Date.now()};
+    const is=kuyruk.degistir(k.id,k);
+    sirala(async()=>{await is;if(kuyruk.tum.get(k.id)===k)await ilet(k)});
+   }
+   return true;
+  }};
+}
+function bagla(x){
+ if(S)return;
+ const eski=uye;
+ if(eski&&x.id!==eski.id){doc=null;names={G:'Göktürk',T:'Tabgaç'};biten=gunluk=null}
+ uye=x.id?x:null;
+ if(eski?.id!==uye?.id){seciliLig='';seciliMac=null;$('nB').value=''}
+ profil=copy(uye?.profil||misafir.profil);
+ tok=uye?'@'+uye.id:misafir.tok;
+ arsiv=uye?hesapArsivi(uye.maclar):misafir.arsiv;
+ $('nB').readOnly=!!uye;
+ if(uye)$('nB').value=uye.id;
+ profilGuncelle();check();wRooms();
+}
+async function hesapYenile(){
+ await hesapIslem;
+ await kuyruk.hazir;
+ const x=await istek('durum');bagla(x);bildir('');
+ if(x.id&&uye?.id===x.id)for(const k of bekleyen(x.id))sirala(()=>ilet(k));
+}
+function aktarilacak(){
+ return misafir.arsiv.liste().filter(m=>!arsiv.tum.has('yerel-'+m.id)&&!arsiv.tum.has(m.id)&&
+  (m.sahip?[m.sahip]:[m.ad.G,m.ad.T]).some(n=>isimAnahtari(n)===isimAnahtari(misafir.profil.ad)));
+}
+function hesapPaneli(){
+ if(!agAcik)return '';
+ if(uye){
+  const adet=aktarilacak().length,n=bekleyen(uye.id).length;
+  return '<div class="ag-satir"><div><small>Çevrimiçi hesap</small><strong>@'+esc(uye.id)+'</strong></div>'+agTus('yenile','Yenile')+agTus('cikis','Çıkış yap')+'</div>'+
+   (n?'<p class="soluk">Eşitlenmeyi bekleyen maç işlemi · '+n+'. Tekrar denemek için Yenile düğmesine bas.</p>':'')+
+   (adet?'<details class="ag-aktar"><summary>Bu cihazdan maç aktar · '+adet+'</summary><p>“'+esc(misafir.profil.ad)+'” profiline ait maçlar ve rakip adları özel geçmişine kopyalanır. Cihaz kayıtları korunur, genel puan değişmez.</p>'+agTus('aktar','Maçları hesabıma aktar')+'</details>':'');
+ }
+ const kayit=girisTuru==='kayit';
+ return '<div class="ag-satir"><div><small>Bu cihaz</small><strong>Misafir</strong></div>'+agTus('giris','Giriş yap',kayit?'line':'gold')+agTus('kayit','Kayıt ol',kayit?'gold':'line')+'</div>'+
+  (!girisTuru?'<p class="soluk">Profilini ve maçlarını başka cihazlarda açmak için giriş yap.</p>':
+  '<form id="oturum-form" class="ag-kutu"><h3>'+(kayit?'Hesap oluştur':'Hesabına giriş yap')+'</h3>'+
+  '<label>Kullanıcı adı<input name="kullanici" autocomplete="username" autocapitalize="none" minlength="3" maxlength="16" required placeholder="Ör. bilge_682"></label>'+
+  '<label>Parola<input type="password" name="parola" minlength="12" maxlength="128" required autocomplete="'+(kayit?'new':'current')+'-password" placeholder="En az 12 karakter"></label>'+
+  (kayit?'<p class="soluk">Kullanıcı adın çevrimiçi masada ve sıralamada görünür. a–z, 0–9 ve alt çizgi kullan. E-posta ile parola sıfırlama yok. Parolanı sakla.</p>':'')+
+  '<button class="gold">'+(kayit?'Hesap oluştur':'Giriş yap')+'</button></form>');
+}
+function genelPuan(){
+ if(!uye)return siralama();
+ return baslik('Genel sıralama','İki hesap arasında tamamlanan çevrimiçi maçlar sayılır. Galibiyet 3, beraberlik 1 puan. Eşitlikte galibiyet sayısı belirleyicidir.')+
+  (uye.puan.length?puan([],[],uye.puan):'<div class="bos-kayit">Henüz puanlı maç tamamlanmadı.</div>')+
+  agTus('yenile','Sıralamayı yenile');
+}
+function internetLigi(){
+ if(!uye)return (agAcik?'<div class="ag-satir"><span>Çevrimiçi turnuva için</span>'+agTus('giris','Giriş yap','gold')+'</div>':'')+ligSayfasi();
+ const x=uye.ligler.find(l=>l.kod===seciliLig);
+ if(!x)return '<div class="ag-satir"><h3>Çevrimiçi turnuvalar</h3>'+agTus('yenile','Yenile')+'</div>'+
+  '<form id="katilim-form" class="ag-kutu"><label>Davet kodu<input name="kod" required minlength="10" maxlength="10" autocapitalize="characters" placeholder="10 karakterli kod"></label><button class="gold">Turnuvaya katıl</button></form>'+
+  uye.ligler.map(l=>'<div class="an"><span><b>'+esc(l.ad)+'</b><small>'+l.adlar.length+' oyuncu · '+(l.f.length?l.f.filter(y=>y.win).length+' / '+l.f.length+' maç':'Katılıma açık')+'</small></span>'+agTus('lig-'+l.kod,'Aç')+'</div>').join('')+
+  '<form id="kur-lig-form" class="ag-kutu"><label>Yeni turnuva<input name="ad" required maxlength="36" value="Ötüken Kupası"></label><p class="soluk">2–8 hesapla çift devreli lig. Her rakiple iki maç yapılır ve taraflar değişir.</p><button class="line">Turnuva kur</button></form>';
+ const son=x.f.filter(f=>f.win).map(f=>({ad:{G:f.G,T:f.T},win:f.win}));
+ const tablo=puanTablosu(son,x.adlar),lider=tablo.filter(t=>t.puan===tablo[0].puan&&t.g===tablo[0].g);
+ return '<div class="ag-satir">'+agTus('liste','‹ Turnuvalar')+agTus('yenile','Yenile')+'</div>'+
+  baslik(esc(x.ad),'Kurucu · @'+esc(x.kurucu)+' · '+x.adlar.length+' oyuncu')+
+  (!x.f.length?'<div class="ag-kutu"><small>Davet kodu</small><strong id="davet-kodu">'+x.kod+'</strong>'+agTus('kopyala','Kodu kopyala')+
+   '<p>'+x.adlar.map(n=>'@'+esc(n)).join(' · ')+'</p>'+
+   (x.kurucu===uye.id&&x.adlar.length>1?agTus('basla','Katılımı kapat ve ligi başlat','gold'):'<p class="soluk">Davet koduyla katılım açık. Kurucu ligi başlattığında fikstür burada görünecek.</p>')+'</div>':
+   (son.length===x.f.length?'<div class="sampiyon">'+(lider.length===1?'Şampiyon':'Ortak şampiyonlar')+' · '+lider.map(t=>esc(t.ad)).join(', ')+'</div>':'')+
+   puan(son,x.adlar)+baslik('Fikstür · '+son.length+' / '+x.f.length,'Soldaki oyuncu Göktürk, sağdaki Tabgaç. Kendi eşleşmende masaya girip rakibini bekleyebilirsin.')+
+   x.f.map((f,i)=>{
+    const benim=f.G===uye.id||f.T===uye.id;
+    const y=f.win?(f.win.p?esc(f[f.win.p])+' kazandı':'Berabere'):f.oda?'Masa açık':'Bekliyor';
+    return '<div class="an"><span><b>'+(i+1)+'. '+esc(f.G)+' · '+esc(f.T)+'</b><small>'+y+'</small></span>'+
+     (benim?(f.win?tus('ozet-'+f.id,'Özet'):agTus('oyna-'+i,f.oda?'Masaya gir':'Oyna','gold')):'')+'</div>';
+   }).join(''));
+}
+async function calis(fn){
+ if(isli)return;
+ isli=true;defter.setAttribute('aria-busy','true');bildir('');
+ try{await fn()}catch(e){agHatasi(e)}finally{isli=false;defter.removeAttribute('aria-busy')}
+}
+async function tazele(s=sekme){
+ await hesapYenile();girisTuru='';if(defter.open&&!S)sayfa(s);
+}
+defter.addEventListener('submit',e=>{
+ const f=e.target;
+ if(!['oturum-form','katilim-form','kur-lig-form'].includes(f.id))return;
+ e.preventDefault();e.stopImmediatePropagation();
+ calis(async()=>{
+  const veri=Object.fromEntries(new FormData(f));
+  if(f.id==='oturum-form'){
+   await istek(girisTuru,{id:veri.kullanici,parola:veri.parola,profil});
+   f.reset();return tazele('profil');
+  }
+  const x=await istek(f.id==='katilim-form'?'katil':'ligKur',veri);
+  seciliLig=x.kod;await tazele('lig');
+ });
+});
+defter.addEventListener('click',e=>{
+ const b=e.target.closest('[data-ag]'),a=b?.dataset.ag;
+ if(!a||isli)return;
+ if(a==='giris'||a==='kayit'){girisTuru=a;sayfa('profil');$('oturum-form').elements.kullanici.focus();return}
+ if(a==='liste'||a.startsWith('lig-')){seciliLig=a==='liste'?'':a.slice(4);sayfa('lig');return}
+ calis(async()=>{
+  if(a==='cikis'){await hesapIslem;await istek('cikis');bagla({});return sayfa('profil')}
+  if(a==='kopyala'){await navigator.clipboard.writeText(seciliLig);b.textContent='Kopyalandı';return}
+  if(a==='aktar'){
+   for(const m of aktarilacak()){
+    const insan=m.insan||(isimAnahtari(m.ad.G)===isimAnahtari(misafir.profil.ad)?'G':'T');
+    await istek('aktar',{m:{...m,insan}});
+   }
+   return tazele('maclar');
+  }
+  if(a==='basla')await istek('basla',{kod:seciliLig});
+  if(a.startsWith('oyna-')){
+   const {d}=await istek('oyna',{kod:seciliLig,i:Number(a.slice(5))});
+   if(!okD(d)||S)return;
+   defter.close();wEnter(d,d.seats.G===tok?'G':'T',false);return;
+  }
+  await tazele();
+ });
+});
+async function tekrarGetir(m,i=0){
+ if(m?.kayit)return filmAc(m,i);
+ if(!m||!uye)return;
+ await calis(async()=>{
+  const {kayit}=await istek('tekrar',{id:m.id});
+  if(!kayit||!okS(kayit.ilk))throw Error('Tekrar okunamadı.');
+  if(defter.open&&!S)filmAc({...m,kayit},i);
+ });
+}
+async function ligeDon(){
+ $('son').close();$('cik').click();sayfa('lig');
+ if(uye)await calis(()=>tazele('lig'));
+}
+const hesapHazir=agAcik&&navigator.onLine?hesapYenile().catch(agHatasi):Promise.resolve();
+addEventListener('online',()=>{
+ if(!agAcik)return;
+ if(uye)for(const k of bekleyen(uye.id))sirala(()=>ilet(k));
+ else if(!S&&!defter.open)hesapYenile().catch(agHatasi);
+});
+setInterval(async()=>{
+ if(!uye||!defter.open||S||document.hidden||isli||seciliMac||!['puan','lig'].includes(sekme)||sekme==='lig'&&!seciliLig)return;
+ const top=$('defter-ic').scrollTop,once=sekme;
+ try{
+  const x=await istek('durum');
+  if(!defter.open||S||isli||sekme!==once||seciliMac||uye?.id!==x.id)return;
+  if(JSON.stringify([uye.ligler,uye.puan])!==JSON.stringify([x.ligler,x.puan])){
+   bagla(x);sayfa(once);$('defter-ic').scrollTop=top;
+  }
+ }catch(e){agHatasi(e)}
+},10000);
+
 function temaSayfasi(){
  return baslik('Masa teması','Seçimin 3B ve sade masalara uygulanır.')+
   '<div class="tema-liste">'+temalar.map(([a,b],i)=>'<button data-def="tema-'+i+'" aria-pressed="'+(temaNo===i)+'">'+temaResmi(i)+'<b>'+(temaNo===i?'✓ ':'')+a+'</b><small>'+b+'</small></button>').join('')+'</div>'+
@@ -4390,10 +4625,10 @@ function temaSayfasi(){
 let seciliMac=null;
 function sayfa(s='profil',mac=null){
  sekme=s;seciliMac=mac;
- const sayfalar={profil:profilSayfasi,maclar:maclarSayfasi,masa:temaSayfasi,puan:siralama,lig:ligSayfasi};
+ const sayfalar={profil:profilSayfasi,maclar:maclarSayfasi,masa:temaSayfasi,puan:genelPuan,lig:internetLigi};
  $('defter-nav').innerHTML=Object.entries(basliklar).map(([a,b])=>'<button type="button" data-def="'+a+'" aria-pressed="'+(a===s)+'">'+b+'</button>').join('');
  const icerik=$('defter-ic');
- icerik.innerHTML=(arsiv.kalici?'':'<p class="soluk">Maçlar bu oturumda kullanılabilir. Tarayıcı depolaması açılamadı.</p>')+
+ icerik.innerHTML='<p id="ag-uyari" role="alert" '+(uyari?'':'hidden')+'>'+esc(uyari)+'</p>'+(arsiv.kalici?'':'<p class="soluk">Maçlar bu oturumda kullanılabilir. Tarayıcı depolaması açılamadı.</p>')+
   (mac?ozet(mac):sayfalar[s]());
  if(net&&mac){
   icerik.querySelectorAll('[data-def^="izle-"],[data-def^="an-"]').forEach(b=>b.remove());
@@ -4404,20 +4639,25 @@ function sayfa(s='profil',mac=null){
  icerik.scrollTop=0;defter.scrollTop=0;
  if(!mac)$('defter-nav').querySelector('[aria-pressed=true]')?.scrollIntoView({block:'nearest',inline:'nearest'});
 }
-$('defter-ac').onclick=async()=>{await arsiv.hazir;sayfa()};
+$('defter-ac').onclick=async()=>{
+ await Promise.all([misafir.arsiv.hazir,hesapHazir]);
+ if(S)return;
+ if(uye)try{await hesapYenile()}catch(e){agHatasi(e)}
+ if(!S)sayfa();
+};
 $('son').addEventListener('click',e=>{
  if(e.target.closest('[data-ozet]')&&biten)sayfa('maclar',biten);
- if(e.target.closest('[data-lige]')){$('son').close();$('cik').click();sayfa('lig')}
+ if(e.target.closest('[data-lige]'))ligeDon()
 });
 defter.addEventListener('click',e=>{
  const a=e.target.closest('[data-def]')?.dataset.def;if(!a)return;
  if(Object.hasOwn(basliklar,a))return sayfa(a);
  if(a==='duzen'){$('profil-form').hidden=!$('profil-form').hidden;$('profil-ad').focus();return}
  if(a.startsWith('ozet-'))return sayfa(sekme,arsiv.tum.get(a.slice(5)));
- if(a.startsWith('izle-'))return filmAc(arsiv.tum.get(a.slice(5))||seciliMac);
- if(a.startsWith('an-'))return filmAc(seciliMac,+a.slice(3));
+ if(a.startsWith('izle-'))return tekrarGetir(arsiv.tum.get(a.slice(5))||seciliMac);
+ if(a.startsWith('an-'))return tekrarGetir(seciliMac,+a.slice(3));
  if(a.startsWith('tema-')||a.startsWith('sirt-')){
-  const [k,v]=a.split('-');profil[k]=+v;sakla('profil',profil);
+  const [k,v]=a.split('-');profil[k]=+v;profilKaydet();
   const pos=$('defter-ic').scrollTop;
   masaSec(profil.tema,profil.sirt);sayfa('masa');
   $('defter-ic').scrollTop=pos;
@@ -4433,7 +4673,8 @@ defter.addEventListener('submit',e=>{
  if(e.target.id==='lig-form')return ligKur();
  const ad=$('profil-ad').value.trim();if(!ad)return $('profil-ad').focus();
  profil={...profil,ad,arma:$('profil-arma').value,unvan:$('profil-unvan').value,cerceve:+$('profil-cerceve').value,sancak:+$('profil-sancak').value};
- sakla('profil',profil);profilGuncelle();sayfa();
+ if(uye)for(const m of arsiv.tum.values())m.sahip=ad;
+ profilKaydet();profilGuncelle();sayfa();
 });
 defter.addEventListener('change',e=>{
  if(e.target.id!=='mac-filtre')return;

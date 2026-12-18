@@ -2,6 +2,14 @@
 
 682 yılında bozkırda geçen iki kişilik kart ve harita oyunu. Aynı ekranda veya bir oda koduyla iki ayrı cihazda oynanabilir. Sade ve 3B masalar aynı oyun kurallarını kullanır.
 
+## Çevrimiçi hesap
+
+[Oyunu aç](https://otuken-yolu.vercel.app) ve **Profil ve maçlar → Kayıt ol** seçeneğini kullan. Başka bir cihazda aynı kullanıcı adı ve parolayla giriş yap. Profil, başarımlar, maç geçmişi, tekrarlar ve katıldığın turnuvalar hesabınla açılır. E-posta ile parola sıfırlama yoktur.
+
+- Genel sıralamaya iki hesap arasındaki sunucu onaylı karşılaşmalar girer. Geçmişteki yerel maçları profil ekranından isteğe bağlı olarak aktarabilirsin. Bu aktarım genel puanı değiştirmez.
+- Turnuva sekmesinden lig oluştur ve 10 karakterli kodu katılımcılara ilet. Herkes kendi hesabından katılsın. Kurucu ligi başlattığında eşleşmeler belirlenir. Masayı açmak için iki oyuncu da kendi fikstüründe aynı karşılaşmayı seçer.
+- Oturum açmadan cihazdaki maçlara ve yerel turnuvana devam edebilirsin. Çevrimiçi turnuvalar yeni bir fikstürle başlar.
+
 ## Yerel oyun
 
 Depoyu indirdikten sonra kökteki `index.html` dosyasını açın. Aynı ekranda oyun için sunucu gerekmez. Görsel ve ses dosyaları için `masa/` klasörü ve `three.min.js` sayfanın yanında kalmalıdır.

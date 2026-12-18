@@ -1,7 +1,15 @@
 # Ötüken Yolu, kaynak dosyaları
 
 ## Oyuncu defteri
-Ana menüden **Profil ve maçlar** düğmesini aç. Profil adı, arma, unvan, masa, kart arkası ve etkin turnuva bu tarayıcının yerel deposunda tutulur. Biten maçlar IndexedDB içindeki `otuken-maclar` veritabanına kaydedilir. Tarayıcı verilerini silmek kayıtları kaldırır. Cihazlar arasında eşitleme yoktur.
+Ana menüden **Profil ve maçlar** düğmesini aç. Misafir kayıtları bu tarayıcıda kalır. Hesap açan oyuncuların maç geçmişi ve tercihleri sunucuda saklanır. Misafir maçları açık onayla kişisel arşive kopyalanabilir.
+
+### Sunucu ve hesaplar
+- `sunucu/hesap.js` hesap, oturum, genel sıralama ve davet kodlu turnuva işlemlerini yürütür. `sunucu/depo.js` projeye bağlı özel Vercel Blob deposuna erişir. Bağlantı değişkenlerini yalnızca sunucu kullanır. Üretim ve deneme verileri ayrı dizinlerdedir.
+- Kullanıcı adları çevrimiçi masada ve genel sıralamada görünür. Parola özeti scrypt ile oluşturulur. Cihaza özel oturumlar 30 gün geçerlidir. Çıkış yalnızca o cihazın oturumunu sonlandırır. E-posta kurtarması yoktur.
+- Sunucu, iki hesap arasındaki sonucu tek maç kimliğiyle sıralamaya işler. İstemci aktarımları kişisel arşive gider. Tamamlanmayan cihaz yüklemeleri IndexedDB kuyruğunda bekler. Yarım kalan aynı ekran ve bilgisayar maçları oynandığı cihazdan sürdürülür.
+- `npm test` ile hesap ve kural testlerini, `npm run derle` sonrasında `npm run test:sunucu` ile oda kontrollerini çalıştır. Derleme sonrasında kökteki `api/oda.js` dosyasını `site/api/oda.js` çıktısıyla eşitle.
+
+### Misafir olarak oyun
 
 - **Profil ve sıralama** aynı ekrandaki iki oyuncuyu adlarına göre gruplar. Bilgisayara karşı ve çevrimiçi maçlarda yalnızca yerel oyuncu sayılır. Eğitim maçları sayılmaz. Sekiz başarım birer unvan açar.
 - **Maçlar** bölümünde tür filtresi, karşılaştırmalı özet ve önemli anlara geçiş bulunur. Tekrar, ilk dağıtımı ve onaylanan hamleleri kullanır. Yeni çevrimiçi maçlarda sunucu bu bilgiyi maçın sonunda iki oyuncuya verir. Mikrofon sesi kaydedilmez. Eski yerel kayıtlarda tekrar devam edilen noktada başlar.

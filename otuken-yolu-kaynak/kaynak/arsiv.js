@@ -1,11 +1,11 @@
 // Maç başına tek kayıt. Oda anahtarı, mikrofon ve bağlantı bilgileri burada tutulmaz.
-function macArsivi(){
+function macArsivi(ad='otuken-maclar'){
  const tum=new Map(),silinen=new Set();
  let db=null,bekliyor=true;
  const hazir=new Promise(resolve=>{
   function bitir(){bekliyor=false;resolve()}
   try{
-   const a=indexedDB.open('otuken-maclar',1);
+   const a=indexedDB.open(ad,1);
    a.onupgradeneeded=()=>a.result.createObjectStore('mac',{keyPath:'id'});
    a.onerror=a.onblocked=bitir;
    a.onsuccess=()=>{

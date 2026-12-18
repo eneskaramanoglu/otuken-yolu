@@ -120,12 +120,13 @@ function internetLigi(){
    (x.kurucu===uye.id&&x.adlar.length>1?agTus('basla','Katılımı kapat ve ligi başlat','gold'):'<p class="soluk">'+(x.adlar.length>=8?'Kontenjan doldu.':'Davet koduyla katılım açık.')+' Kurucu ligi başlattığında fikstür burada görünecek.</p>')+'</div>'+
    (x.kurucu===uye.id&&x.adlar.length<8?'<section class="lig-dost" id="lig-aday">'+ligArkadaslari(x)+'</section>':''):
    (son.length===x.f.length?'<div class="sampiyon">'+(lider.length===1?'Şampiyon':'Ortak şampiyonlar')+' · '+lider.map(t=>esc(t.ad)).join(', ')+'</div>':'')+
-   puan(son,x.adlar)+baslik('Fikstür · '+son.length+' / '+x.f.length,'Soldaki oyuncu Göktürk, sağdaki Tabgaç. Kendi eşleşmende masaya girip rakibini bekleyebilirsin.')+
+   puan(son,x.adlar)+baslik('Fikstür · '+son.length+' / '+x.f.length,'Soldaki oyuncu Göktürk, sağdaki Tabgaç. Çevrimiçi arkadaşını maça davet edebilir veya masada rakibini bekleyebilirsin.')+
+   '<div id="mac-davet-not" role="status">'+esc(macDavetNotu)+'</div>'+
    x.f.map((f,i)=>{
     const benim=f.G===uye.id||f.T===uye.id;
     const y=f.win?(f.win.p?esc(f[f.win.p])+' kazandı':'Berabere'):f.oda?'Masa açık':'Bekliyor';
-    return '<div class="an"><span><b>'+(i+1)+'. '+esc(f.G)+' · '+esc(f.T)+'</b><small>'+y+'</small></span>'+
-     (benim?(f.win?tus('ozet-'+f.id,'Özet'):agTus('oyna-'+i,f.oda?'Masaya gir':'Oyna','gold')):'')+'</div>';
+    return '<div class="an fikstur-mac"><span><b>'+(i+1)+'. '+esc(f.G)+' · '+esc(f.T)+'</b><small>'+y+'</small></span>'+
+     (benim?(f.win?tus('ozet-'+f.id,'Özet'):'<div data-fikstur="'+i+'">'+fiksturIslemleri(x,i)+'</div>'):'')+'</div>';
    }).join(''));
 }
 async function calis(fn){

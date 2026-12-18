@@ -29,15 +29,43 @@ function ligArkadaslari(lig){
   '<p class="soluk">Çevrimdışı arkadaşların da daveti görebilir. Davet yer ayırmaz.</p>'+satirlar:
   '<p class="soluk">Davet edebileceğin başka arkadaşın yok.</p><button type="button" class="line" data-def="dost">Arkadaş ekle</button>');
 }
+let macDavetNotu='',macNotSaat;
+function macNotu(m){
+ clearTimeout(macNotSaat);macDavetNotu=m;
+ if(m)macNotSaat=setTimeout(()=>{macDavetNotu='';ligDavetleriniCiz()},5500);
+}
+function fiksturIslemleri(lig,i){
+ const f=lig.f[i],ad=f.G===uye.id?f.T:f.G;
+ const x=dostlar.find(y=>y.tur==='dost'&&y.ad===ad);
+ const oyna=agTus('oyna-'+i,f.oda?'Masaya gir':'Oyna','gold');
+ if(!x)return oyna;
+ const d=x.davet;
+ if(d?.lig?.kod===lig.kod&&d.lig.i===i){
+  if(d.hazir)return dostTus('masa',x,'Masaya gir','gold');
+  const sure='<small>'+(d.benden?'Davet gönderildi':'Maç daveti')+' · <time data-kalan="'+d.son+'">'+kalanSure(d.son)+'</time></small>';
+  return sure+(d.benden?dostTus('davetSil',x,'Geri çek'):
+   dostTus('katil',x,'Katıl','gold')+dostTus('davetSil',x,'Reddet'));
+ }
+ const musait=dostBagli&&x.hal==='menu'&&!d&&!dostlar.some(y=>y.davet?.benden);
+ const bilgi=d?'Başka davet var':dostBagli?konum[x.hal]:'Bağlantı yok';
+ return (musait?dostTus('macDavet',x,'Maça davet et'):'<small>'+bilgi+'</small>')+oyna;
+}
 function ligDavetleriniCiz(){
+ const secili=uye?.ligler.find(x=>x.kod===seciliLig);
+ if($('mac-davet-not'))$('mac-davet-not').textContent=macDavetNotu;
+ if(secili)for(const el of defter.querySelectorAll('[data-fikstur]')){
+  const i=Number(el.dataset.fikstur);
+  if(!secili.f[i]||secili.f[i].win)continue;
+  const html=fiksturIslemleri(secili,i);
+  if(el.innerHTML!==html)el.innerHTML=html;
+ }
  const gelen=$('lig-gelen'),aday=$('lig-aday');
  if(gelen){
   const html=ligBildirimleri();
   if(gelen.innerHTML!==html)gelen.innerHTML=html;
  }
  if(aday){
-  const lig=uye?.ligler.find(x=>x.kod===seciliLig);
-  const html=lig?ligArkadaslari(lig):'';
+  const html=secili?ligArkadaslari(secili):'';
   if(aday.innerHTML!==html)aday.innerHTML=html;
  }
 }
@@ -55,7 +83,7 @@ function dostRozeti(){
    u.textContent='@'+ligler[0].kurucu+' seni turnuvaya davet etti ›';return;
   }
   const x=davet[0]||gelen[0];
-  u.textContent='@'+x.ad+(x.davet?.hazir?' · Masan hazır':x.davet?' seni oyuna davet etti':' arkadaşlık isteği gönderdi')+' ›';
+  u.textContent='@'+x.ad+(x.davet?.hazir?' · Masan hazır':x.davet?.lig?' seni turnuva maçına davet etti':x.davet?' seni oyuna davet etti':' arkadaşlık isteği gönderdi')+' ›';
  }
 }
 function dostSatiri(x){
@@ -67,7 +95,8 @@ function dostSatiri(x){
   bilgi='Onay bekleniyor';eylem=dostTus('istekSil',x,'Geri çek');
  }else if(d){
   const kalan='<span data-kalan="'+d.son+'">'+kalanSure(d.son)+'</span>';
-  bilgi=(d.hazir?'Masa hazır':d.benden?'Davet gönderildi':'Oyun daveti')+' · Sen '+SIDE[d.p]+(d.hazir?'':' · '+kalan);
+  const mac=d.lig?esc(d.lig.ad)+' · '+(d.lig.i+1)+'. maç<br>':'';
+  bilgi=mac+(d.hazir?'Masa hazır':d.benden?'Davet gönderildi':'Oyun daveti')+' · Sen '+SIDE[d.p]+(d.hazir?'':' · '+kalan);
   eylem=d.hazir?dostTus('masa',x,'Masaya gir','gold'):
    d.benden?dostTus('davetSil',x,'İptal et'):dostTus('katil',x,'Katıl','gold')+dostTus('davetSil',x,'Reddet');
  }else if(cikarilacak===ad){
@@ -83,10 +112,10 @@ function kalanSure(son){
  return Math.floor(sn/60)+':'+String(sn%60).padStart(2,'0');
 }
 setInterval(()=>{
- if(document.hidden||!dostPaneli())return;
+ if(document.hidden||!defter.open||!['dost','lig'].includes(sekme))return;
  for(const e of defter.querySelectorAll('[data-kalan]')){
   e.textContent=kalanSure(Number(e.dataset.kalan));
-  if(e.textContent==='0:00')for(const b of e.closest('article').querySelectorAll('button'))b.disabled=true;
+  if(e.textContent==='0:00')for(const b of e.closest('article,[data-fikstur]').querySelectorAll('[data-dost]'))b.disabled=true;
  }
 },1000);
 function dostListesi(){
@@ -126,12 +155,14 @@ function dostSonuc(x){
  dostBagli=true;
  if(davetim&&!dostlar.some(f=>f.davet?.no===davetim)){
   davetim='';dostBilgi='Davet reddedildi veya süresi doldu.';
+  if($('mac-davet-not'))macNotu(dostBilgi);
+  kisaBilgi();
  }
  dostCiz();
 }
 function dostZamanla(ms){
  clearTimeout(dostSaat);
- const ligAcik=defter.open&&sekme==='lig'&&($('lig-gelen')||$('lig-aday'));
+ const ligAcik=defter.open&&sekme==='lig'&&!seciliMac;
  if(uye&&!document.hidden&&navigator.onLine)dostSaat=setTimeout(()=>dostYokla(),ms??(S?15000:dostPaneli()||ligAcik||davetim?4000:9000));
 }
 function kisaBilgi(){
@@ -146,7 +177,7 @@ function dostHaliniBildir(){
 function dostOturumu(eski){
  if(eski===uye?.id)return;
  clearTimeout(dostSaat);dostSira++;dostlar=[];dostHal=davetim=cikarilacak=dostBilgi='';dostBagli=false;
- dostTaraf='G';dostRozeti();
+ macNotu('');dostTaraf='G';dostRozeti();
  if(uye)dostYokla();
 }
 async function dostYokla(yenile=false){
@@ -158,7 +189,8 @@ async function dostYokla(yenile=false){
   if(dostSira!==s||!x.satirlar)return;
   dostSonuc(x);
   const hazir=dostlar.find(f=>f.davet?.hazir&&f.davet.no===davetim);
-  if(hazir&&!isli&&!S&&!document.hidden&&(dostPaneli()||!document.querySelector('dialog[open]'))){
+  const fikstur=hazir?.davet.lig&&defter.open&&sekme==='lig'&&!seciliMac&&hazir.davet.lig.kod===seciliLig;
+  if(hazir&&!isli&&!S&&!document.hidden&&(fikstur||dostPaneli()||!document.querySelector('dialog[open]'))){
    await dostIsle('masa',hazir.ad,hazir.davet.no);
   }
  }catch(e){
@@ -170,29 +202,36 @@ async function dostYokla(yenile=false){
 function dostKesildi(){
  dostBagli=false;dostBilgi='Bağlantı kesildi. Arkadaşların durumu güncel olmayabilir.';dostCiz();
 }
-async function dostIsle(islem,hedef,no){
+async function dostIsle(islem,hedef,no,i){
  if(!uye||isli||S)return;
  await calis(async()=>{
   const s=++dostSira;let tekrar;clearTimeout(dostSaat);
   try{
    const sahip=uye.id;
-   const x=await istek('sosyal',{islem,hedef,no,p:dostTaraf,kod:islem==='ligDavet'?seciliLig:undefined});
+   const ek=islem==='macDavet'?{kod:seciliLig,i}:islem==='ligDavet'?{kod:seciliLig}:{p:dostTaraf};
+   const x=await istek('sosyal',{islem,hedef,no,...ek});
    if(uye?.id!==sahip||S)return;
    if(islem==='ligKabul'){
     if(s===dostSira)dostSonuc(x);
     seciliLig=x.kod;await tazele('lig');return;
    }
    if(s!==dostSira)return;
-   cikarilacak='';dostSonuc(x);
-   if(islem==='davet')davetim=dostlar.find(y=>y.ad===hedef)?.davet?.no||'';
+   if(islem==='davetSil'||islem==='masa'){
+    if(davetim===no)davetim='';
+   }
+   macNotu('');cikarilacak='';dostSonuc(x);
+   const gonderdi=islem==='davet'||islem==='macDavet';
+   if(gonderdi)davetim=dostlar.find(y=>y.ad===hedef)?.davet?.no||'';
    if(islem==='istek'&&$('dost-ad'))$('dost-ad').value='';
    dostBilgi=({ligReddet:'Turnuva daveti reddedildi.',istek:'Arkadaşlık isteği gönderildi.',kabul:'Arkadaşlık isteği kabul edildi.',istekSil:'İstek kapatıldı.',davet:'Davet kabul edilince masa açılacak.',davetSil:'Davet kapatıldı.',cikar:'Arkadaşlıktan çıkarıldı.'})[islem]||'';
-   if(islem!=='davet')kisaBilgi();else clearTimeout(dostBilgiSaat);
+   if(islem==='davetSil'&&$('mac-davet-not'))macNotu('Davet kapatıldı.');
+   if(!gonderdi)kisaBilgi();else clearTimeout(dostBilgiSaat);
    dostCiz();
    if(x.d&&!S&&okD(x.d)){
+    if(x.ligKodu)seciliLig=x.ligKodu;
     davetim='';dostBilgi='';defter.close();wEnter(x.d,x.d.seats.G===tok?'G':'T',false);
    }
-  }catch(e){dostBilgi='';tekrar=500;if(islem.startsWith('lig'))dostYokla(true);throw e}
+  }catch(e){dostBilgi='';tekrar=500;if(islem.startsWith('lig')||islem==='macDavet'||e.durum===403)dostYokla(true);throw e}
   finally{if(s===dostSira)dostZamanla(tekrar)}
  });
 }
@@ -207,7 +246,7 @@ defter.addEventListener('click',e=>{
  const {dost:a,kime,sira}=b.dataset;
  if(a==='yenile'){bildir('');dostBilgi='';return dostYokla(true)}
  if(a==='sor'||a==='vaz'){cikarilacak=a==='sor'?kime:'';return dostCiz()}
- dostIsle(a,kime,sira);
+ dostIsle(a,kime,sira,Number(b.closest('[data-fikstur]')?.dataset.fikstur));
 });
 function dostAyril(){
  if(!uye)return;

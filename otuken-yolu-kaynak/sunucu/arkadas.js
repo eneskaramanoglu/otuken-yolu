@@ -38,7 +38,7 @@ async function cevre(id,liste){
   }));
   if(davet){
    satir.davet={no:davet.no,benden:davet.kim===id,p:davet.kim===id?davet.p:opp(davet.p),
-    son:davet.son,hazir:!!davet.hazir};
+    son:davet.son,hazir:!!davet.hazir,...(davet.lig?{lig:davet.lig}:{})};
   }
   return satir;
  }));
@@ -72,31 +72,51 @@ async function davetOdasi(d,alan){
   return oda;
  });
 }
+async function davetMasasi(d,id,ad){
+ if(d.lig){
+  // Normal fikstür düğmesiyle aynı oda. İstemciden kod, sıra veya taraf alınmaz.
+  const {kod,i}=d.lig;
+  try{
+   const {d:masa}=await turnuva({a:'oyna',kod,i},{id},ad);
+   return {d:masa,ligKodu:kod};
+  }catch(e){
+   if(e.durum===403)await bagDegistir(l=>{
+    const x=l.find(y=>karsi(y,id)===ad);
+    if(x?.davet?.no!==d.no)return false;
+    delete x.davet;
+   });
+   throw e;
+  }
+ }
+ const oda=d.hazir?await oku(d.kod,true):await davetOdasi(d,id);
+ gerekli(oda&&oda.davetNo===d.no&&koltuk(oda,'@'+id),'Bu masa kullanılamıyor.',403);
+ return {d:gor(oda,'@'+id)};
+}
 async function davetKabul(b,id,ad){
  // İki cihazın aynı daveti açması durumunda aynı oda numarasını kullan.
  const liste=await bagDegistir(l=>{
   const d=davetBul(l,id,ad,b.no);
   gerekli(d.kim===ad,'Yalnızca daveti alan oyuncu kabul edebilir.',403);
-  if(!d.kod){
-   d.kod=Array.from({length:5},()=>'ABCDEFGHIJKLMNOPQRSTUVWXYZ'[randomInt(26)]).join('');
+  if(!d.kod&&!d.kabul){
+   if(d.lig)d.kabul=true;
+   else d.kod=Array.from({length:5},()=>'ABCDEFGHIJKLMNOPQRSTUVWXYZ'[randomInt(26)]).join('');
    d.son=Date.now()+davetOmru;
   }
  });
  const d=davetBul(liste,id,ad,b.no);
- const oda=await davetOdasi(d,id);
+ const masa=await davetMasasi(d,id,ad);
  const guncel=await bagDegistir(l=>{davetBul(l,id,ad,b.no).hazir=true});
- return {...await cevre(id,guncel),d:gor(oda,'@'+id)};
+ return {...await cevre(id,guncel),...masa};
 }
 async function masaAc(b,id,ad){
  const liste=await getir(bagDosyasi)||[],d=davetBul(liste,id,ad,b.no);
  gerekli(d.hazir,'Rakibin henüz daveti kabul etmedi.',409);
- const oda=await oku(d.kod,true);
- gerekli(oda&&oda.davetNo===d.no&&koltuk(oda,'@'+id),'Bu masa kullanılamıyor.',403);
+ const masa=await davetMasasi(d,id,ad);
  const son=d.kim!==id?liste:await bagDegistir(l=>{
   davetBul(l,id,ad,b.no);
   delete l.find(x=>karsi(x,id)===ad).davet;
  });
- return {...await cevre(id,son),d:gor(oda,'@'+id)};
+ return {...await cevre(id,son),...masa};
 }
 // Davet bir koltuk ayırmaz. Üyelik ve son kontenjan kontrolü kodla katılımla ortaktır.
 async function ligDavetleriniTemizle(lig){
@@ -187,11 +207,19 @@ async function sosyal(b,q,kim){
   await sinir(q,'istek',24);
   gerekli(await getir(anahtar(ad)),'Bu kullanıcı adıyla bir hesap bulunamadı.',404);
  }
- if(a==='davet'){
+ const oyunDaveti=a==='davet'||a==='macDavet';
+ let p=b.p,lig;
+ if(oyunDaveti){
   await sinir(q,'davet',30);
-  gerekli(['G','T'].includes(b.p));
   const bag=(await getir(bagDosyasi)||[]).find(x=>karsi(x,id)===ad);
   gerekli(bag&&!bag.istek,'Yalnızca arkadaşlarını davet edebilirsin.',403);
+  if(a==='macDavet'){
+   const kod=yazi(b.kod,15).toUpperCase(),i=b.i;
+   gerekli(/^[A-Z2-9]{10}$/.test(kod)&&Number.isSafeInteger(i)&&i>=0);
+   const turn=await getir('lig/'+kod);
+   p=fiksturTarafi(turn?.f[i],id,ad);
+   lig={kod,i,ad:turn.ad};
+  }else gerekli(['G','T'].includes(p));
   gerekli(await durumAl(ad)==='menu','Arkadaşın şu anda müsait değil.',409);
  }
  const liste=await bagDegistir(l=>{
@@ -203,7 +231,7 @@ async function sosyal(b,q,kim){
   gerekli(x,'Arkadaşlık kaydı bulunamadı.',404);
   if(a==='davetSil'){
    const d=davetBul(l,id,ad,b.no);
-   gerekli(!d.kod,'Davet zaten kabul edildi.',409);
+   gerekli(!d.kod&&!d.kabul,'Davet zaten kabul edildi.',409);
    delete x.davet;return;
   }
   gerekli(x.no===b.no,'Arkadaş listesi değişti. Yenileyip tekrar dene.',409);
@@ -213,11 +241,11 @@ async function sosyal(b,q,kim){
   }else if(a==='istekSil'||a==='cikar'){
    gerekli(a==='istekSil'?!!x.istek:!x.istek,'İstek durumu değişti.',409);
    l.splice(l.indexOf(x),1);
-  }else if(a==='davet'){
+  }else if(oyunDaveti){
    gerekli(!x.istek,'Önce arkadaşlık isteği kabul edilmeli.',403);
    gerekli(!etkinDavet(x),'Bu oyuncuyla bekleyen bir davetin var.',409);
    gerekli(!l.some(y=>karsi(y,id)&&etkinDavet(y)?.kim===id),'Önce gönderdiğin daveti iptal et.',409);
-   x.davet={no:rastgele(16),kim:id,p:b.p,son:Date.now()+davetOmru};
+   x.davet={no:rastgele(16),kim:id,p,son:Date.now()+davetOmru,...(lig?{lig}:{})};
   }else hesapHata('Geçersiz arkadaşlık işlemi.');
  });
  return cevre(id,liste);

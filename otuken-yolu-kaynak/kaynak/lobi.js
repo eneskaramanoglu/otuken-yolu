@@ -46,7 +46,10 @@ function odaHazir(){
    '<div class="koltuklar"><div id="kol-G"></div><div id="kol-T"></div></div>'+
    '<div class="paylas"><button class="line" data-a="davet">Davet gönder</button><button class="line" id="qr">QR kod</button></div>'+
    '<p id="dvt"></p><div id="karekod" hidden></div><p id="oda-mesaj"></p><button class="gold" id="hazirim">Hazırım</button></section>';
-  if(doc.ozel){
+  if(doc.turnuva){
+   b.querySelector('.hazirlik>small').textContent='ÖTÜKEN YOLU · ODA '+doc.code;
+   b.querySelector('h2').textContent='Turnuva maçı';
+  }else if(doc.ozel){
    b.querySelector('h2').textContent='Arkadaş maçı';
    b.querySelector('.paylas').hidden=true;
   }

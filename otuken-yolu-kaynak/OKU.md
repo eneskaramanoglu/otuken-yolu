@@ -16,6 +16,8 @@ Davet kabul edildiğinde iki koltuk sunucuda hesaplara ayrılır. İki cihazdan 
 
 Turnuva kurucusu, kabul edilmiş arkadaşlık kaydına birden fazla farklı turnuva için davet ekleyebilir. Alıcıya yalnızca davetin kimliği ve turnuva adı iletilir. Sunucu kabul sırasında kodu davetten alır ve kodla katılımın kullandığı üyelik denetimini uygular. Manuel katılım, doluluk, başlatma veya arkadaşlıktan çıkarma ilgili davetleri kapatır. `node test/lig-davet.js` ile bu işlemleri ve son kontenjan yarışını doğrulayabilirsin.
 
+Fikstür daveti normal maç davetinin iki dakikalık süresini ve uygunluk kontrolünü kullanır. Sunucu göndereni ve rakibi maç satırından doğrular. Davet kabulünde ve davet eden masayı açtığında aynı `oyna` işlemi çalışır. Turnuva kodu ve maç sırası sunucudaki davetten alınır. `node test/fikstur-davet.js` tarafları, aynı odaya yeniden girişi ve geçersiz davetleri sınar.
+
 ### Misafir olarak oyun
 
 - **Profil ve sıralama** aynı ekrandaki iki oyuncuyu adlarına göre gruplar. Bilgisayara karşı ve çevrimiçi maçlarda yalnızca yerel oyuncu sayılır. Eğitim maçları sayılmaz. Sekiz başarım birer unvan açar.

@@ -17,6 +17,7 @@
 - Tarafını seç ve çevrimiçi arkadaşının yanındaki **Davet et** düğmesine bas. Arkadaşın iki dakika içinde **Katıl** dediğinde özel masa açılır. İkiniz de **Hazırım** dediğinizde oyun başlar. Davetler oyun açıkken ana menüde görünür.
 - **Turnuva** sekmesinde kurduğun açık bir turnuvayı aç. **Arkadaşlarını davet et** bölümünde arkadaşının yanındaki **Davet et** düğmesine bas. Bekleyen davetini **Geri çek** ile iptal edebilirsin.
 - Arkadaşın **Arkadaşlar** veya **Turnuva** sekmesinde **Katıl** ile kod girmeden turnuvaya girebilir ya da daveti reddedebilir. Çevrimdışı oyuncular da geri döndüklerinde bekleyen davetleri görür. Davet yer ayırmaz. Lig başlayınca veya sekiz oyuncuya ulaşınca davetler kapanır.
+- Lig başladıktan sonra **Fikstür** bölümünde kendi eşleşmeni bul. Rakibin arkadaş listendeyse ve menüde çevrimiçiyse **Maça davet et** düğmesine bas. İki dakika içinde fikstürden veya **Arkadaşlar** bölümünden **Katıl** dediğinde aynı turnuva masasında buluşursunuz. Taraflar seçilen maçın sırasına göre belirlenir. İkiniz de **Hazırım** dediğinizde maç başlar.
 - Daveti veya arkadaşlık isteğini geri çekebilirsin. Bir arkadaşını listeden çıkarmak için yanındaki **×** düğmesini ve ardından **Çıkar** seçeneğini kullan.
 
 ## Yerel oyun

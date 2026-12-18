@@ -143,7 +143,13 @@ async function aktar(id,b){
  return {ok:true};
 }
 const ligKodu=()=>Array.from({length:10},()=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[randomInt(32)]).join('');
-async function turnuva(b,u){
+function fiksturTarafi(f,id,rakip){
+ gerekli(f&&!f.win&&(f.G===id||f.T===id),'Bu karşılaşma sana ait değil veya tamamlandı.',403);
+ const p=f.G===id?'G':'T';
+ if(rakip)gerekli(f[opp(p)]===rakip,'Bu oyuncu seçilen maçtaki rakibin değil.',403);
+ return p;
+}
+async function turnuva(b,u,rakip){
  const id=u.id,kod=b.a==='ligKur'?ligKodu():yazi(b.kod,15).toUpperCase();
  gerekli(/^[A-Z2-9]{10}$/.test(kod),'10 karakterli davet kodunu kontrol et.');
  const key='lig/'+kod;
@@ -169,7 +175,7 @@ async function turnuva(b,u){
   gerekli(Number.isInteger(i)&&i>=0);
   const x=await guncelle(key,x=>{
    const f=x?.f[i];
-   gerekli(f&&!f.win&&(f.G===id||f.T===id),'Bu karşılaşma sana ait değil veya tamamlandı.',403);
+   fiksturTarafi(f,id,rakip);
    if(f.oda)return;
    f.oda=Array.from({length:5},()=>'ABCDEFGHIJKLMNOPQRSTUVWXYZ'[randomInt(26)]).join('');return x;
   });
@@ -180,7 +186,8 @@ async function turnuva(b,u){
     d={v3:true,code:f.oda,t:Date.now(),rev:1,seats:{G:'@'+f.G,T:'@'+f.T},names:{G:f.G,T:f.T},S:newGame(),kuran:'G',bas:0,mac:1,lig:{kod,i}};
     await yaz(d);
    }
-   gerekli(d.lig?.kod===kod&&d.lig.i===i,'Oda açılamadı. Yeniden dene.',409);
+   gerekli(d.lig?.kod===kod&&d.lig.i===i&&d.seats.G==='@'+f.G&&d.seats.T==='@'+f.T,'Oda açılamadı. Yeniden dene.',409);
+   if(rakip)gerekli(!d.S.win,'Bu maç tamamlandı.',403);
    return {d:gor(d,'@'+id)};
   });
  }else hesapHata('Geçersiz turnuva işlemi.');

@@ -15,7 +15,10 @@ async function oku(k,taze=false){
 }
 async function kaliciYaz(d){
  const tag=await depo.yaz(odaYolu(d.code),d,etiket.get(d));
- if(!tag)hesapHata('Masa güncellendi. Yeniden bağlanılıyor.',409);
+ if(!tag){
+  console.warn('Masa sürüm uyuşmazlığı',d.rev,etiket.has(d)?'etiketli':'etiketsiz');
+  hesapHata('Masa güncellendi. Yeniden bağlanılıyor.',409);
+ }
  etiket.set(d,tag);
 }
 async function dagit(d){
@@ -132,7 +135,7 @@ async function is(b,q,s){
  }else if(!b||typeof b!=='object'||!b.tok||!kim(b.tok))return{hata:'istek'};
  if(['kur','masa','gir'].includes(b.is)&&typeof b.kod==='string'&&/^[A-Z]{5}$/.test(b.kod)){
   return sira(b.kod,async()=>{
-   const taze=b.is!=='masa'||!!b.komut||(b.hazir?'hazir':false);
+   const taze=b.is!=='masa'||!!b.komut||(b.hazir||b.rev===1?'hazir':false);
    let d=await oku(b.kod,taze);
    if(d?.bekleyen){await dagit(d);await yayinla(d)}
    if(b.is==='kur'&&uyeMi(b.tok))await sinir(q,'oda',40);

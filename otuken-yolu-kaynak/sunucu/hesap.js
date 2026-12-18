@@ -147,18 +147,19 @@ async function turnuva(b,u){
  const id=u.id,kod=b.a==='ligKur'?ligKodu():yazi(b.kod,15).toUpperCase();
  gerekli(/^[A-Z2-9]{10}$/.test(kod),'10 karakterli davet kodunu kontrol et.');
  const key='lig/'+kod;
+ let lig;
  if(b.a==='ligKur'){
   const ad=yazi(b.ad,36);gerekli(ad,'Turnuvaya ad ver.');
   gerekli(await depo.yaz(key,{kod,ad,kurucu:id,adlar:[id],f:[]}),'Yeniden dene.',409);
  }else if(b.a==='katil'){
-  await guncelle(key,x=>{
+  lig=await guncelle(key,x=>{
    gerekli(x,'Turnuva bulunamadı.');
    if(x.adlar.includes(id))return;
    gerekli(!x.f.length&&x.adlar.length<8,'Turnuva başladı veya kontenjan doldu.');
    x.adlar.push(id);return x;
   });
  }else if(b.a==='basla'){
-  await guncelle(key,x=>{
+  lig=await guncelle(key,x=>{
    gerekli(x?.kurucu===id,'Yalnızca kurucu başlatabilir.',403);
    gerekli(!x.f.length&&x.adlar.length>=2,'En az iki oyuncu gerekli. Başlayan lig değiştirilemez.');
    x.f=fikstur(x.adlar);return x;
@@ -184,6 +185,7 @@ async function turnuva(b,u){
   });
  }else hesapHata('Geçersiz turnuva işlemi.');
  await guncelle(anahtar(id),v=>{v.ligler=[kod,...v.ligler.filter(k=>k!==kod)].slice(0,30);return v});
+ if(lig)await ligDavetleriniTemizle(lig).catch(()=>console.warn('Turnuva davetleri güncellenemedi.'));
  return {ok:true,kod};
 }
 async function hesap(b,q,s){

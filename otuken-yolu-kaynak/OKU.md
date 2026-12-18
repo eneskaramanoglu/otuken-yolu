@@ -14,6 +14,8 @@ Ana menüden **Profil ve maçlar** düğmesini aç. Misafir kayıtları bu taray
 
 Davet kabul edildiğinde iki koltuk sunucuda hesaplara ayrılır. İki cihazdan aynı anda gelen kabul istekleri aynı özel masayı açar. Hazırlık, maç sonucu, rövanş ve sıralama mevcut oda akışını kullanır. `node test/arkadas.js` bu akışın yetki, eşzamanlılık, süre ve gizlilik kontrollerini çalıştırır.
 
+Turnuva kurucusu, kabul edilmiş arkadaşlık kaydına birden fazla farklı turnuva için davet ekleyebilir. Alıcıya yalnızca davetin kimliği ve turnuva adı iletilir. Sunucu kabul sırasında kodu davetten alır ve kodla katılımın kullandığı üyelik denetimini uygular. Manuel katılım, doluluk, başlatma veya arkadaşlıktan çıkarma ilgili davetleri kapatır. `node test/lig-davet.js` ile bu işlemleri ve son kontenjan yarışını doğrulayabilirsin.
+
 ### Misafir olarak oyun
 
 - **Profil ve sıralama** aynı ekrandaki iki oyuncuyu adlarına göre gruplar. Bilgisayara karşı ve çevrimiçi maçlarda yalnızca yerel oyuncu sayılır. Eğitim maçları sayılmaz. Sekiz başarım birer unvan açar.

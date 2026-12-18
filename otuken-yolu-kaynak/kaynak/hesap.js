@@ -107,8 +107,9 @@ function internetLigi(){
  if(!uye)return (agAcik?'<div class="ag-satir"><span>Çevrimiçi turnuva için</span>'+agTus('giris','Giriş yap','gold')+'</div>':'')+ligSayfasi();
  const x=uye.ligler.find(l=>l.kod===seciliLig);
  if(!x)return '<div class="ag-satir"><h3>Çevrimiçi turnuvalar</h3>'+agTus('yenile','Yenile')+'</div>'+
+  '<section class="lig-dost" id="lig-gelen">'+ligBildirimleri()+'</section>'+
   '<form id="katilim-form" class="ag-kutu"><label>Davet kodu<input name="kod" required minlength="10" maxlength="10" autocapitalize="characters" placeholder="10 karakterli kod"></label><button class="gold">Turnuvaya katıl</button></form>'+
-  uye.ligler.map(l=>'<div class="an"><span><b>'+esc(l.ad)+'</b><small>'+l.adlar.length+' oyuncu · '+(l.f.length?l.f.filter(y=>y.win).length+' / '+l.f.length+' maç':'Katılıma açık')+'</small></span>'+agTus('lig-'+l.kod,'Aç')+'</div>').join('')+
+  uye.ligler.map(l=>'<div class="an"><span><b>'+esc(l.ad)+'</b><small>'+l.adlar.length+' oyuncu · '+(l.f.length?l.f.filter(y=>y.win).length+' / '+l.f.length+' maç':l.adlar.length>=8?'Kontenjan doldu':'Katılıma açık')+'</small></span>'+agTus('lig-'+l.kod,'Aç')+'</div>').join('')+
   '<form id="kur-lig-form" class="ag-kutu"><label>Yeni turnuva<input name="ad" required maxlength="36" value="Ötüken Kupası"></label><p class="soluk">2–8 hesapla çift devreli lig. Her rakiple iki maç yapılır ve taraflar değişir.</p><button class="line">Turnuva kur</button></form>';
  const son=x.f.filter(f=>f.win).map(f=>({ad:{G:f.G,T:f.T},win:f.win}));
  const tablo=puanTablosu(son,x.adlar),lider=tablo.filter(t=>t.puan===tablo[0].puan&&t.g===tablo[0].g);
@@ -116,7 +117,8 @@ function internetLigi(){
   baslik(esc(x.ad),'Kurucu · @'+esc(x.kurucu)+' · '+x.adlar.length+' oyuncu')+
   (!x.f.length?'<div class="ag-kutu"><small>Davet kodu</small><strong id="davet-kodu">'+x.kod+'</strong>'+agTus('kopyala','Kodu kopyala')+
    '<p>'+x.adlar.map(n=>'@'+esc(n)).join(' · ')+'</p>'+
-   (x.kurucu===uye.id&&x.adlar.length>1?agTus('basla','Katılımı kapat ve ligi başlat','gold'):'<p class="soluk">Davet koduyla katılım açık. Kurucu ligi başlattığında fikstür burada görünecek.</p>')+'</div>':
+   (x.kurucu===uye.id&&x.adlar.length>1?agTus('basla','Katılımı kapat ve ligi başlat','gold'):'<p class="soluk">'+(x.adlar.length>=8?'Kontenjan doldu.':'Davet koduyla katılım açık.')+' Kurucu ligi başlattığında fikstür burada görünecek.</p>')+'</div>'+
+   (x.kurucu===uye.id&&x.adlar.length<8?'<section class="lig-dost" id="lig-aday">'+ligArkadaslari(x)+'</section>':''):
    (son.length===x.f.length?'<div class="sampiyon">'+(lider.length===1?'Şampiyon':'Ortak şampiyonlar')+' · '+lider.map(t=>esc(t.ad)).join(', ')+'</div>':'')+
    puan(son,x.adlar)+baslik('Fikstür · '+son.length+' / '+x.f.length,'Soldaki oyuncu Göktürk, sağdaki Tabgaç. Kendi eşleşmende masaya girip rakibini bekleyebilirsin.')+
    x.f.map((f,i)=>{

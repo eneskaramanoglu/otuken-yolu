@@ -15,6 +15,8 @@
 - Hesabına giriş yapıp ana menüde **Arkadaşlar** düğmesini aç. Arkadaşının profilindeki @ ile başlayan kullanıcı adını yaz ve **İstek gönder** düğmesine bas.
 - Arkadaşın isteğini kabul edince birbirinizin çevrimiçi, oyunda veya çevrimdışı olduğunu görebilirsiniz. Arkadaşlık ve bekleyen istekler hesabınızla diğer cihazlarda da görünür.
 - Tarafını seç ve çevrimiçi arkadaşının yanındaki **Davet et** düğmesine bas. Arkadaşın iki dakika içinde **Katıl** dediğinde özel masa açılır. İkiniz de **Hazırım** dediğinizde oyun başlar. Davetler oyun açıkken ana menüde görünür.
+- **Turnuva** sekmesinde kurduğun açık bir turnuvayı aç. **Arkadaşlarını davet et** bölümünde arkadaşının yanındaki **Davet et** düğmesine bas. Bekleyen davetini **Geri çek** ile iptal edebilirsin.
+- Arkadaşın **Arkadaşlar** veya **Turnuva** sekmesinde **Katıl** ile kod girmeden turnuvaya girebilir ya da daveti reddedebilir. Çevrimdışı oyuncular da geri döndüklerinde bekleyen davetleri görür. Davet yer ayırmaz. Lig başlayınca veya sekiz oyuncuya ulaşınca davetler kapanır.
 - Daveti veya arkadaşlık isteğini geri çekebilirsin. Bir arkadaşını listeden çıkarmak için yanındaki **×** düğmesini ve ardından **Çıkar** seçeneğini kullan.
 
 ## Yerel oyun

@@ -33,6 +33,9 @@ async function cevre(id,liste){
   if(x.istek)return {ad,no,tur:x.istek===id?'giden':'gelen'};
   const davet=etkinDavet(x);
   const satir={ad,no,tur:'dost',hal:await durumAl(ad)};
+  if(x.ligler?.length)satir.ligler=x.ligler.map(d=>({
+   no:d.no,ad:d.ad,benden:d.kim===id,...(d.kim===id?{kod:d.kod}:{})
+  }));
   if(davet){
    satir.davet={no:davet.no,benden:davet.kim===id,p:davet.kim===id?davet.p:opp(davet.p),
     son:davet.son,hazir:!!davet.hazir};
@@ -45,10 +48,10 @@ async function bagDegistir(fn){
  const liste=await guncelle(bagDosyasi,(l=[])=>{
   const simdi=Date.now();
   for(const x of l)if(x.davet&&x.davet.son<=simdi)delete x.davet;
-  fn(l);return l;
+  if(fn(l)!==false)return l;
  });
- await c().set('arkadaslar',liste,{ttl:10,name:'arkadaslar'});
- return liste;
+ await c().set('arkadaslar',liste||[],{ttl:10,name:'arkadaslar'});
+ return liste||[];
 }
 function davetBul(l,id,ad,no){
  const x=l.find(y=>karsi(y,id)===ad),d=etkinDavet(x);
@@ -95,6 +98,76 @@ async function masaAc(b,id,ad){
  });
  return {...await cevre(id,son),d:gor(oda,'@'+id)};
 }
+// Davet bir koltuk ayırmaz. Üyelik ve son kontenjan kontrolü kodla katılımla ortaktır.
+async function ligDavetleriniTemizle(lig){
+ const kapali=lig.f.length||lig.adlar.length>=8;
+ return bagDegistir(l=>{
+  let degisti=false;
+  for(const x of l){
+   if(!x.ligler?.some(d=>d.kod===lig.kod))continue;
+   const alan=karsi(x,lig.kurucu);
+   if(!kapali&&!lig.adlar.includes(alan))continue;
+   x.ligler=x.ligler.filter(d=>d.kod!==lig.kod);
+   if(!x.ligler.length)delete x.ligler;
+   degisti=true;
+  }
+  return degisti;
+ });
+}
+function ligDavetKontrol(lig,id,ad){
+ gerekli(lig?.kurucu===id,'Yalnızca turnuvanın kurucusu davet gönderebilir.',403);
+ gerekli(!lig.f.length&&lig.adlar.length<8,'Turnuva başladı veya kontenjan doldu.',409);
+ gerekli(!lig.adlar.includes(ad),'Arkadaşın zaten bu turnuvada.',409);
+}
+async function ligCagrisi(b,kim,ad){
+ const {id}=kim;
+ if(b.islem==='ligDavet'){
+  const kod=yazi(b.kod,15).toUpperCase();
+  gerekli(/^[A-Z2-9]{10}$/.test(kod));
+  const lig=await getir('lig/'+kod);
+  ligDavetKontrol(lig,id,ad);
+  const liste=await bagDegistir(l=>{
+   const x=l.find(y=>karsi(y,id)===ad);
+   gerekli(x&&!x.istek&&x.no===b.no,'Yalnızca arkadaşlarını davet edebilirsin.',403);
+   x.ligler??=[];
+   gerekli(!x.ligler.some(d=>d.kod===kod),'Bu turnuva için zaten davet gönderdin.',409);
+   x.ligler.push({no:rastgele(16),kim:id,kod,ad:lig.ad});
+  });
+  // Gönderimle aynı anda kodla katılım veya turnuvanın başlaması.
+  const son=await getir('lig/'+kod);
+  if(son.f.length||son.adlar.length>=8||son.adlar.includes(ad)){
+   await ligDavetleriniTemizle(son);
+   ligDavetKontrol(son,id,ad);
+  }
+  return cevre(id,liste);
+ }
+ const kabul=b.islem==='ligKabul';
+ let kod;
+ const liste=await bagDegistir(l=>{
+  const x=l.find(y=>karsi(y,id)===ad),d=x?.ligler?.find(v=>v.no===b.no);
+  gerekli(d&&!x.istek,'Bu turnuva daveti artık geçerli değil.',409);
+  gerekli(d.kim===(b.islem==='ligGeri'?id:ad),'Bu davet işlemini yapamazsın.',403);
+  if(kabul){
+   // Aynı hesap yeniden deneyebilir. Katılım sürerken diğer taraf geri çekemez.
+   kod=d.kod;d.isleniyor=Date.now()+60000;
+  }else{
+   gerekli(!(d.isleniyor>Date.now()),'Katılım işlemi sürüyor.',409);
+   x.ligler.splice(x.ligler.indexOf(d),1);
+   if(!x.ligler.length)delete x.ligler;
+  }
+ });
+ if(!kabul)return cevre(id,liste);
+ try{await turnuva({a:'katil',kod},kim.u)}
+ catch(e){
+  // Önceki bir temizlik yarıda kaldıysa kapanmış ligin davetlerini yeniden kaldır.
+  if(e.durum===400){
+   const lig=await getir('lig/'+kod);
+   if(lig)await ligDavetleriniTemizle(lig);
+  }
+  throw e;
+ }
+ return {...await cevre(id,await baglariAl(true)),kod};
+}
 async function sosyal(b,q,kim){
  const {id}=kim,a=b.islem;
  if(b.sahip!==id)girisGerek();
@@ -107,6 +180,7 @@ async function sosyal(b,q,kim){
  gerekli(adGecerli(ad),'Kullanıcı adını kontrol et.');
  gerekli(ad!==id,'Kendini arkadaş olarak ekleyemezsin.');
  await sinir(q,'arkadas',90);
+ if(['ligDavet','ligKabul','ligGeri','ligReddet'].includes(a))return ligCagrisi(b,kim,ad);
  if(a==='katil')return davetKabul(b,id,ad);
  if(a==='masa')return masaAc(b,id,ad);
  if(a==='istek'){

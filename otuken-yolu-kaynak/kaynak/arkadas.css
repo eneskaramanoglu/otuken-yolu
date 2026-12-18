@@ -16,7 +16,10 @@
 .dost-alan input{flex:1}
 .dost-sec,.dost-kisi{justify-content:space-between}
 #defter .dost-sec select{width:auto}
-#dost-liste{display:grid;gap:8px;grid-template-columns:minmax(0,1fr)}
+#defter[aria-busy=true] [data-dost]{pointer-events:none;opacity:.57}
+.lig-dost:empty{display:none}
+.lig-dost .dost-kisi>div:first-child,.cagri>div:first-child{min-width:0;overflow-wrap:anywhere}
+#dost-liste,.lig-dost{display:grid;gap:8px;grid-template-columns:minmax(0,1fr)}
 #defter #dost-liste h4{margin-top:6px;font-size:16px}
 .dost-kisi{padding:12px 13px;border:1px solid #b7905866;border-radius:8px;background:linear-gradient(105deg,#082124a6,#173d3945)}
 .dost-kisi.cagri{background:linear-gradient(105deg,#70411d59,#4125154d);border-color:#eabb6cbf}

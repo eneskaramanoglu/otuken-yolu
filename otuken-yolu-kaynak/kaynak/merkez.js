@@ -20,7 +20,7 @@ function sayfa(s='profil',mac=null){
  if(!defter.open)defter.showModal();
  icerik.scrollTop=0;defter.scrollTop=0;
  dostRozeti();
- if(s==='dost'&&!mac&&uye)dostYokla(true);
+ if((s==='dost'||s==='lig')&&!mac&&uye)dostYokla(true);
  if(!mac)$('defter-nav').querySelector('[aria-pressed=true]')?.scrollIntoView({block:'nearest',inline:'nearest'});
 }
 $('defter-ac').onclick=async()=>{

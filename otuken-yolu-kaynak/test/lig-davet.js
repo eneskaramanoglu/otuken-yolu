@@ -1,0 +1,74 @@
+const assert=require('node:assert/strict');
+const {randomBytes}=require('node:crypto');
+const {cihaz,db}=require('./hesap');
+const parola=randomBytes(18).toString('hex');
+const sosyal=(x,islem,hedef,no,kod,durum)=>x.api('sosyal',{islem,hedef:hedef.id,no,kod},durum);
+const liste=async x=>(await x.api('sosyal',{islem:'yokla',hal:'menu',sayfa:'a'.repeat(24),yenile:true})).satirlar;
+async function test(){
+ const [a,b,c,d]=['bilge','ayla','ayaz','ayla'].map(cihaz);
+ for(const x of [a,b,c])await x.api('kayit',{id:x.id,parola});
+ await d.api('giris',{id:d.id,parola});
+ const kur=async ad=>(await a.api('ligKur',{ad})).kod;
+ const kod=await kur('Bozkır'),iki=await kur('Bahar');
+ const bag=async x=>(await sosyal(a,'istek',x)).satirlar.find(y=>y.ad===x.id).no;
+ const no=await bag(b);
+ const gonder=async (k=kod,durum=200,x=b,s=no)=>{
+  const r=await sosyal(a,'ligDavet',x,s,k,durum);
+  return r.satirlar?.find(y=>y.ad===x.id).ligler.find(y=>y.kod===k).no;
+ };
+ await gonder(kod,403);
+ await sosyal(b,'kabul',a,no);
+ await sosyal(b,'ligDavet',a,no,kod,403);
+ await sosyal(a,'ligDavet',a,no,kod,400);
+ await gonder(kod,403,c);
+ // Davet çevrimdışıyken gönderilir. Kod yalnızca kabul sonrasında verilir.
+ const ilk=await gonder();
+ await gonder(kod,409);
+ const gelen=(await liste(d))[0].ligler;
+ assert.deepEqual(gelen,[{no:ilk,ad:'Bozkır',benden:false}]);
+ assert.deepEqual(await liste(c),[]);
+ await sosyal(c,'ligKabul',a,ilk,kod,409);
+ await sosyal(a,'ligKabul',b,ilk,kod,403);
+ await sosyal(b,'ligGeri',a,ilk,kod,403);
+ await sosyal(b,'ligReddet',a,ilk);
+ const yeni=await gonder();
+ await sosyal(b,'ligKabul',a,ilk,kod,409);
+ await sosyal(a,'ligGeri',b,yeni);
+ await sosyal(d,'ligKabul',a,yeni,kod,409);
+ // Birden çok turnuva ve bire bir oyun daveti ayrı tutulur.
+ const kabul=await gonder();
+ await gonder(iki);
+ await a.api('sosyal',{islem:'davet',hedef:b.id,no,p:'T'});
+ const katil=x=>sosyal(x,'ligKabul',a,kabul,iki);
+ const yanit=await Promise.all([katil(b),katil(d)]);
+ assert(yanit.every(x=>x.kod===kod));
+ assert.deepEqual((await b.api('durum')).ligler.map(x=>x.kod),[kod]);
+ const kalan=(await liste(b))[0];
+ assert(kalan.davet);assert.deepEqual(kalan.ligler.map(x=>x.ad),['Bahar']);
+ await gonder(kod,409);
+ await b.api('katil',{kod:iki});
+ assert(!(await liste(b))[0].ligler);
+ const uc=await bag(c);await sosyal(c,'kabul',a,uc);
+ const s=await gonder(kod,200,c,uc);
+ await a.api('basla',{kod});
+ assert(!(await liste(c))[0].ligler);
+ await sosyal(c,'ligKabul',a,s,kod,409);
+ await gonder(kod,409,c,uc);
+ const lig=db.get('lig/'+kod).veri;
+ assert.deepEqual(lig.adlar,[a.id,b.id]);
+ assert.deepEqual(lig.f.map(x=>[x.G,x.T]),[[a.id,b.id],[b.id,a.id]]);
+ // İki kişi aynı anda son boş yere tıklarsa yalnızca biri girebilir.
+ const son=await kur('Son yer'),l=db.get('lig/'+son).veri;
+ for(let i=0;i<6;i++)l.adlar.push('uye'+i);
+ const p=await gonder(son),q=await gonder(son,200,c,uc);
+ const sonuc=await Promise.all([sosyal(b,'ligKabul',a,p),sosyal(c,'ligKabul',a,q,undefined,400)]);
+ assert.equal(sonuc[0].kod,son);
+ assert.match(sonuc[1].hata,/kontenjan doldu/);
+ assert.equal(db.get('lig/'+son).veri.adlar.length,8);
+ assert(!(await liste(a)).some(x=>x.ligler));
+ const eski=await gonder(await kur('Kış'));
+ await sosyal(a,'cikar',b,no);
+ await sosyal(b,'ligKabul',a,eski,kod,409);
+ console.log('Doğrudan turnuva daveti, yetkiler, çoklu oturum, kodla katılım, son kontenjan ve fikstür doğrulandı.');
+}
+test().catch(e=>{console.error(e);process.exitCode=1});

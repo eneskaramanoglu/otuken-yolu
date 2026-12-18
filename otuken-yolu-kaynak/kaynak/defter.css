@@ -71,6 +71,20 @@ html[data-cerceve="2"] .damga{outline:3px double #ffce79;outline-offset:1px}
 .arka-sec{grid-template-columns:repeat(3,1fr)}
 .arka-sec .ic{display:block;margin:0 auto 6px;font-size:32px}
 #oyun.film #geri{display:none}
+.yayin-isik{display:inline-flex;align-items:center;gap:6px;font-style:normal;font-weight:700}
+.yayin-isik:before{content:"";width:8px;height:8px;border-radius:50%;background:#64e9b0;box-shadow:0 0 7px #58ddb690}
+#defter .yayin-isik,#defter .seyir-ac{color:#abf5d2}
+#defter .seyir-ac{box-shadow:inset 0 0 0 1px #75c497;background:#184840}
+.seyir-ic{display:flex;align-items:center;justify-content:center;gap:10px 22px;width:100%}
+.seyir-ic>div{min-width:0;font-size:15px;line-height:1.25}
+.seyir-ic strong{display:block;overflow-wrap:anywhere}
+.seyir-ic span{display:block;max-width:38ch;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px;margin-top:3px}
+@media(max-width:700px),(max-height:540px){.seyir-ic span{display:none}}
+#seyir-don{flex:none;font-size:15px;padding:8px 11px}
+@media(max-width:520px){
+ .seyir-ic{justify-content:space-between;gap:6px}
+ .seyir-ic>div,#seyir-don{font-size:14px}
+}
 #oyun.film :is([data-k],[data-l],[data-region]){pointer-events:none}
 #oyun.film #cub{padding:8px 12px;align-content:center}
 .film-ic{display:flex;flex-wrap:wrap;width:100%;gap:5px 12px;align-items:center;justify-content:center}

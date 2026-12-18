@@ -18,6 +18,8 @@ Turnuva kurucusu, kabul edilmiş arkadaşlık kaydına birden fazla farklı turn
 
 Fikstür daveti normal maç davetinin iki dakikalık süresini ve uygunluk kontrolünü kullanır. Sunucu göndereni ve rakibi maç satırından doğrular. Davet kabulünde ve davet eden masayı açtığında aynı `oyna` işlemi çalışır. Turnuva kodu ve maç sırası sunucudaki davetten alınır. `node test/fikstur-davet.js` tarafları, aynı odaya yeniden girişi ve geçersiz davetleri sınar.
 
+Canlı izleme yalnızca turnuvanın diğer katılımcılarına açıktır. `seyir` işlemi, maç ve üyelik doğrulamasından sonra yalnızca görünür masa bilgisini gönderir. İstemci yaklaşık 1,8 saniyede bir sürümü kontrol eder ve sekme gizliyken durur. Kayıt, oyuncu koltukları, özel seçimler ve ses bağlantısı bu akışa dahil edilmez. `node test/seyir.js` yetki, bilgi gizleme, değişmeyen sürüm ve bitiş kontrollerini çalıştırır.
+
 ### Misafir olarak oyun
 
 - **Profil ve sıralama** aynı ekrandaki iki oyuncuyu adlarına göre gruplar. Bilgisayara karşı ve çevrimiçi maçlarda yalnızca yerel oyuncu sayılır. Eğitim maçları sayılmaz. Sekiz başarım birer unvan açar.

@@ -74,10 +74,51 @@ async function giris(b,q,s){
  cerez(s,id+'.'+v);
  return {id};
 }
-async function gorunum(u){
+function macBasladi(d,kod,i,f){
+ return d?.lig?.kod===kod&&d.lig.i===i&&d.seats.G==='@'+f.G&&d.seats.T==='@'+f.T&&d.bas>0&&d.bas<=Date.now();
+}
+// Yalnızca seçili fikstürdeki diğer oyuncuların açık masalarını sorgula.
+async function ligGorunumu(lig,id,secili){
+ const f=await Promise.all(lig.f.map(async (mac,i)=>{
+  if(!mac.oda||mac.G===id||mac.T===id)return mac;
+  const satir={...mac,oda:true};
+  if(!mac.win&&secili===lig.kod){
+   const d=await oku(mac.oda);
+   satir.canli=macBasladi(d,lig.kod,i,mac)&&!d.S.win;
+  }
+  return satir;
+ }));
+ return {...lig,f};
+}
+async function seyir(b,id){
+ const {kod,i,rev=0}=b;
+ gerekli(typeof kod==='string'&&/^[A-Z2-9]{10}$/.test(kod)&&Number.isSafeInteger(i)&&i>=0&&Number.isSafeInteger(rev)&&rev>=0);
+ // Başlamış ligde eşleşmeler sabit. Kısa süreli izin hesap ve maça özeldir.
+ const k='seyir:'+id+':'+kod+':'+i;
+ const izin=rev&&await c().get(k);
+ let f=izin;
+ if(!izin){
+  const lig=await getir('lig/'+kod);
+  gerekli(lig?.adlar.includes(id),'Yalnızca turnuva katılımcıları izleyebilir.',403);
+  f=lig.f[i];
+  gerekli(f&&f.G!==id&&f.T!==id,'Bu karşılaşmayı izleyemezsin.',403);
+  if(f.win&&rev)return {son:f.win};
+  gerekli(f.oda&&!f.win,'Bu maç şu anda canlı değil.',409);
+ }
+ const d=await oku(f.oda);
+ gerekli(macBasladi(d,kod,i,f),'Maç henüz başlamadı.',409);
+ gerekli(!d.S.win||rev>0,'Bu maç tamamlandı.',409);
+ if(!izin&&!d.S.win)await c().set(k,{G:f.G,T:f.T,oda:f.oda},{ttl:30,name:'seyir'});
+ if(rev>=d.rev)return {rev:d.rev};
+ // Koltuklar, kayıt, özel seçimler ve oda bağlantıları izleyiciye gönderilmez.
+ const S=acikMasa(d);
+ S.q=[];S.disc=[];
+ return {rev:d.rev,ad:{G:f.G,T:f.T},S};
+}
+async function gorunum(u,secili){
  const [gecmis,puan,...ligler]=await Promise.all([getir('arsiv/'+u.id),getir('derece'),...u.ligler.map(id=>getir('lig/'+id))]);
  return {id:u.id,profil:u.profil,surum:u.surum,odalar:u.odalar,maclar:gecmis?.maclar||[],puan:puan?.liste||[],
-  ligler:ligler.filter(x=>x?.adlar.includes(u.id))};
+  ligler:await Promise.all(ligler.filter(x=>x?.adlar.includes(u.id)).map(x=>ligGorunumu(x,u.id,secili)))};
 }
 async function odaEkle(id,kod){
  await guncelle(anahtar(id),u=>{
@@ -200,7 +241,7 @@ async function hesap(b,q,s){
  if(b.a==='durum'&&!q.headers.cookie)return {id:null};
  gerekli(depo.aktif,'Çevrimiçi depolama hazır değil.',503);
  if(b.a==='kayit'||b.a==='giris')return giris(b,q,s);
- const kim=await oturum(q,b.a==='sosyal'&&b.islem==='yokla');
+ const kim=await oturum(q,b.a==='seyir'||b.a==='sosyal'&&b.islem==='yokla');
  if(b.a==='sosyal'){
   if(!kim)girisGerek();
   return sosyal(b,q,kim);
@@ -215,8 +256,9 @@ async function hesap(b,q,s){
  }
  if(!kim){if(b.a==='durum')return {id:null};girisGerek()}
  const {id,u}=kim;
- if(b.a==='durum')return gorunum(u);
+ if(b.a==='durum')return gorunum(u,b.seciliLig);
  if(b.sahip!==id)girisGerek();
+ if(b.a==='seyir')return seyir(b,id);
  if(b.a==='profil'){
   const profil=profilAl(b.profil);
   gerekli(profil.ad,'Adını yaz.');

@@ -48,13 +48,17 @@ async function sira(k,fn){
  try{return await yeni}finally{if(siralar.get(k)===yeni)siralar.delete(k)}
 }
 const koltuk=(d,t)=>d.seats.G===t?'G':d.seats.T===t?'T':null;
-function gor(d,t){
- const p=koltuk(d,t),o=opp(p),S=structuredClone(d.S);
+function acikMasa(d){
+ const S=structuredClone(d.S);
  // Kapalı kartlarda bölüm numarası arka yüzün çizimi için yeterlidir.
  for(const l of S.lay)if(!l.up)l.id=S.ch+'-01';
  for(const i of [1,2,3])S.decks[i].fill(i+'-01');
  S.lmDeck=[];
  for(const a in S.stacks)S.stacks[a].fill(a+'1');
+ return S;
+}
+function gor(d,t){
+ const p=koltuk(d,t),o=opp(p),S=acikMasa(d);
  // Canlı maçta kayıt, deste sıraları ve rakip anahtarı istemciye gönderilmez.
  const {kayit,lig,bekleyen,sonMac,davetNo,...gorunum}=d;
  if(davetNo)gorunum.ozel=true;

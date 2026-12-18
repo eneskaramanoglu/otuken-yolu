@@ -69,4 +69,4 @@ async function test(){
  console.log('İki cihaz, giriş, oturum kapatma, profil çakışması, yetkiler, lig, tekrar ve genel puan geçti.');
 }
 if(require.main===module)test().catch(e=>{console.error(e);process.exitCode=1});
-module.exports={oda,db,on,cihaz};
+module.exports={oda,db,on,cihaz,hamleler};

@@ -10,11 +10,67 @@ function filmAc(m,i=0){
  $('oyun').classList.add('film');$('cik').textContent='İzlemeyi bitir';
  kareyeGit(i);scrollTo(0,0);
 }
+// Canlı seyirde tek kare tutulur. Oyuncu odasına ve ses kanalına bağlanılmaz.
+async function seyirAc(kod,i){
+ const x=await istek('seyir',{kod,i});
+ if(!defter.open||S||sekme!=='lig'||seciliLig!==kod)return;
+ if(!okS(x.S)||!x.ad)throw Error('Canlı masa açılamadı.');
+ film={canli:true,kod,i,rev:x.rev,top:$('defter-ic').scrollTop,durum:''};
+ defter.close();
+ net=bot=ders=gunluk=biten=sel=from=me=null;hist=[];names=x.ad;izle(null);
+ $('oyun').classList.add('film','seyir');$('cik').textContent='Çık';
+ S=x.S;draw();scrollTo(0,0);
+ seyirBekle(film);
+}
+function seyirBekle(f){
+ clearTimeout(f.saat);
+ if(film===f&&!document.hidden&&!f.son&&!S.win)f.saat=setTimeout(()=>seyirYenile(f),f.durum?4000:1800);
+}
+async function seyirYenile(f){
+ if(film!==f||f.son||S.win||f.mesgul||document.hidden)return;
+ clearTimeout(f.saat);f.mesgul=true;
+ try{
+  const x=await istek('seyir',{kod:f.kod,i:f.i,rev:f.rev});
+  if(film!==f)return;
+  if(x.son){f.son=x.son;f.durum='';return seyirCubugu($('cub'))}
+  if(x.rev>f.rev){
+   if(!okS(x.S))throw Error('Masa okunamadı.');
+   S=x.S;f.rev=x.rev;f.durum='';draw();
+  }else if(f.durum){f.durum='';seyirCubugu($('cub'))}
+ }catch(e){
+  if(film!==f)return;
+  if([401,403,409].includes(e.durum)){
+   $('cik').click();agHatasi(e);return;
+  }
+  f.durum='Bağlantı bekleniyor…';seyirCubugu($('cub'));
+ }finally{
+  f.mesgul=false;
+  if(film===f)seyirBekle(f);
+ }
+}
+function seyirCubugu(b){
+ const f=film,son=f.son||S.win;
+ const satir=son?(son.p?names[son.p]+' kazandı':'Berabere'):f.durum||'Sırada @'+names[S.turn];
+ const [p,metin]=S.log.at(-1)||[];
+ const sonHamle=f.son?'Son görüntü':(p?'@'+names[p]+' · ':'')+(metin||'');
+ const etiket=son?'Bitti':f.durum?'Kesildi':'Canlı';
+ b.className=son?.p||S.turn;
+ if(!$('seyir-don')){
+  b.innerHTML='<div class="seyir-ic"><div role="status"></div><button type="button" class="line" id="seyir-don">Fikstüre dön</button></div>';
+  $('seyir-don').onclick=()=>$('cik').click();
+ }
+ b.querySelector('[role=status]').innerHTML='<b class="'+(son||f.durum?'':'yayin-isik')+'">'+etiket+'</b> · '+(f.i+1)+'. maç'+
+  '<strong>'+esc(satir)+'</strong><span>'+esc(sonHamle)+'</span>';
+}
+addEventListener('online',()=>{if(film?.canli)seyirYenile(film)});
 function filmKapat(){
  if(!film)return;
- const m=film.m;clearTimeout(film.saat);film=null;
- $('oyun').classList.remove('film');$('cik').textContent='Çık';
- sayfa('maclar',m);
+ const f=film;clearTimeout(f.saat);film=null;
+ $('oyun').classList.remove('film','seyir');$('cik').textContent='Çık';
+ if(f.canli){
+  seciliLig=f.kod;sayfa('lig');$('defter-ic').scrollTop=f.top;defterYenile();return;
+ }
+ sayfa('maclar',f.m);
 }
 function kareyeGit(i){
  if(!film)return;
@@ -28,6 +84,7 @@ function kareyeGit(i){
  if(f.oyna)f.saat=setTimeout(()=>kareyeGit(i+1),(olay.savas?2250:1550)/f.hiz);
 }
 function izleyici(b){
+ if(film.canli)return seyirCubugu(b);
  const f=film,n=f.kare.length-1,x=f.kare[f.i];
  b.className=x.p||S.turn;
  const etiket=(x.p?esc(names[x.p])+' · ':'')+esc(x.metin);
@@ -52,5 +109,9 @@ $('cub').addEventListener('click',e=>{
  }else{f.oyna=false;kareyeGit(f.i+(k==='ileri'?1:-1))}
 });
 document.addEventListener('visibilitychange',()=>{
+ if(film?.canli){
+  if(document.hidden)clearTimeout(film.saat);else seyirYenile(film);
+  return;
+ }
  if(film&&document.hidden){film.oyna=false;clearTimeout(film.saat);izleyici($('cub'))}
 });

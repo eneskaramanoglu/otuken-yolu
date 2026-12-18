@@ -6,7 +6,7 @@ const cihazAnahtari=k=>'otuken-'+(uye?uye.id+':':'')+k;
 const agTus=(a,y,cls='line')=>'<button type="button" class="'+cls+'" data-ag="'+a+'">'+y+'</button>';
 async function istek(a,ek={}){
  const cevap=await fetch('/api/oda',{method:'POST',headers:{'content-type':'application/json','x-otuken':'1'},
-  body:JSON.stringify({is:'hesap',a,sahip:uye?.id,...ek}),signal:AbortSignal.timeout(20000)});
+  body:JSON.stringify({is:'hesap',a,sahip:uye?.id,seciliLig:a==='durum'?seciliLig:undefined,...ek}),signal:AbortSignal.timeout(a==='seyir'?8000:20000)});
  const x=await cevap.json();
  if(!cevap.ok)throw Object.assign(Error(x.hata||'İşlem tamamlanamadı.'),{durum:cevap.status});
  return x;
@@ -124,9 +124,9 @@ function internetLigi(){
    '<div id="mac-davet-not" role="status">'+esc(macDavetNotu)+'</div>'+
    x.f.map((f,i)=>{
     const benim=f.G===uye.id||f.T===uye.id;
-    const y=f.win?(f.win.p?esc(f[f.win.p])+' kazandı':'Berabere'):f.oda?'Masa açık':'Bekliyor';
+    const y=f.win?(f.win.p?esc(f[f.win.p])+' kazandı':'Berabere'):f.canli?'<em class="yayin-isik">Canlı</em>':f.oda?(benim?'Masa açık':'Hazırlık'):'Bekliyor';
     return '<div class="an fikstur-mac"><span><b>'+(i+1)+'. '+esc(f.G)+' · '+esc(f.T)+'</b><small>'+y+'</small></span>'+
-     (benim?(f.win?tus('ozet-'+f.id,'Özet'):'<div data-fikstur="'+i+'">'+fiksturIslemleri(x,i)+'</div>'):'')+'</div>';
+     (benim?(f.win?tus('ozet-'+f.id,'Özet'):'<div data-fikstur="'+i+'">'+fiksturIslemleri(x,i)+'</div>'):f.canli?agTus('seyir-'+i,'Canlı izle','line seyir-ac'):'')+'</div>';
    }).join(''));
 }
 async function calis(fn){
@@ -155,7 +155,11 @@ defter.addEventListener('click',e=>{
  const b=e.target.closest('[data-ag]'),a=b?.dataset.ag;
  if(!a||isli)return;
  if(a==='giris'||a==='kayit'){girisTuru=a;sayfa('profil');$('oturum-form').elements.kullanici.focus();return}
- if(a==='liste'||a.startsWith('lig-')){seciliLig=a==='liste'?'':a.slice(4);sayfa('lig');return}
+ if(a==='liste'||a.startsWith('lig-')){
+  seciliLig=a==='liste'?'':a.slice(4);sayfa('lig');
+  if(seciliLig)defterYenile();
+  return;
+ }
  calis(async()=>{
   if(a==='cikis'){await hesapIslem;await istek('cikis');bagla({});return sayfa('profil')}
   if(a==='kopyala'){await navigator.clipboard.writeText(seciliLig);b.textContent='Kopyalandı';return}
@@ -167,6 +171,7 @@ defter.addEventListener('click',e=>{
    return tazele('maclar');
   }
   if(a==='basla')await istek('basla',{kod:seciliLig});
+  if(a.startsWith('seyir-'))return seyirAc(seciliLig,Number(a.slice(6)));
   if(a.startsWith('oyna-')){
    const {d}=await istek('oyna',{kod:seciliLig,i:Number(a.slice(5))});
    if(!okD(d)||S)return;
@@ -194,14 +199,16 @@ addEventListener('online',()=>{
  if(uye)for(const k of bekleyen(uye.id))sirala(()=>ilet(k));
  else if(!S&&!defter.open)hesapYenile().catch(agHatasi);
 });
-setInterval(async()=>{
+async function defterYenile(){
  if(!uye||!defter.open||S||document.hidden||isli||seciliMac||!['puan','lig'].includes(sekme)||sekme==='lig'&&!seciliLig)return;
- const top=$('defter-ic').scrollTop,once=sekme;
+ const once=sekme,kod=seciliLig;
  try{
   const x=await istek('durum');
-  if(!defter.open||S||isli||sekme!==once||seciliMac||uye?.id!==x.id)return;
+  if(!defter.open||S||isli||sekme!==once||seciliLig!==kod||seciliMac||uye?.id!==x.id)return;
   if(JSON.stringify([uye.ligler,uye.puan])!==JSON.stringify([x.ligler,x.puan])){
+   const top=$('defter-ic').scrollTop;
    bagla(x);sayfa(once);$('defter-ic').scrollTop=top;
   }
  }catch(e){agHatasi(e)}
-},10000);
+}
+setInterval(defterYenile,10000);

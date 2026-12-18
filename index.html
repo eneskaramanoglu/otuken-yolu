@@ -962,6 +962,20 @@ html[data-cerceve="2"] .damga{outline:3px double #ffce79;outline-offset:1px}
 .arka-sec{grid-template-columns:repeat(3,1fr)}
 .arka-sec .ic{display:block;margin:0 auto 6px;font-size:32px}
 #oyun.film #geri{display:none}
+.yayin-isik{display:inline-flex;align-items:center;gap:6px;font-style:normal;font-weight:700}
+.yayin-isik:before{content:"";width:8px;height:8px;border-radius:50%;background:#64e9b0;box-shadow:0 0 7px #58ddb690}
+#defter .yayin-isik,#defter .seyir-ac{color:#abf5d2}
+#defter .seyir-ac{box-shadow:inset 0 0 0 1px #75c497;background:#184840}
+.seyir-ic{display:flex;align-items:center;justify-content:center;gap:10px 22px;width:100%}
+.seyir-ic>div{min-width:0;font-size:15px;line-height:1.25}
+.seyir-ic strong{display:block;overflow-wrap:anywhere}
+.seyir-ic span{display:block;max-width:38ch;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px;margin-top:3px}
+@media(max-width:700px),(max-height:540px){.seyir-ic span{display:none}}
+#seyir-don{flex:none;font-size:15px;padding:8px 11px}
+@media(max-width:520px){
+ .seyir-ic{justify-content:space-between;gap:6px}
+ .seyir-ic>div,#seyir-don{font-size:14px}
+}
 #oyun.film :is([data-k],[data-l],[data-region]){pointer-events:none}
 #oyun.film #cub{padding:8px 12px;align-content:center}
 .film-ic{display:flex;flex-wrap:wrap;width:100%;gap:5px 12px;align-items:center;justify-content:center}
@@ -4432,11 +4446,67 @@ function filmAc(m,i=0){
  $('oyun').classList.add('film');$('cik').textContent='İzlemeyi bitir';
  kareyeGit(i);scrollTo(0,0);
 }
+// Canlı seyirde tek kare tutulur. Oyuncu odasına ve ses kanalına bağlanılmaz.
+async function seyirAc(kod,i){
+ const x=await istek('seyir',{kod,i});
+ if(!defter.open||S||sekme!=='lig'||seciliLig!==kod)return;
+ if(!okS(x.S)||!x.ad)throw Error('Canlı masa açılamadı.');
+ film={canli:true,kod,i,rev:x.rev,top:$('defter-ic').scrollTop,durum:''};
+ defter.close();
+ net=bot=ders=gunluk=biten=sel=from=me=null;hist=[];names=x.ad;izle(null);
+ $('oyun').classList.add('film','seyir');$('cik').textContent='Çık';
+ S=x.S;draw();scrollTo(0,0);
+ seyirBekle(film);
+}
+function seyirBekle(f){
+ clearTimeout(f.saat);
+ if(film===f&&!document.hidden&&!f.son&&!S.win)f.saat=setTimeout(()=>seyirYenile(f),f.durum?4000:1800);
+}
+async function seyirYenile(f){
+ if(film!==f||f.son||S.win||f.mesgul||document.hidden)return;
+ clearTimeout(f.saat);f.mesgul=true;
+ try{
+  const x=await istek('seyir',{kod:f.kod,i:f.i,rev:f.rev});
+  if(film!==f)return;
+  if(x.son){f.son=x.son;f.durum='';return seyirCubugu($('cub'))}
+  if(x.rev>f.rev){
+   if(!okS(x.S))throw Error('Masa okunamadı.');
+   S=x.S;f.rev=x.rev;f.durum='';draw();
+  }else if(f.durum){f.durum='';seyirCubugu($('cub'))}
+ }catch(e){
+  if(film!==f)return;
+  if([401,403,409].includes(e.durum)){
+   $('cik').click();agHatasi(e);return;
+  }
+  f.durum='Bağlantı bekleniyor…';seyirCubugu($('cub'));
+ }finally{
+  f.mesgul=false;
+  if(film===f)seyirBekle(f);
+ }
+}
+function seyirCubugu(b){
+ const f=film,son=f.son||S.win;
+ const satir=son?(son.p?names[son.p]+' kazandı':'Berabere'):f.durum||'Sırada @'+names[S.turn];
+ const [p,metin]=S.log.at(-1)||[];
+ const sonHamle=f.son?'Son görüntü':(p?'@'+names[p]+' · ':'')+(metin||'');
+ const etiket=son?'Bitti':f.durum?'Kesildi':'Canlı';
+ b.className=son?.p||S.turn;
+ if(!$('seyir-don')){
+  b.innerHTML='<div class="seyir-ic"><div role="status"></div><button type="button" class="line" id="seyir-don">Fikstüre dön</button></div>';
+  $('seyir-don').onclick=()=>$('cik').click();
+ }
+ b.querySelector('[role=status]').innerHTML='<b class="'+(son||f.durum?'':'yayin-isik')+'">'+etiket+'</b> · '+(f.i+1)+'. maç'+
+  '<strong>'+esc(satir)+'</strong><span>'+esc(sonHamle)+'</span>';
+}
+addEventListener('online',()=>{if(film?.canli)seyirYenile(film)});
 function filmKapat(){
  if(!film)return;
- const m=film.m;clearTimeout(film.saat);film=null;
- $('oyun').classList.remove('film');$('cik').textContent='Çık';
- sayfa('maclar',m);
+ const f=film;clearTimeout(f.saat);film=null;
+ $('oyun').classList.remove('film','seyir');$('cik').textContent='Çık';
+ if(f.canli){
+  seciliLig=f.kod;sayfa('lig');$('defter-ic').scrollTop=f.top;defterYenile();return;
+ }
+ sayfa('maclar',f.m);
 }
 function kareyeGit(i){
  if(!film)return;
@@ -4450,6 +4520,7 @@ function kareyeGit(i){
  if(f.oyna)f.saat=setTimeout(()=>kareyeGit(i+1),(olay.savas?2250:1550)/f.hiz);
 }
 function izleyici(b){
+ if(film.canli)return seyirCubugu(b);
  const f=film,n=f.kare.length-1,x=f.kare[f.i];
  b.className=x.p||S.turn;
  const etiket=(x.p?esc(names[x.p])+' · ':'')+esc(x.metin);
@@ -4474,6 +4545,10 @@ $('cub').addEventListener('click',e=>{
  }else{f.oyna=false;kareyeGit(f.i+(k==='ileri'?1:-1))}
 });
 document.addEventListener('visibilitychange',()=>{
+ if(film?.canli){
+  if(document.hidden)clearTimeout(film.saat);else seyirYenile(film);
+  return;
+ }
  if(film&&document.hidden){film.oyna=false;clearTimeout(film.saat);izleyici($('cub'))}
 });
 
@@ -4485,7 +4560,7 @@ const cihazAnahtari=k=>'otuken-'+(uye?uye.id+':':'')+k;
 const agTus=(a,y,cls='line')=>'<button type="button" class="'+cls+'" data-ag="'+a+'">'+y+'</button>';
 async function istek(a,ek={}){
  const cevap=await fetch('/api/oda',{method:'POST',headers:{'content-type':'application/json','x-otuken':'1'},
-  body:JSON.stringify({is:'hesap',a,sahip:uye?.id,...ek}),signal:AbortSignal.timeout(20000)});
+  body:JSON.stringify({is:'hesap',a,sahip:uye?.id,seciliLig:a==='durum'?seciliLig:undefined,...ek}),signal:AbortSignal.timeout(a==='seyir'?8000:20000)});
  const x=await cevap.json();
  if(!cevap.ok)throw Object.assign(Error(x.hata||'İşlem tamamlanamadı.'),{durum:cevap.status});
  return x;
@@ -4603,9 +4678,9 @@ function internetLigi(){
    '<div id="mac-davet-not" role="status">'+esc(macDavetNotu)+'</div>'+
    x.f.map((f,i)=>{
     const benim=f.G===uye.id||f.T===uye.id;
-    const y=f.win?(f.win.p?esc(f[f.win.p])+' kazandı':'Berabere'):f.oda?'Masa açık':'Bekliyor';
+    const y=f.win?(f.win.p?esc(f[f.win.p])+' kazandı':'Berabere'):f.canli?'<em class="yayin-isik">Canlı</em>':f.oda?(benim?'Masa açık':'Hazırlık'):'Bekliyor';
     return '<div class="an fikstur-mac"><span><b>'+(i+1)+'. '+esc(f.G)+' · '+esc(f.T)+'</b><small>'+y+'</small></span>'+
-     (benim?(f.win?tus('ozet-'+f.id,'Özet'):'<div data-fikstur="'+i+'">'+fiksturIslemleri(x,i)+'</div>'):'')+'</div>';
+     (benim?(f.win?tus('ozet-'+f.id,'Özet'):'<div data-fikstur="'+i+'">'+fiksturIslemleri(x,i)+'</div>'):f.canli?agTus('seyir-'+i,'Canlı izle','line seyir-ac'):'')+'</div>';
    }).join(''));
 }
 async function calis(fn){
@@ -4634,7 +4709,11 @@ defter.addEventListener('click',e=>{
  const b=e.target.closest('[data-ag]'),a=b?.dataset.ag;
  if(!a||isli)return;
  if(a==='giris'||a==='kayit'){girisTuru=a;sayfa('profil');$('oturum-form').elements.kullanici.focus();return}
- if(a==='liste'||a.startsWith('lig-')){seciliLig=a==='liste'?'':a.slice(4);sayfa('lig');return}
+ if(a==='liste'||a.startsWith('lig-')){
+  seciliLig=a==='liste'?'':a.slice(4);sayfa('lig');
+  if(seciliLig)defterYenile();
+  return;
+ }
  calis(async()=>{
   if(a==='cikis'){await hesapIslem;await istek('cikis');bagla({});return sayfa('profil')}
   if(a==='kopyala'){await navigator.clipboard.writeText(seciliLig);b.textContent='Kopyalandı';return}
@@ -4646,6 +4725,7 @@ defter.addEventListener('click',e=>{
    return tazele('maclar');
   }
   if(a==='basla')await istek('basla',{kod:seciliLig});
+  if(a.startsWith('seyir-'))return seyirAc(seciliLig,Number(a.slice(6)));
   if(a.startsWith('oyna-')){
    const {d}=await istek('oyna',{kod:seciliLig,i:Number(a.slice(5))});
    if(!okD(d)||S)return;
@@ -4673,17 +4753,19 @@ addEventListener('online',()=>{
  if(uye)for(const k of bekleyen(uye.id))sirala(()=>ilet(k));
  else if(!S&&!defter.open)hesapYenile().catch(agHatasi);
 });
-setInterval(async()=>{
+async function defterYenile(){
  if(!uye||!defter.open||S||document.hidden||isli||seciliMac||!['puan','lig'].includes(sekme)||sekme==='lig'&&!seciliLig)return;
- const top=$('defter-ic').scrollTop,once=sekme;
+ const once=sekme,kod=seciliLig;
  try{
   const x=await istek('durum');
-  if(!defter.open||S||isli||sekme!==once||seciliMac||uye?.id!==x.id)return;
+  if(!defter.open||S||isli||sekme!==once||seciliLig!==kod||seciliMac||uye?.id!==x.id)return;
   if(JSON.stringify([uye.ligler,uye.puan])!==JSON.stringify([x.ligler,x.puan])){
+   const top=$('defter-ic').scrollTop;
    bagla(x);sayfa(once);$('defter-ic').scrollTop=top;
   }
  }catch(e){agHatasi(e)}
-},10000);
+}
+setInterval(defterYenile,10000);
 
 // Arkadaş ekranı yalnızca hesap ve oda API'siyle konuşur. Oyunun sıra ve hamleleri değişmez.
 const sosyalSekme=kimlikUret().slice(0,24);

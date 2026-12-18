@@ -4,7 +4,23 @@ function sesliSohbet(api){
  const kutu=document.getElementById('telsiz'),bas=el(''),ayar=el('-ayar'),panel=el('-panel');
  const bilgi=el('-bilgi'),durum=el('-durum'),katil=el('-katil'),ayril=el('-ayril'),ses=el('-ses');
  const destek=!!(window.isSecureContext&&window.RTCPeerConnection&&navigator.mediaDevices?.getUserMedia);
- const aciklama='İkiniz de sohbete katılın. Konuşmak için mikrofonu veya V tuşunu basılı tutun. Doğrudan bağlantıda diğer oyuncu IP adresinizi görebilir.';
+ const modlar=document.querySelectorAll('[data-konus-mod]');
+ let tek=false;
+ try{tek=localStorage.getItem('otuken-mikrofon-modu')==='tek'}catch{}
+ const ipucu=()=>tek?'Mikrofona dokun veya V tuşuna bas. Mikrofon açık kalır. Tekrar basınca kapanır.':'Mikrofonu veya V tuşunu basılı tut. Bıraktığında mikrofon kapanır.';
+ function modGoster(){
+  for(const b of modlar)b.setAttribute('aria-pressed',String((b.dataset.konusMod==='tek')===tek));
+  el('-ipucu').textContent=ipucu();
+  kutu.dataset.mod=tek?'tek':'bas';
+ }
+ modGoster();
+ for(const b of modlar)b.onclick=()=>{
+  const yeni=b.dataset.konusMod==='tek';
+  if(yeni===tek)return;
+  birak();tek=yeni;
+  try{localStorage.setItem('otuken-mikrofon-modu',tek?'tek':'bas')}catch{}
+  modGoster();haber();goster();
+ };
  let kod=null,taraf=null,rakipBekle=false,oturum=null,tutus=null,bildirim=0;
  function haber(metin='',ms=0){
   clearTimeout(bildirim);durum.textContent=metin;
@@ -18,16 +34,18 @@ function sesliSohbet(api){
  }
  function goster(){
   const s=oturum,hazir=s?.hazir;
-  const metin=!s?'Bas konuş':!hazir?'Bekliyor':s.engel?'Sesi aç':tutus?.iz?'Ses açık':tutus?'Açılıyor':s.duy?'Dinle':'Bas konuş';
+  const metin=!s?(tek?'Mikrofon':'Bas konuş'):!hazir?'Bekliyor':tutus?.iz?'Mik. açık':
+   tutus?'Açılıyor':s.engel?'Sesi aç':tek?'Sessiz':s.duy?'Dinle':'Bas konuş';
   kutu.dataset.hal=!s?'kapali':!hazir?'bekle':tutus?.iz?'konus':s.duy?'dinle':'hazir';
   bas.querySelector('span').textContent=metin;
-  bas.title=!s?'Bas konuş · Sesli sohbete katıl':hazir&&!s.engel?metin+' · Basılı tut veya V tuşunu kullan':metin;
+  bas.title=!s?metin+' · Sesli sohbete katıl':hazir&&!s.engel?
+   (tek?(tutus?'Mikrofonu kapat':'Mikrofonu aç')+' · V':metin+' · Basılı tut veya V tuşunu kullan'):metin;
   bas.setAttribute('aria-label',bas.title);
   bas.setAttribute('aria-pressed',String(!!tutus?.iz));
   ayar.hidden=!s;katil.hidden=!!s||!destek;ayril.hidden=!s;
-  bilgi.textContent=!destek?'Sesli sohbet için güncel bir tarayıcıda HTTPS bağlantısı gerekiyor.':!s?(rakipBekle?'Şimdi katılabilirsin. Arkadaşın odaya girip sohbete katıldığında bağlantı kurulur. Mikrofon sadece basılı tutarken açılır. Diğer oyuncu IP adresini görebilir.':aciklama):
-   !hazir?'Diğer oyuncu da mikrofon simgesinden sohbete katılmalı.':
-   'Konuşmak için mikrofonu veya V tuşunu basılı tut. Bıraktığında mikrofon kapanır.';
+  bilgi.textContent=!destek?'Sesli sohbet için güncel bir tarayıcıda HTTPS bağlantısı gerekiyor.':ipucu()+
+   (!s?' İkiniz de sohbete katılın. Doğrudan bağlantıda diğer oyuncu IP adresini görebilir.':
+    !hazir?' Diğer oyuncunun katılması bekleniyor.':'');
   document.getElementById('ezgi').dispatchEvent(new CustomEvent('konusma',{detail:!!(s?.duy||tutus?.iz)}));
  }
  function ilet(m){
@@ -71,7 +89,7 @@ function sesliSohbet(api){
    // İzin beklenirken parmak kalkmış, sekme değişmiş veya oda kapanmış olabilir.
    if(t!==tutus||s!==oturum||document.hidden){
     akis.getTracks().forEach(a=>a.stop());
-    if(s===oturum&&!tutus&&!document.hidden)haber('Konuşmak için yeniden basılı tut.',3000);
+    if(s===oturum&&!tutus&&!document.hidden&&!tek)haber('Konuşmak için yeniden basılı tut.',3000);
     return;
    }
    t.iz=iz;
@@ -80,7 +98,7 @@ function sesliSohbet(api){
    if(t!==tutus)return;
    ilet('konus');goster();
   }catch(e){
-   if(s!==oturum||(tutus&&t!==tutus))return;
+   if(s!==oturum||t!==tutus)return;
    birak();
    haber(e.name==='NotAllowedError'?'Mikrofon iznini site ayarlarından aç.':e.name==='NotFoundError'?'Mikrofon bulunamadı.':'Mikrofon açılamadı. Tekrar dene.',5500);
   }
@@ -92,7 +110,7 @@ function sesliSohbet(api){
   kanal.onopen=()=>{
    if(!etkin())return;
    s.hazir=true;clearTimeout(s.zaman);menu(false);goster();
-   if(!s.engel)haber('Bağlandı. Mikrofonu veya V tuşunu basılı tut.',4800);
+   if(!s.engel)haber('Bağlandı. '+ipucu(),4800);
   };
   kanal.onmessage=e=>{
    if(!etkin())return;
@@ -177,13 +195,20 @@ function sesliSohbet(api){
  };
  ayril.onclick=()=>{kapat();bas.focus()};
  ayar.onclick=()=>menu(panel.hidden);
+ // İkinci basış, izin bekleyen bir mikrofon isteğini de iptal eder.
+ function acKapa(){
+  if(tutus){birak();menu(false);haber()}
+  else konus('tek');
+ }
  bas.onclick=()=>{
   if(!oturum?.hazir)menu(panel.hidden);
+  else if(tek&&tutus)acKapa();
   else if(oturum.engel){haber();dinle(oturum)}
+  else if(tek)acKapa();
  };
  bas.oncontextmenu=e=>e.preventDefault();
  bas.onpointerdown=e=>{
-  if(!oturum?.hazir||oturum.engel||e.button!==0||!e.isPrimary)return;
+  if(tek||!oturum?.hazir||oturum.engel||e.button!==0||!e.isPrimary)return;
   bas.setPointerCapture(e.pointerId);konus(e.pointerId);
  };
  for(const ev of ['pointerup','pointercancel','lostpointercapture'])bas.addEventListener(ev,e=>{
@@ -193,9 +218,11 @@ function sesliSohbet(api){
  document.addEventListener('keydown',e=>{
   if(e.key==='Escape'){birak();menu(false);return}
   if(e.ctrlKey||e.altKey||e.metaKey||e.target.closest?.('input,textarea,select,[contenteditable]'))return;
-  if(!oturum?.hazir||oturum.engel)return;
+  if(!oturum?.hazir||oturum.engel&&!(tek&&tutus))return;
   if(e.code==='KeyV'||(e.target===bas&&['Space','Enter'].includes(e.code))){
-   e.preventDefault();if(!e.repeat)konus(e.code);
+   e.preventDefault();
+   if(e.repeat)return;
+   if(tek)acKapa();else konus(e.code);
   }
  });
  document.addEventListener('keyup',e=>{if(tutus&&e.code===tutus.tus)birak()});

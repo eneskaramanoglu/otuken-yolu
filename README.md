@@ -57,11 +57,14 @@ Oyuncu panellerinde yol, boy ve bölge hedefleri yer alır. Zafere iki adım, bi
 
 İki cihazda maç bittiğinde her oyuncu kendi sonucunu görür. Aynı ekranda iki tarafın sonucu birlikte gösterilir. **Tahtaya bak** ile son konumu inceleyebilir, **Sonucu gör** ile geri dönebilirsiniz.
 
-## Bas konuş
+## Mikrofon ve sesli sohbet
 
-Ana menüde **Bas konuş** düğmesinden **İki ayrı cihazda oyna** seçeneğine geçin. İkiniz de odanın üst çubuğunda **Bas konuş** düğmesine, ardından **Sohbete katıl** seçeneğine dokunun. Odayı kuran kişi diğer oyuncuyu beklerken de katılabilir. Bağlantı kurulunca mikrofon düğmesini veya klavyede **V** tuşunu basılı tutarak konuşun. İlk kullanımda mikrofon iznini verdikten sonra gerekirse tekrar basın. Ok düğmesinden sohbeti kapatabilirsiniz.
+Ana menüde **Mikrofon** düğmesinden veya masada mikrofonun yanındaki oktan konuşma modunu seçebilirsiniz. İkiniz de odanın üst çubuğunda mikrofon düğmesine, ardından **Sohbete katıl** seçeneğine dokunun. İlk kullanımda tarayıcı mikrofon izni ister.
 
-Mikrofon bırakıldığında veya pencere odağı kaybettiğinde kapanır. Konuşma sırasında müzik kısılır. Ses doğrudan tarayıcılar arasında WebRTC ile iletilir. Oyun sunucusu ses kaydetmez. Bağlantı bilgileri iki oyuncu için 90 saniyelik geçici bir alanda tutulur. Bağlantı kurulurken Cloudflare STUN kullanılır ve diğer oyuncu IP adresinizi görebilir. HTTPS veya localhost gerekir. Doğrudan bağlantıya izin vermeyen ağlarda ses çalışmayabilir.
+- **Bas konuş** varsayılan moddur. Mikrofon düğmesini veya **V** tuşunu basılı tutarken konuşun. Bırakınca mikrofon kapanır.
+- **Tek dokunuş** modunda düğmeye veya **V** tuşuna bir kez basarak mikrofonu açın. Tekrar basarak kapatın. Kırmızı düğme mikrofonun açık olduğunu gösterir.
+
+Tarayıcı mod seçiminizi hatırlar. Her sohbet mikrofon kapalı başlar. Mod değiştirdiğinizde, pencere odağı kaybettiğinde, **Esc** tuşuna bastığınızda veya odadan çıktığınızda mikrofon kapanır. Konuşma sırasında müzik kısılır. Ses doğrudan tarayıcılar arasında WebRTC ile iletilir. Oyun sunucusu ses kaydetmez. Bağlantı bilgileri iki oyuncu için 90 saniyelik geçici bir alanda tutulur. Bağlantı kurulurken Cloudflare STUN kullanılır ve diğer oyuncu IP adresinizi görebilir. HTTPS veya localhost gerekir. Doğrudan bağlantıya izin vermeyen ağlarda ses çalışmayabilir.
 
 `otuken-yolu-kaynak` dizininde bağımlılıkları yükledikten sonra `npm run derle` ve `npm run test:ses` ile yapay mikrofon testini çalıştırın. Chromium için Playwright kurulumu veya `CHROME_PATH` ortam değişkeni kullanılabilir.
 

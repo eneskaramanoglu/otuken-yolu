@@ -7,7 +7,7 @@ const depo={aktif:true,al:async k=>structuredClone(db.get(k)),yaz:async(k,v,t)=>
  const tag=randomBytes(12).toString('hex');db.set(k,{veri:structuredClone(v),tag});return tag;
 }};
 const cache={get:async k=>structuredClone(on.get(k)),set:async(k,v)=>on.set(k,structuredClone(v))};
-const gun=['kaynak/engine','kaynak/rakip','kaynak/gunluk','sunucu/hesap','sunucu/oda'].map(k=>fs.readFileSync(path.join(__dirname,'../'+k+'.js'),'utf8')).join('\n');
+const gun=['kaynak/engine','kaynak/rakip','kaynak/gunluk','sunucu/hesap','sunucu/arkadas','sunucu/oda'].map(k=>fs.readFileSync(path.join(__dirname,'../'+k+'.js'),'utf8')).join('\n');
 const [oda,hamleler,coz]=new Function('module','require',gun+'\nreturn [module.exports,yasalHamleler,macCoz]')({},k=>k==='./depo.js'?depo:k==='@vercel/functions'?{getCache:()=>cache}:k==='./ses.js'?{}:require(k));
 function cihaz(id){
  const x={id,cookie:''};
@@ -69,4 +69,4 @@ async function test(){
  console.log('İki cihaz, giriş, oturum kapatma, profil çakışması, yetkiler, lig, tekrar ve genel puan geçti.');
 }
 if(require.main===module)test().catch(e=>{console.error(e);process.exitCode=1});
-module.exports={oda,db,on};
+module.exports={oda,db,on,cihaz};

@@ -201,7 +201,9 @@ input{font:500 16px var(--body);min-height:44px;padding:8px 12px;border-radius:6
 <p>On yedi er, kurt başlı altın tuğu kaçırdı.<br>Kara Atlılar peşlerinde.</p></header>
 <section class="kece gf" aria-label="Oyuna başla">
 <div class="oyma" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
-<button type="button" id="defter-ac" aria-haspopup="dialog">Profil ve maçlar</button>
+<div class="hesap-yolu"><button type="button" id="defter-ac" aria-haspopup="dialog">Profil ve maçlar</button>
+<button type="button" id="dost-ac" aria-haspopup="dialog" hidden><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2 20v-2a7 5 0 0 1 14 0v2M16 5a3 3 0 0 1 0 6M18 14q4 1 4 5"/></svg>Arkadaşlar<b id="dost-sayi" hidden></b></button>
+<button type="button" id="dost-bildirim" aria-live="polite" hidden></button></div>
 <div class="sek modlar" role="tablist"><button id="s3" role="tab" aria-selected="false">Bilgisayara karşı</button><button id="s1" role="tab" aria-selected="true">Aynı ekranda</button><button id="s2" role="tab" aria-selected="false">İki ayrı cihazda</button></div>
 <div id="tek" class="gf" hidden>
 <div class="iki"><label>Tarafın<select id="taraf"><option value="G">Göktürk</option><option value="T">Tabgaç</option></select></label>
@@ -1026,6 +1028,49 @@ html:not([data-sirt="0"]) .k.ks span{font-family:var(--body)}
  #defter .ag-satir>div{flex:1 1 82px}
  #defter-ac small{font-size:13px}
 }
+.hesap-yolu{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 10px}
+.hesap-yolu:has(#dost-ac[hidden]){grid-template-columns:1fr}
+.hesap-yolu:has(#dost-ac:not([hidden])) #defter-ac{display:grid;grid-template-columns:36px minmax(0,1fr);gap:0 8px}
+.hesap-yolu #defter-ac .damga{grid-row:span 2}
+.hesap-yolu #defter-ac span{max-width:none}
+.hesap-yolu #defter-ac small{margin-left:0;font-size:13px}
+#dost-ac,#dost-bildirim{display:flex;align-items:center;justify-content:center;color:#ffdc94;box-shadow:inset 0 0 0 1px #bc9b64a8;background:#061b1ec4;gap:7px;font-size:15px}
+#dost-ac .ic{font-size:20px}
+#dost-sayi{border-radius:12px;padding:3px 6px;background:#72d2a4;color:#082825;font-size:13px}
+#dost-sayi.bekliyor{background:#ffd16d;color:#432111}
+#dost-bildirim{grid-column:1/-1;background:#643b18;color:#fff4ce;min-height:38px;overflow-wrap:anywhere}
+#defter-nav:has([data-def=dost]){grid-template-columns:repeat(6,1fr)}
+#dost-form{gap:6px}
+#defter #dost-form label{color:#ffde98}
+.dost-alan,.dost-sec,.dost-tus,.dost-kisi{display:flex;align-items:center;gap:8px}
+.dost-alan input{flex:1}
+.dost-sec,.dost-kisi{justify-content:space-between}
+#defter .dost-sec select{width:auto}
+#dost-liste{display:grid;gap:8px;grid-template-columns:minmax(0,1fr)}
+#defter #dost-liste h4{margin-top:6px;font-size:16px}
+.dost-kisi{padding:12px 13px;border:1px solid #b7905866;border-radius:8px;background:linear-gradient(105deg,#082124a6,#173d3945)}
+.dost-kisi.cagri{background:linear-gradient(105deg,#70411d59,#4125154d);border-color:#eabb6cbf}
+.dost-kisi b{display:flex;align-items:center;gap:8px;overflow-wrap:anywhere}
+.dost-kisi small{margin-top:3px}
+.nokta{background:#93a9a3;width:9px;height:9px;border-radius:50%;flex:none}
+.nokta.menu{background:#7ae4ae;box-shadow:0 0 8px #4bfd9880}
+.nokta.oyun{background:#f9ba5e}
+#defter .dost-tus .kucuk{padding:4px;min-width:36px;font-size:21px;color:#dac7a9;box-shadow:inset 0 0 0 1px #d8b77d47}
+.dost-tus{flex:none;gap:6px}
+#defter .dost-tus .risk{color:#ffac90}
+#dost-not{font-size:15px;color:#b3e6ca}
+#dost-not:empty{display:none}
+.dost-tus .okuyucu{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+@media(max-width:610px){
+ #defter-nav:has([data-def=dost]){grid-template-columns:repeat(3,1fr)}
+ #defter-nav:has([data-def=dost]) button{font-size:14px;min-height:36px}
+ .dost-kisi{flex-wrap:wrap;padding:9px 10px}
+ .dost-kisi .dost-tus{margin-left:auto}
+ #dost-ac{gap:5px;font-size:14px}
+ .hesap-yolu{gap:6px}
+ .hesap-yolu:has(#dost-ac:not([hidden])) #defter-ac{padding-left:4px;gap:0 5px}
+}
+@media(max-width:360px){#dost-ac .ic{display:none}}
 </style><main id="oyun" hidden>
 <div class="ust"><h1>Ötüken Yolu</h1><span class="bl" id="bol"></span><div class="gz" role="group" aria-label="Bakış"><button data-g="genel">Tüm masa</button><button data-g="kartlar">Kartlar</button><button data-g="harita">Harita</button></div><button class="line" id="gor" hidden>Sade</button><button class="line" id="geri">Geri al</button><button class="line" data-kural>Kurallar</button><button class="line" id="tam" title="Tam ekran" aria-label="Tam ekran" aria-pressed="false"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/><path d="M9 3v6H3m18 0h-6V3m0 18v-6h6M3 15h6v6"/></svg></button>
 <div id="telsiz" hidden>
@@ -3798,6 +3843,7 @@ function macSonu(){
  sonZaman=setTimeout(()=>{if(S===mac&&S.win&&!$('son').open)sonucGoster()},d3()?1800:950);
 }
 function draw(){if(!S)return;
+ dostHaliniBildir();
  if($('onizleme').open)$('onizleme').close();
  plan=kararAni()?tahmin(S,sel):null;
  olay=izle(S,sel);
@@ -3931,7 +3977,7 @@ document.addEventListener('keydown',e=>{
  if(e.key==='Escape'&&odak()&&!document.querySelector('dialog[open]'))tamKapat();
 });
 tamDurum();
-$('cik').onclick=()=>{izle(null);gunluk=biten=null;bot=ders=null;clearTimeout(dusun);$('oyun').classList.remove('egitim');cihaz.durum(false);$('ezgi').dispatchEvent(new CustomEvent('masa',{detail:{ch:0,olay:{}}}));sohbet.oda(null);tamKapat();if(net&&net.off)net.off();net=null;S=null;$('oyun').hidden=true;$('giris').hidden=false;check();stage();filmKapat()};
+$('cik').onclick=()=>{izle(null);gunluk=biten=null;bot=ders=null;clearTimeout(dusun);$('oyun').classList.remove('egitim');cihaz.durum(false);$('ezgi').dispatchEvent(new CustomEvent('masa',{detail:{ch:0,olay:{}}}));sohbet.oda(null);tamKapat();if(net&&net.off)net.off();net=null;S=null;$('oyun').hidden=true;$('giris').hidden=false;check();stage();filmKapat();dostHaliniBildir()};
 $('basla').onclick=()=>local({G:$('nG').value.trim()||'Göktürk',T:$('nT').value.trim()||'Tabgaç'});
 const stored=(tek=false)=>{try{const x=JSON.parse(localStorage.getItem(cihazAnahtari(tek?'bot':'yerel')));return x&&(!tek||x.bot)&&x.S&&x.S.v===1&&!x.S.win?x:null}catch(e){return null}};
 const check=()=>{$('devam').hidden=!stored();$('tek-devam').hidden=!stored(true)};$('devam').onclick=()=>{const x=stored();x&&local(x.names,x.S,null,null,x.gunluk)};
@@ -4101,6 +4147,10 @@ function odaHazir(){
    '<div class="koltuklar"><div id="kol-G"></div><div id="kol-T"></div></div>'+
    '<div class="paylas"><button class="line" data-a="davet">Davet gönder</button><button class="line" id="qr">QR kod</button></div>'+
    '<p id="dvt"></p><div id="karekod" hidden></div><p id="oda-mesaj"></p><button class="gold" id="hazirim">Hazırım</button></section>';
+  if(doc.ozel){
+   b.querySelector('h2').textContent='Arkadaş maçı';
+   b.querySelector('.paylas').hidden=true;
+  }
   $('hazirim').onclick=()=>{
    net.hazir=!net.hazir;net.degisti=true;odaHazir();wTick()
   };
@@ -4136,6 +4186,7 @@ function odaSifirla(){
  for(const id of ['ifadeler','rovans'])$(id).close();
 }
 function odaBaslat(){
+ $('cub').querySelector('.hazirlik')?.remove();
  const n=net;
  n.fark=0;n.hazir=false;n.r=null;
  n.wait=!doc.bas||doc.bas>Date.now();n.off=odaSifirla;
@@ -4243,7 +4294,7 @@ function kaydiGeriAl(){
  if(biten){arsiv.degistir(biten.id,null);if(uye&&gunluk)gunluk.id=kimlikUret();biten=null}
  gunluk?.adim.pop();
 }
-const basliklar={profil:'Profil',maclar:'Maçlar',masa:'Masalar',puan:'Sıralama',lig:'Turnuva'};
+const basliklar={profil:'Profil',...(WEB&&/^https?:$/.test(location.protocol)?{dost:'Arkadaşlar'}:{}),maclar:'Maçlar',masa:'Masalar',puan:'Sıralama',lig:'Turnuva'};
 const tarih=t=>new Date(t).toLocaleDateString('tr-TR',{day:'numeric',month:'short',year:'numeric'});
 const sure=m=>{const sn=Math.max(0,Math.round((m.son-m.bas)/1000));return Math.floor(sn/60)+' dk '+sn%60+' sn'};
 const galip=m=>m.win.p?esc(m.ad[m.win.p])+' kazandı · '+zaferAdi[m.win.by]:'Beraberlik';
@@ -4421,7 +4472,7 @@ async function istek(a,ek={}){
  const cevap=await fetch('/api/oda',{method:'POST',headers:{'content-type':'application/json','x-otuken':'1'},
   body:JSON.stringify({is:'hesap',a,sahip:uye?.id,...ek}),signal:AbortSignal.timeout(20000)});
  const x=await cevap.json();
- if(!cevap.ok)throw Error(x.hata||'İşlem tamamlanamadı.');
+ if(!cevap.ok)throw Object.assign(Error(x.hata||'İşlem tamamlanamadı.'),{durum:cevap.status});
  return x;
 }
 function bildir(m){
@@ -4481,7 +4532,7 @@ function bagla(x){
  arsiv=uye?hesapArsivi(uye.maclar):misafir.arsiv;
  $('nB').readOnly=!!uye;
  if(uye)$('nB').value=uye.id;
- profilGuncelle();check();wRooms();
+ profilGuncelle();check();wRooms();dostOturumu(eski?.id);
 }
 async function hesapYenile(){
  await hesapIslem;
@@ -4616,6 +4667,185 @@ setInterval(async()=>{
  }catch(e){agHatasi(e)}
 },10000);
 
+// Arkadaş ekranı yalnızca hesap ve oda API'siyle konuşur. Oyunun sıra ve hamleleri değişmez.
+const sosyalSekme=kimlikUret().slice(0,24);
+let dostlar=[],dostSaat,dostSira=0,dostFark=0,dostHal='',dostBilgi='',dostBilgiSaat,dostBagli=false,davetim='',cikarilacak='',dostTaraf='G';
+const dostPaneli=()=>defter.open&&sekme==='dost'&&!seciliMac&&!S;
+const dostTus=(islem,x,yazi,renk='line')=>'<button type="button" class="'+renk+'" data-dost="'+islem+'" data-kime="'+esc(x.ad)+'" data-sira="'+(x.davet&&['katil','masa','davetSil'].includes(islem)?x.davet.no:x.no)+'">'+yazi+'</button>';
+const konum={menu:'Çevrimiçi',oyun:'Oyunda',yok:'Çevrimdışı'};
+function dostRozeti(){
+ const gelen=dostlar.filter(x=>x.tur==='gelen'),davet=dostlar.filter(x=>x.davet&&(!x.davet.benden||x.davet.hazir));
+ const n=gelen.length+davet.length,aktif=dostlar.filter(x=>x.hal&&x.hal!=='yok').length;
+ const b=$('dost-sayi'),u=$('dost-bildirim'),t=$('defter-nav').querySelector('[data-def=dost]');
+ b.hidden=!uye||(!n&&!aktif);b.textContent=n||aktif;b.className=n?'bekliyor':'';
+ b.setAttribute('aria-label',n?n+' bildirim':aktif+' çevrimiçi');
+ if(t)t.textContent='Arkadaşlar'+(n?' ('+n+')':'');
+ u.hidden=!uye||!n;
+ if(!u.hidden){
+  const x=davet[0]||gelen[0];
+  u.textContent='@'+x.ad+(x.davet?.hazir?' · Masan hazır':x.davet?' seni oyuna davet etti':' arkadaşlık isteği gönderdi')+' ›';
+ }
+}
+function dostSatiri(x){
+ const {ad,hal,davet:d}=x;
+ let bilgi=konum[hal],eylem='';
+ if(x.tur==='gelen'){
+  bilgi='Arkadaşlık isteği';eylem=dostTus('kabul',x,'Kabul et','gold')+dostTus('istekSil',x,'Reddet');
+ }else if(x.tur==='giden'){
+  bilgi='Onay bekleniyor';eylem=dostTus('istekSil',x,'Geri çek');
+ }else if(d){
+  const kalan='<span data-kalan="'+d.son+'">'+kalanSure(d.son)+'</span>';
+  bilgi=(d.hazir?'Masa hazır':d.benden?'Davet gönderildi':'Oyun daveti')+' · Sen '+SIDE[d.p]+(d.hazir?'':' · '+kalan);
+  eylem=d.hazir?dostTus('masa',x,'Masaya gir','gold'):
+   d.benden?dostTus('davetSil',x,'İptal et'):dostTus('katil',x,'Katıl','gold')+dostTus('davetSil',x,'Reddet');
+ }else if(cikarilacak===ad){
+  bilgi='Arkadaşlıktan çıkarılsın mı?';eylem=dostTus('vaz',x,'Vazgeç')+dostTus('cikar',x,'Çıkar','line risk');
+ }else{
+  if(hal==='menu'&&dostBagli&&!dostlar.some(y=>y.davet?.benden))eylem=dostTus('davet',x,'Davet et','gold');
+  eylem+=dostTus('sor',x,'<span aria-hidden="true">×</span><span class="okuyucu">@'+esc(ad)+' arkadaşlıktan çıkar</span>','line kucuk');
+ }
+ return '<article class="dost-kisi'+(d?' cagri':'')+'"><div><b><i class="nokta '+(hal||'')+'"></i>@'+esc(ad)+'</b><small>'+bilgi+'</small></div><div class="dost-tus">'+eylem+'</div></article>';
+}
+function kalanSure(son){
+ const sn=Math.max(0,Math.ceil((son-Date.now()-dostFark)/1000));
+ return Math.floor(sn/60)+':'+String(sn%60).padStart(2,'0');
+}
+setInterval(()=>{
+ if(document.hidden||!dostPaneli())return;
+ for(const e of defter.querySelectorAll('[data-kalan]')){
+  e.textContent=kalanSure(Number(e.dataset.kalan));
+  if(e.textContent==='0:00')for(const b of e.closest('article').querySelectorAll('button'))b.disabled=true;
+ }
+},1000);
+function dostListesi(){
+ const grup=(ad,a)=>a.length?'<h4>'+ad+' · '+a.length+'</h4>'+a.map(dostSatiri).join(''):'';
+ const dost=dostlar.filter(x=>x.tur==='dost'&&!x.davet);
+ const hazir=dost.filter(x=>x.hal==='menu'),oyun=dost.filter(x=>x.hal==='oyun');
+ const gelen=dostlar.filter(x=>x.tur==='gelen'),giden=dostlar.filter(x=>x.tur==='giden');
+ return grup('Oyun davetleri',dostlar.filter(x=>x.davet))+
+  grup('Gelen istekler',gelen)+grup('Çevrimiçi',hazir)+grup('Oyunda',oyun)+
+  grup('Çevrimdışı',dost.filter(x=>x.hal==='yok'))+grup('Gönderilen istekler',giden)+
+  (dostlar.length?'':'<div class="bos-kayit">'+(dostBagli?'Henüz arkadaşın yok. Bir arkadaşına kullanıcı adını ilet veya yukarıdan istek gönder.':'Arkadaş listesi bekleniyor…')+'</div>');
+}
+function arkadasSayfasi(){
+ if(!uye)return baslik('Arkadaşlar','Arkadaş eklemek, çevrimiçi olanları görmek ve maça davet etmek için hesabına giriş yap.')+
+  '<div class="dost-tus">'+agTus('giris','Giriş yap','gold')+agTus('kayit','Kayıt ol')+'</div>';
+ return '<div class="ag-satir"><div><small>Kullanıcı adın</small><strong>@'+esc(uye.id)+'</strong></div><button type="button" class="line" data-dost="yenile">Yenile</button></div>'+
+  '<form id="dost-form"><label for="dost-ad">Arkadaş ekle</label><div class="dost-alan"><input id="dost-ad" required autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="@kullanıcı_adı" maxlength="17"><button class="gold">İstek gönder</button></div></form>'+
+  '<div class="dost-sec"><label for="dost-taraf">Davet ederken tarafım</label><select id="dost-taraf"><option value="G">Göktürk</option><option value="T" '+(dostTaraf==='T'?'selected':'')+'>Tabgaç</option></select></div>'+
+  '<div id="dost-not" role="status">'+esc(dostBilgi)+'</div><section id="dost-liste">'+dostListesi()+'</section>'+
+  '<p class="soluk">Yalnızca arkadaşların çevrimiçi durumunu görebilir. Oyun davetleri 2 dakika geçerlidir.</p>';
+}
+let sonListe='';
+function dostCiz(){
+ dostRozeti();
+ const l=$('dost-liste');
+ if(!l||!dostPaneli())return;
+ $('dost-not').textContent=dostBilgi;
+ const once=document.activeElement,html=dostListesi();
+ if(sonListe===html&&l.childElementCount&&l.dataset.guncel)return;
+ sonListe=html;l.dataset.guncel='1';l.innerHTML=html;
+ if(once?.dataset.dost)Array.from(l.querySelectorAll('[data-dost]')).find(b=>b.dataset.dost===once.dataset.dost&&b.dataset.kime===once.dataset.kime)?.focus({preventScroll:true});
+}
+function dostSonuc(x){
+ dostFark=x.simdi-Date.now();
+ dostlar=x.satirlar.sort((a,b)=>a.ad.localeCompare(b.ad,'tr'));
+ if(!dostBagli)dostBilgi='';
+ dostBagli=true;
+ if(davetim&&!dostlar.some(f=>f.davet?.no===davetim)){
+  davetim='';dostBilgi='Davet reddedildi veya süresi doldu.';
+ }
+ dostCiz();
+}
+function dostZamanla(ms){
+ clearTimeout(dostSaat);
+ if(uye&&!document.hidden&&navigator.onLine)dostSaat=setTimeout(()=>dostYokla(),ms??(S?15000:dostPaneli()||davetim?4000:9000));
+}
+function kisaBilgi(){
+ clearTimeout(dostBilgiSaat);
+ dostBilgiSaat=setTimeout(()=>{if(dostBagli){dostBilgi='';dostCiz()}},5500);
+}
+function dostHaliniBildir(){
+ if(!uye)return;
+ const hal=document.hidden?'ayrildi':S?'oyun':'menu';
+ if(dostHal!==hal)dostYokla();
+}
+function dostOturumu(eski){
+ if(eski===uye?.id)return;
+ clearTimeout(dostSaat);dostSira++;dostlar=[];dostHal=davetim=cikarilacak=dostBilgi='';dostBagli=false;
+ dostTaraf='G';dostRozeti();
+ if(uye)dostYokla();
+}
+async function dostYokla(yenile=false){
+ if(!uye||document.hidden||!navigator.onLine)return;
+ clearTimeout(dostSaat);
+ const s=++dostSira;dostHal=S?'oyun':'menu';
+ try{
+  const x=await istek('sosyal',{islem:'yokla',sayfa:sosyalSekme,hal:dostHal,yenile});
+  if(dostSira!==s||!x.satirlar)return;
+  dostSonuc(x);
+  const hazir=dostlar.find(f=>f.davet?.hazir&&f.davet.no===davetim);
+  if(hazir&&!isli&&!S&&!document.hidden&&(dostPaneli()||!document.querySelector('dialog[open]'))){
+   await dostIsle('masa',hazir.ad,hazir.davet.no);
+  }
+ }catch(e){
+  if(dostSira!==s)return;
+  if(e.durum===401&&!S){bagla({});if(defter.open)sayfa('profil');bildir('Oturumun sona erdi. Yeniden giriş yap.');return}
+  dostKesildi();
+ }finally{if(s===dostSira)dostZamanla()}
+}
+function dostKesildi(){
+ dostBagli=false;dostBilgi='Bağlantı kesildi. Arkadaşların durumu güncel olmayabilir.';dostCiz();
+}
+async function dostIsle(islem,hedef,no){
+ if(!uye||isli||S)return;
+ await calis(async()=>{
+  const s=++dostSira;let tekrar;clearTimeout(dostSaat);
+  try{
+   const x=await istek('sosyal',{islem,hedef,no,p:dostTaraf});
+   if(s!==dostSira)return;
+   cikarilacak='';dostSonuc(x);
+   if(islem==='davet')davetim=dostlar.find(y=>y.ad===hedef)?.davet?.no||'';
+   if(islem==='istek'&&$('dost-ad'))$('dost-ad').value='';
+   dostBilgi=({istek:'Arkadaşlık isteği gönderildi.',kabul:'Arkadaşlık isteği kabul edildi.',istekSil:'İstek kapatıldı.',davet:'Davet kabul edilince masa açılacak.',davetSil:'Davet kapatıldı.',cikar:'Arkadaşlıktan çıkarıldı.'})[islem]||'';
+   if(islem!=='davet')kisaBilgi();else clearTimeout(dostBilgiSaat);
+   dostCiz();
+   if(x.d&&!S&&okD(x.d)){
+    davetim='';dostBilgi='';defter.close();wEnter(x.d,x.d.seats.G===tok?'G':'T',false);
+   }
+  }catch(e){dostBilgi='';tekrar=500;throw e}
+  finally{if(s===dostSira)dostZamanla(tekrar)}
+ });
+}
+defter.addEventListener('submit',e=>{
+ if(e.target.id!=='dost-form')return;
+ e.preventDefault();e.stopImmediatePropagation();
+ dostIsle('istek',$('dost-ad').value.trim());
+});
+defter.addEventListener('change',e=>{if(e.target.id==='dost-taraf')dostTaraf=e.target.value});
+defter.addEventListener('click',e=>{
+ const b=e.target.closest('[data-dost]');if(!b||isli)return;
+ const {dost:a,kime,sira}=b.dataset;
+ if(a==='yenile'){bildir('');dostBilgi='';return dostYokla(true)}
+ if(a==='sor'||a==='vaz'){cikarilacak=a==='sor'?kime:'';return dostCiz()}
+ dostIsle(a,kime,sira);
+});
+function dostAyril(){
+ if(!uye)return;
+ clearTimeout(dostSaat);dostSira++;dostHal='ayrildi';
+ fetch('/api/oda',{method:'POST',keepalive:true,headers:{'content-type':'application/json','x-otuken':'1'},body:JSON.stringify({is:'hesap',a:'sosyal',sahip:uye.id,islem:'yokla',sayfa:sosyalSekme,hal:dostHal})}).catch(()=>{});
+}
+async function dostAc(){await hesapHazir;if(!S)sayfa('dost')}
+$('dost-ac').hidden=!agAcik;
+$('dost-ac').onclick=$('dost-bildirim').onclick=dostAc;
+// Sekme değişimlerinde son sinyal geçerliliğini korur. Gizli sekme yeni sinyal göndermez.
+document.addEventListener('visibilitychange',()=>{
+ if(document.hidden)clearTimeout(dostSaat);else dostYokla(true);
+});
+addEventListener('pagehide',dostAyril);
+addEventListener('online',()=>dostYokla(true));
+addEventListener('offline',()=>{if(uye)dostKesildi()});
+
 function temaSayfasi(){
  return baslik('Masa teması','Seçimin 3B ve sade masalara uygulanır.')+
   '<div class="tema-liste">'+temalar.map(([a,b],i)=>'<button data-def="tema-'+i+'" aria-pressed="'+(temaNo===i)+'">'+temaResmi(i)+'<b>'+(temaNo===i?'✓ ':'')+a+'</b><small>'+b+'</small></button>').join('')+'</div>'+
@@ -4625,7 +4855,7 @@ function temaSayfasi(){
 let seciliMac=null;
 function sayfa(s='profil',mac=null){
  sekme=s;seciliMac=mac;
- const sayfalar={profil:profilSayfasi,maclar:maclarSayfasi,masa:temaSayfasi,puan:genelPuan,lig:internetLigi};
+ const sayfalar={profil:profilSayfasi,dost:arkadasSayfasi,maclar:maclarSayfasi,masa:temaSayfasi,puan:genelPuan,lig:internetLigi};
  $('defter-nav').innerHTML=Object.entries(basliklar).map(([a,b])=>'<button type="button" data-def="'+a+'" aria-pressed="'+(a===s)+'">'+b+'</button>').join('');
  const icerik=$('defter-ic');
  icerik.innerHTML='<p id="ag-uyari" role="alert" '+(uyari?'':'hidden')+'>'+esc(uyari)+'</p>'+(arsiv.kalici?'':'<p class="soluk">Maçlar bu oturumda kullanılabilir. Tarayıcı depolaması açılamadı.</p>')+
@@ -4637,6 +4867,8 @@ function sayfa(s='profil',mac=null){
  $('defter-nav').hidden=!!S;
  if(!defter.open)defter.showModal();
  icerik.scrollTop=0;defter.scrollTop=0;
+ dostRozeti();
+ if(s==='dost'&&!mac&&uye)dostYokla(true);
  if(!mac)$('defter-nav').querySelector('[aria-pressed=true]')?.scrollIntoView({block:'nearest',inline:'nearest'});
 }
 $('defter-ac').onclick=async()=>{

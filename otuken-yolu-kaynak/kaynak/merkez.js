@@ -7,7 +7,7 @@ function temaSayfasi(){
 let seciliMac=null;
 function sayfa(s='profil',mac=null){
  sekme=s;seciliMac=mac;
- const sayfalar={profil:profilSayfasi,maclar:maclarSayfasi,masa:temaSayfasi,puan:genelPuan,lig:internetLigi};
+ const sayfalar={profil:profilSayfasi,dost:arkadasSayfasi,maclar:maclarSayfasi,masa:temaSayfasi,puan:genelPuan,lig:internetLigi};
  $('defter-nav').innerHTML=Object.entries(basliklar).map(([a,b])=>'<button type="button" data-def="'+a+'" aria-pressed="'+(a===s)+'">'+b+'</button>').join('');
  const icerik=$('defter-ic');
  icerik.innerHTML='<p id="ag-uyari" role="alert" '+(uyari?'':'hidden')+'>'+esc(uyari)+'</p>'+(arsiv.kalici?'':'<p class="soluk">Maçlar bu oturumda kullanılabilir. Tarayıcı depolaması açılamadı.</p>')+
@@ -19,6 +19,8 @@ function sayfa(s='profil',mac=null){
  $('defter-nav').hidden=!!S;
  if(!defter.open)defter.showModal();
  icerik.scrollTop=0;defter.scrollTop=0;
+ dostRozeti();
+ if(s==='dost'&&!mac&&uye)dostYokla(true);
  if(!mac)$('defter-nav').querySelector('[aria-pressed=true]')?.scrollIntoView({block:'nearest',inline:'nearest'});
 }
 $('defter-ac').onclick=async()=>{

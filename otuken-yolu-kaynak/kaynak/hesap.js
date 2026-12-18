@@ -8,7 +8,7 @@ async function istek(a,ek={}){
  const cevap=await fetch('/api/oda',{method:'POST',headers:{'content-type':'application/json','x-otuken':'1'},
   body:JSON.stringify({is:'hesap',a,sahip:uye?.id,...ek}),signal:AbortSignal.timeout(20000)});
  const x=await cevap.json();
- if(!cevap.ok)throw Error(x.hata||'İşlem tamamlanamadı.');
+ if(!cevap.ok)throw Object.assign(Error(x.hata||'İşlem tamamlanamadı.'),{durum:cevap.status});
  return x;
 }
 function bildir(m){
@@ -68,7 +68,7 @@ function bagla(x){
  arsiv=uye?hesapArsivi(uye.maclar):misafir.arsiv;
  $('nB').readOnly=!!uye;
  if(uye)$('nB').value=uye.id;
- profilGuncelle();check();wRooms();
+ profilGuncelle();check();wRooms();dostOturumu(eski?.id);
 }
 async function hesapYenile(){
  await hesapIslem;

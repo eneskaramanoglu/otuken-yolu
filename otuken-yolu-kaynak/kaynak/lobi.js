@@ -46,6 +46,10 @@ function odaHazir(){
    '<div class="koltuklar"><div id="kol-G"></div><div id="kol-T"></div></div>'+
    '<div class="paylas"><button class="line" data-a="davet">Davet gönder</button><button class="line" id="qr">QR kod</button></div>'+
    '<p id="dvt"></p><div id="karekod" hidden></div><p id="oda-mesaj"></p><button class="gold" id="hazirim">Hazırım</button></section>';
+  if(doc.ozel){
+   b.querySelector('h2').textContent='Arkadaş maçı';
+   b.querySelector('.paylas').hidden=true;
+  }
   $('hazirim').onclick=()=>{
    net.hazir=!net.hazir;net.degisti=true;odaHazir();wTick()
   };
@@ -81,6 +85,7 @@ function odaSifirla(){
  for(const id of ['ifadeler','rovans'])$(id).close();
 }
 function odaBaslat(){
+ $('cub').querySelector('.hazirlik')?.remove();
  const n=net;
  n.fark=0;n.hazir=false;n.r=null;
  n.wait=!doc.bas||doc.bas>Date.now();n.off=odaSifirla;

@@ -5,8 +5,8 @@ const EK=`<meta name="description" content="682 Göktürk ayaklanmasında geçen
 <meta name="robots" content="noindex"><meta name="theme-color" content="#0d4756"><link rel="icon" href="favicon.svg"><link rel="manifest" href="oyun.webmanifest"><link rel="apple-touch-icon" href="masa/tug-192.png"><link rel="preload" href="three.min.js" as="script"><script>window.OTUKEN_WEB=1</script>
 </head>`;
 let s=['head.html','sprites.html','body.html'].map(f=>oku('kaynak/'+f)).join('')+'<script>\n'+['engine.js','ders.js','rakip.js','gunluk.js','arsiv.js','tema.js','sahne.js','bozkir.js','savas.js','sesler.js','strateji.js','rehber.js','models.js','art.js','harita.js','yol.js','susleme.js','hamle.js','isaret.js','view3d.js','konus.js','cihaz.js','ui.js','muzik.js'].map(f=>oku('kaynak/'+f)).join('')+'</script></body></html>\n';
-s=s.replace('/* MASA EKLERİ */',()=>oku('kaynak/egitim.js')+'\n'+oku('kaynak/lobi.js')+'\n'+['defter','kupa','tekrar','hesap','merkez'].map(k=>oku('kaynak/'+k+'.js')).join('\n'));
-s=s.replace('<main id="oyun"',()=>'<style>'+oku('kaynak/paneller.css')+oku('kaynak/ekran.css')+oku('kaynak/konus.css')+oku('kaynak/rehber.css')+oku('kaynak/modlar.css')+oku('kaynak/defter.css')+oku('kaynak/hesap.css')+'</style><main id="oyun"');
+s=s.replace('/* MASA EKLERİ */',()=>oku('kaynak/egitim.js')+'\n'+oku('kaynak/lobi.js')+'\n'+['defter','kupa','tekrar','hesap','arkadas','merkez'].map(k=>oku('kaynak/'+k+'.js')).join('\n'));
+s=s.replace('<main id="oyun"',()=>'<style>'+oku('kaynak/paneller.css')+oku('kaynak/ekran.css')+oku('kaynak/konus.css')+oku('kaynak/rehber.css')+oku('kaynak/modlar.css')+oku('kaynak/defter.css')+oku('kaynak/hesap.css')+oku('kaynak/arkadas.css')+'</style><main id="oyun"');
 s=s.replace('<main id="giris"',()=>'<style>'+oku('kaynak/menu.css')+oku('kaynak/muzik.css')+'</style><main id="giris"');
 const i=s.indexOf('<meta name="claude:search"');if(i>=0)s=s.slice(0,i)+s.slice(s.indexOf('>',i)+2);
 if(s.split('</head>').length!==2)throw Error('</head> bir kez geçmeli');s=s.replace('</head>',()=>EK);
@@ -53,5 +53,5 @@ if(yerel){console.log('Yerel oyun hazır');return}
 fs.mkdirSync(K('site/api'),{recursive:true});
 for(const f of fs.readdirSync(K('yayin')))fs.copyFileSync(K('yayin/'+f),K('site/'+f));
 fs.copyFileSync(K('node_modules/three/build/three.min.js'),K('site/three.min.js'));
-require('esbuild').buildSync({stdin:{contents:oku('kaynak/engine.js')+'\n'+oku('kaynak/rakip.js')+'\n'+oku('kaynak/gunluk.js')+'\n'+oku('sunucu/hesap.js')+'\n'+oku('sunucu/oda.js'),resolveDir:K('sunucu'),sourcefile:'oda.js'},bundle:true,minifyWhitespace:true,legalComments:'eof',platform:'node',target:'node20',format:'cjs',outfile:K('site/api/oda.js'),logLevel:'warning',alias:{'@vercel/functions':K('node_modules/@vercel/functions/cache/index.js')}});
+require('esbuild').buildSync({stdin:{contents:oku('kaynak/engine.js')+'\n'+oku('kaynak/rakip.js')+'\n'+oku('kaynak/gunluk.js')+'\n'+oku('sunucu/hesap.js')+'\n'+oku('sunucu/arkadas.js')+'\n'+oku('sunucu/oda.js'),resolveDir:K('sunucu'),sourcefile:'oda.js'},bundle:true,minifyWhitespace:true,legalComments:'eof',platform:'node',target:'node20',format:'cjs',outfile:K('site/api/oda.js'),logLevel:'warning',alias:{'@vercel/functions':K('node_modules/@vercel/functions/cache/index.js')}});
 console.log('Hazır: site klasörü');

@@ -10,6 +10,13 @@
 - Turnuva sekmesinden lig oluştur ve 10 karakterli kodu katılımcılara ilet. Herkes kendi hesabından katılsın. Kurucu ligi başlattığında eşleşmeler belirlenir. Masayı açmak için iki oyuncu da kendi fikstüründe aynı karşılaşmayı seçer.
 - Oturum açmadan cihazdaki maçlara ve yerel turnuvana devam edebilirsin. Çevrimiçi turnuvalar yeni bir fikstürle başlar.
 
+## Arkadaşlar ve doğrudan davet
+
+- Hesabına giriş yapıp ana menüde **Arkadaşlar** düğmesini aç. Arkadaşının profilindeki @ ile başlayan kullanıcı adını yaz ve **İstek gönder** düğmesine bas.
+- Arkadaşın isteğini kabul edince birbirinizin çevrimiçi, oyunda veya çevrimdışı olduğunu görebilirsiniz. Arkadaşlık ve bekleyen istekler hesabınızla diğer cihazlarda da görünür.
+- Tarafını seç ve çevrimiçi arkadaşının yanındaki **Davet et** düğmesine bas. Arkadaşın iki dakika içinde **Katıl** dediğinde özel masa açılır. İkiniz de **Hazırım** dediğinizde oyun başlar. Davetler oyun açıkken ana menüde görünür.
+- Daveti veya arkadaşlık isteğini geri çekebilirsin. Bir arkadaşını listeden çıkarmak için yanındaki **×** düğmesini ve ardından **Çıkar** seçeneğini kullan.
+
 ## Yerel oyun
 
 Depoyu indirdikten sonra kökteki `index.html` dosyasını açın. Aynı ekranda oyun için sunucu gerekmez. Görsel ve ses dosyaları için `masa/` klasörü ve `three.min.js` sayfanın yanında kalmalıdır.

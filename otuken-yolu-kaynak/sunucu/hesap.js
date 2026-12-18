@@ -191,11 +191,16 @@ async function hesap(b,q,s){
  if(b.a==='durum'&&!q.headers.cookie)return {id:null};
  gerekli(depo.aktif,'Çevrimiçi depolama hazır değil.',503);
  if(b.a==='kayit'||b.a==='giris')return giris(b,q,s);
- const kim=await oturum(q);
+ const kim=await oturum(q,b.a==='sosyal'&&b.islem==='yokla');
+ if(b.a==='sosyal'){
+  if(!kim)girisGerek();
+  return sosyal(b,q,kim);
+ }
  if(b.a==='cikis'){
   if(kim){
    await guncelle(anahtar(kim.id),u=>{u.izin=u.izin.filter(x=>x.h!==kim.h);return u});
    await c().set('oturum:'+kim.h,'',{ttl:30,name:'oturum'});
+   await varlik(kim,{},true).catch(()=>{});
   }
   cerez(s,'');return {ok:true};
  }

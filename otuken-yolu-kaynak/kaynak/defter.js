@@ -43,7 +43,7 @@ function kaydiGeriAl(){
  if(biten){arsiv.degistir(biten.id,null);if(uye&&gunluk)gunluk.id=kimlikUret();biten=null}
  gunluk?.adim.pop();
 }
-const basliklar={profil:'Profil',maclar:'Maçlar',masa:'Masalar',puan:'Sıralama',lig:'Turnuva'};
+const basliklar={profil:'Profil',...(WEB&&/^https?:$/.test(location.protocol)?{dost:'Arkadaşlar'}:{}),maclar:'Maçlar',masa:'Masalar',puan:'Sıralama',lig:'Turnuva'};
 const tarih=t=>new Date(t).toLocaleDateString('tr-TR',{day:'numeric',month:'short',year:'numeric'});
 const sure=m=>{const sn=Math.max(0,Math.round((m.son-m.bas)/1000));return Math.floor(sn/60)+' dk '+sn%60+' sn'};
 const galip=m=>m.win.p?esc(m.ad[m.win.p])+' kazandı · '+zaferAdi[m.win.by]:'Beraberlik';

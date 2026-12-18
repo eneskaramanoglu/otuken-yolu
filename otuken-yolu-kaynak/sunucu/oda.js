@@ -53,7 +53,8 @@ function gor(d,t){
  S.lmDeck=[];
  for(const a in S.stacks)S.stacks[a].fill(a+'1');
  // Canlı maçta kayıt, deste sıraları ve rakip anahtarı istemciye gönderilmez.
- const {kayit,lig,bekleyen,sonMac,...gorunum}=d;
+ const {kayit,lig,bekleyen,sonMac,davetNo,...gorunum}=d;
+ if(davetNo)gorunum.ozel=true;
  if(lig)gorunum.turnuva=true;
  if(S.win&&kayit)gorunum.kayit=kayit;
  return {...gorunum,S,seats:{[p]:t,[o]:d.seats[o]?'rakip':null}};

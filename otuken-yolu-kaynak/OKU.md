@@ -9,6 +9,11 @@ Ana menüden **Profil ve maçlar** düğmesini aç. Misafir kayıtları bu taray
 - Sunucu, iki hesap arasındaki sonucu tek maç kimliğiyle sıralamaya işler. İstemci aktarımları kişisel arşive gider. Tamamlanmayan cihaz yüklemeleri IndexedDB kuyruğunda bekler. Yarım kalan aynı ekran ve bilgisayar maçları oynandığı cihazdan sürdürülür.
 - `npm test` ile hesap ve kural testlerini, `npm run derle` sonrasında `npm run test:sunucu` ile oda kontrollerini çalıştır. Derleme sonrasında kökteki `api/oda.js` dosyasını `site/api/oda.js` çıktısıyla eşitle.
 
+### Arkadaşlık ve davetler
+`sunucu/arkadas.js` karşılıklı ilişkileri ve kısa süreli oyun davetlerini özel depoda koşullu olarak günceller. İstemci yalnızca kendi isteklerini ve arkadaşlarını alır. Varlık bilgisi geçicidir. Sekmeler ayrı sinyal gönderir ve 40 saniyeyi aşan sinyaller sayılmaz. Son cihaz da ayrıldığında oyuncu çevrimdışı görünür. Liste önbelleği 10 saniyeliktir.
+
+Davet kabul edildiğinde iki koltuk sunucuda hesaplara ayrılır. İki cihazdan aynı anda gelen kabul istekleri aynı özel masayı açar. Hazırlık, maç sonucu, rövanş ve sıralama mevcut oda akışını kullanır. `node test/arkadas.js` bu akışın yetki, eşzamanlılık, süre ve gizlilik kontrollerini çalıştırır.
+
 ### Misafir olarak oyun
 
 - **Profil ve sıralama** aynı ekrandaki iki oyuncuyu adlarına göre gruplar. Bilgisayara karşı ve çevrimiçi maçlarda yalnızca yerel oyuncu sayılır. Eğitim maçları sayılmaz. Sekiz başarım birer unvan açar.

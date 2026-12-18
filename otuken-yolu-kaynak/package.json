@@ -5,7 +5,7 @@
   "scripts": {
     "derle": "node derle.js",
     "test:sunucu": "node test/oda-kural.js",
-    "test": "node test/hesap.js && node test/gunluk.js && node test/rakip.js && node test/sahne.js && node test/strateji.js && node test/kurallar.js",
+    "test": "node test/hesap.js && node test/arkadas.js && node test/gunluk.js && node test/rakip.js && node test/sahne.js && node test/strateji.js && node test/kurallar.js",
     "test:oda": "node test/iki-oyuncu.js",
     "test:ses": "node test/konus.js"
   },

@@ -7,7 +7,8 @@
     "test:sunucu": "node test/oda-kural.js",
     "test": "node test/depo.js && node test/hesap.js && node test/arkadas.js && node test/lig-davet.js && node test/fikstur-davet.js && node test/seyir.js && node test/gunluk.js && node test/rakip.js && node test/sahne.js && node test/strateji.js && node test/kurallar.js",
     "test:oda": "node test/iki-oyuncu.js",
-    "test:ses": "node test/konus.js"
+    "test:ses": "node test/konus.js",
+    "test:lig-ses": "node test/lig-ses.js"
   },
   "devDependencies": {
     "@vercel/blob": "3.0.0",

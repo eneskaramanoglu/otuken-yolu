@@ -108,12 +108,63 @@ async function seyir(b,id){
  const d=await oku(f.oda);
  gerekli(macBasladi(d,kod,i,f),'Maç henüz başlamadı.',409);
  gerekli(!d.S.win||rev>0,'Bu maç tamamlandı.',409);
- if(!izin&&!d.S.win)await c().set(k,{G:f.G,T:f.T,oda:f.oda},{ttl:30,name:'seyir'});
+ if(!d.S.win&&(!izin||Date.now()-izin.t>14000))await c().set(k,{G:f.G,T:f.T,oda:f.oda,t:Date.now()},{ttl:30,name:'seyir'});
  if(rev>=d.rev)return {rev:d.rev};
  // Koltuklar, kayıt, özel seçimler ve oda bağlantıları izleyiciye gönderilmez.
  const S=acikMasa(d);
  S.q=[];S.disc=[];
  return {rev:d.rev,ad:{G:f.G,T:f.T},S};
+}
+// Her hesap yalnızca kendi WebRTC sinyallerini yazar. Oyuncu koltuğu kullanılmaz.
+async function ligSesi(b,id){
+ const {kod,i,no}=b;
+ const bilet=x=>typeof x==='string'&&/^[a-f0-9]{32}$/.test(x);
+ gerekli(typeof kod==='string'&&/^[A-Z2-9]{10}$/.test(kod)&&Number.isSafeInteger(i)&&i>=0&&i<56&&bilet(no));
+ const alan='ligses:'+kod+':'+i+':',ben=alan+id;
+ return sira(ben,async()=>{
+  const eski=await c().get(ben);
+  if(b.ayril){
+   if(eski?.no===no)await c().set(ben,{no,ayrildi:true},{ttl:25,name:'ligses'});
+   return {ok:true};
+  }
+  let mac=await c().get(alan+'-mac');
+  if(!mac){
+   const lig=await getir('lig/'+kod),f=lig?.f[i];
+   gerekli(lig?.adlar.includes(id),'Bu turnuvaya katılmadın.',403);
+   gerekli(f?.oda&&!f.win,'Maçın sesli sohbeti kapalı.',409);
+   mac={G:f.G,T:f.T,oda:f.oda,adlar:lig.adlar};
+   await c().set(alan+'-mac',mac,{ttl:45,name:'ligses'});
+  }
+  gerekli(mac.adlar.includes(id),'Bu turnuvaya katılmadın.',403);
+  const seyirci=ad=>ad!==mac.G&&ad!==mac.T;
+  const d=await oku(mac.oda);
+  gerekli(d?.lig?.kod===kod&&d.lig.i===i&&!d.S.win,'Maçın sesli sohbeti kapalı.',409);
+  if(seyirci(id)){
+   const izin=await c().get('seyir:'+id+':'+kod+':'+i);
+   gerekli(izin?.oda===mac.oda&&Date.now()-izin.t<30000&&macBasladi(d,kod,i,mac),'Önce bu maçı canlı izlemeye başla.',403);
+  }else gerekli(koltuk(d,'@'+id),'Bu maçın oyuncusu değilsin.',403);
+  const aktif=x=>x&&!x.ayrildi&&Date.now()-x.t<18000;
+  gerekli(!(eski?.ayrildi&&eski.no===no),'Sohbetten ayrıldın.',409);
+  gerekli(!aktif(eski)||eski.no===no,'Başka bir sekmede bu sohbete bağlısın.',409);
+  const paketler=eski?.no===no?eski.paketler||[]:[];
+  const gelen=b.paketler??[];
+  gerekli(Array.isArray(gelen)&&gelen.length<8);
+  for(const p of gelen){
+   gerekli(p&&p.ad!==id&&mac.adlar.includes(p.ad)&&bilet(p.hedef)&&typeof p.sdp==='string'&&
+    p.sdp.length<=24000&&p.sdp.startsWith('v=0')&&/^m=audio /m.test(p.sdp)&&!/^m=(?!audio |application )/m.test(p.sdp));
+   const n=paketler.findIndex(x=>x.ad===p.ad);
+   paketler[n<0?paketler.length:n]={ad:p.ad,hedef:p.hedef,sdp:p.sdp};
+  }
+  gerekli(Buffer.byteLength(JSON.stringify(paketler))<60000);
+  await c().set(ben,{no,t:Date.now(),paketler},{ttl:20,name:'ligses'});
+  const liste=await Promise.all(mac.adlar.filter(ad=>ad!==id).map(async ad=>{
+   const x=await c().get(alan+ad);
+   if(!aktif(x))return null;
+   const paket=x.paketler.find(p=>p.ad===id&&p.hedef===no);
+   return {ad,no:x.no,izleyici:seyirci(ad),sdp:paket?.sdp};
+  }));
+  return {kisiler:liste.filter(Boolean)};
+ });
 }
 async function gorunum(u,secili){
  const [gecmis,puan,...ligler]=await Promise.all([getir('arsiv/'+u.id),getir('derece'),...u.ligler.map(id=>getir('lig/'+id))]);
@@ -241,7 +292,7 @@ async function hesap(b,q,s){
  if(b.a==='durum'&&!q.headers.cookie)return {id:null};
  gerekli(depo.aktif,'Çevrimiçi depolama hazır değil.',503);
  if(b.a==='kayit'||b.a==='giris')return giris(b,q,s);
- const kim=await oturum(q,b.a==='seyir'||b.a==='sosyal'&&b.islem==='yokla');
+ const kim=await oturum(q,b.a==='ligSes'||b.a==='seyir'||b.a==='sosyal'&&b.islem==='yokla');
  if(b.a==='sosyal'){
   if(!kim)girisGerek();
   return sosyal(b,q,kim);
@@ -259,6 +310,7 @@ async function hesap(b,q,s){
  if(b.a==='durum')return gorunum(u,b.seciliLig);
  if(b.sahip!==id)girisGerek();
  if(b.a==='seyir')return seyir(b,id);
+ if(b.a==='ligSes')return ligSesi(b,id);
  if(b.a==='profil'){
   const profil=profilAl(b.profil);
   gerekli(profil.ad,'Adını yaz.');

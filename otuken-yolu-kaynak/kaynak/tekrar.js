@@ -10,7 +10,7 @@ function filmAc(m,i=0){
  $('oyun').classList.add('film');$('cik').textContent='İzlemeyi bitir';
  kareyeGit(i);scrollTo(0,0);
 }
-// Canlı seyirde tek kare tutulur. Oyuncu odasına ve ses kanalına bağlanılmaz.
+// Canlı seyirde tek kare tutulur. Sesli sohbet isteğe bağlıdır.
 async function seyirAc(kod,i){
  const x=await istek('seyir',{kod,i});
  if(!defter.open||S||sekme!=='lig'||seciliLig!==kod)return;
@@ -32,7 +32,7 @@ async function seyirYenile(f){
  try{
   const x=await istek('seyir',{kod:f.kod,i:f.i,rev:f.rev});
   if(film!==f)return;
-  if(x.son){f.son=x.son;f.durum='';return seyirCubugu($('cub'))}
+  if(x.son){sohbet.oda(null);f.son=x.son;f.durum='';return seyirCubugu($('cub'))}
   if(x.rev>f.rev){
    if(!okS(x.S))throw Error('Masa okunamadı.');
    S=x.S;f.rev=x.rev;f.durum='';draw();

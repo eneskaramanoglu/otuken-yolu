@@ -1,5 +1,5 @@
-// Her iki oyuncu da katılınca ses WebRTC ile doğrudan iki tarayıcı arasında akar.
-function sesliSohbet(api){
+// Normal odada iki oyuncu, turnuvada her katılımcı çifti doğrudan WebRTC ile bağlanır.
+function sesliSohbet(api,hesapApi){
  const el=id=>document.getElementById('konus'+id);
  const kutu=document.getElementById('telsiz'),bas=el(''),ayar=el('-ayar'),panel=el('-panel');
  const bilgi=el('-bilgi'),durum=el('-durum'),katil=el('-katil'),ayril=el('-ayril'),ses=el('-ses');
@@ -21,7 +21,7 @@ function sesliSohbet(api){
   try{localStorage.setItem('otuken-mikrofon-modu',tek?'tek':'bas')}catch{}
   modGoster();haber();goster();
  };
- let kod=null,taraf=null,rakipBekle=false,oturum=null,tutus=null,bildirim=0;
+ let mac=null,kod=null,taraf=null,rakipBekle=false,oturum=null,tutus=null,bildirim=0;
  function haber(metin='',ms=0){
   clearTimeout(bildirim);durum.textContent=metin;
   if(ms)bildirim=setTimeout(()=>haber(),ms);
@@ -32,8 +32,32 @@ function sesliSohbet(api){
   bas.setAttribute('aria-expanded',String(ac));
   if(ac)haber();
  }
+ const hatlar=s=>s?.esler?[...s.esler.values()]:s?[s]:[];
+ const gecerli=s=>s===oturum||!!(s.ana&&s.ana===oturum&&s.ana.esler.get(s.ad)===s&&!s.kapali);
+ function sesDuzeyi(e){
+  if(e.ses){e.ses.volume=ses.volume;e.ses.muted=ses.muted}
+ }
+ ses.addEventListener('volumechange',()=>hatlar(oturum).forEach(sesDuzeyi));
  function goster(){
-  const s=oturum,hazir=s?.hazir;
+  const s=oturum,liste=el('-liste');
+  liste.hidden=!s?.esler;
+  liste.replaceChildren();
+  ayar.removeAttribute('data-kisi');ayar.setAttribute('aria-label','Sesli sohbet ayarları');
+  if(s?.esler){
+   const hepsi=hatlar(s),bagli=hepsi.filter(e=>e.hazir);
+   s.hazir=bagli.length>0;s.duy=bagli.some(e=>e.duy);s.engel=bagli.some(e=>e.engel);
+   ayar.dataset.kisi=String(bagli.length+1);
+   ayar.setAttribute('aria-label','Sesli sohbet ayarları · '+ayar.dataset.kisi+' kişi');
+   const satir=(ad,rol,konusuyor)=>{
+    const div=document.createElement('div'),etiket=document.createElement('small');
+    div.textContent='@'+ad;etiket.textContent=rol;
+    if(konusuyor){div.className='konusuyor';etiket.textContent='● '+rol;div.setAttribute('aria-label',ad+' konuşuyor, '+rol)}
+    div.append(etiket);liste.append(div);
+   };
+   satir(mac.ben,taraf?'Sen · Oyuncu':'Sen · İzleyici',tutus?.iz);
+   for(const e of hepsi)satir(e.ad,e.kapali?'Bağlı değil':!e.hazir?'Bağlanıyor…':e.izleyici?'İzleyici':'Oyuncu',e.duy);
+  }
+  const hazir=s?.hazir;
   const metin=!s?(tek?'Mikrofon':'Bas konuş'):!hazir?'Bekliyor':tutus?.iz?'Mik. açık':
    tutus?'Açılıyor':s.engel?'Sesi aç':tek?'Sessiz':s.duy?'Dinle':'Bas konuş';
   kutu.dataset.hal=!s?'kapali':!hazir?'bekle':tutus?.iz?'konus':s.duy?'dinle':'hazir';
@@ -44,20 +68,22 @@ function sesliSohbet(api){
   bas.setAttribute('aria-pressed',String(!!tutus?.iz));
   ayar.hidden=!s;katil.hidden=!!s||!destek;ayril.hidden=!s;
   bilgi.textContent=!destek?'Sesli sohbet için güncel bir tarayıcıda HTTPS bağlantısı gerekiyor.':ipucu()+
-   (!s?' İkiniz de sohbete katılın. Doğrudan bağlantıda diğer oyuncu IP adresini görebilir.':
+   (mac?(!s?' Bu maçı canlı izleyenler ve oyuncular aynı sohbete katılabilir. Katılımcılar IP adresini görebilir.':!hazir?' Bir katılımcı bekleniyor.':''):
+    !s?' İkiniz de sohbete katılın. Doğrudan bağlantıda diğer oyuncu IP adresini görebilir.':
     !hazir?' Diğer oyuncunun katılması bekleniyor.':'');
   document.getElementById('ezgi').dispatchEvent(new CustomEvent('konusma',{detail:!!(s?.duy||tutus?.iz)}));
  }
  function ilet(m){
-  const kanal=oturum?.kanal;
-  if(kanal?.readyState==='open')try{kanal.send(m)}catch{/* Bağlantı kapanırken mikrofon yine de durur. */}
+  for(const {kanal} of hatlar(oturum)){
+   if(kanal?.readyState==='open')try{kanal.send(m)}catch{/* Kapanan hat diğerlerini etkilemez. */}
+  }
  }
  function birak(){
   if(!tutus)return;
   const t=tutus;tutus=null;
   if(t.iz){
    t.iz.enabled=false;t.iz.stop();
-   t.gonder.replaceTrack(null).catch(()=>{});
+   for(const e of hatlar(oturum))e.gonder?.replaceTrack(null).catch(()=>{});
    ilet('sus');
   }
   goster();
@@ -67,21 +93,38 @@ function sesliSohbet(api){
   const s=oturum;
   if(s){
    ilet('ayril');oturum=null;
-   clearTimeout(s.zaman);clearTimeout(s.kopma);
-   s.pc?.close();
+   clearTimeout(s.zaman);
+   if(s.esler){
+    fetch('/api/oda',{method:'POST',keepalive:true,headers:{'content-type':'application/json','x-otuken':'1'},
+     body:JSON.stringify({is:'hesap',a:'ligSes',sahip:mac.ben,kod:mac.kod,i:mac.i,no:s.id,ayril:true})}).catch(()=>{});
+   }
+   for(const e of hatlar(s))hatKapat(e);
   }
   ses.srcObject=null;menu(false);goster();haber(neden,5500);
  }
+ function hatKapat(e){
+  e.kapali=true;e.hazir=e.duy=e.engel=false;
+  clearTimeout(e.kopma);e.pc?.close();
+  if(e.ses)e.ses.srcObject=null;
+ }
+ function hatAyrildi(e,mesaj){
+  if(!gecerli(e))return;
+  if(!e.ana)return kapat(mesaj);
+  hatKapat(e);goster();
+  if(!oturum.hazir)birak();
+  haber('@'+e.ad+' sohbetten ayrıldı.',3000);
+ }
  async function dinle(s){
-  if(s!==oturum||!ses.srcObject)return;
-  try{await ses.play();s.engel=false}
-  catch{if(s!==oturum)return;s.engel=true;haber('Sesi açmak için mikrofona dokun.')}
-  if(s===oturum)goster();
+  const cikis=s.ses||ses;
+  if(!gecerli(s)||!cikis.srcObject)return;
+  try{await cikis.play();s.engel=false}
+  catch{if(!gecerli(s))return;s.engel=true;haber('Sesi açmak için mikrofona dokun.')}
+  if(gecerli(s))goster();
  }
  async function konus(tus){
   const s=oturum;
   if(!s?.hazir||tutus||s.engel||document.hidden||document.querySelector('dialog[open]'))return;
-  const t=tutus={tus,gonder:s.gonder};
+  const t=tutus={tus};
   menu(false);haber();goster();
   try{
    const akis=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true},video:false});
@@ -94,7 +137,7 @@ function sesliSohbet(api){
    }
    t.iz=iz;
    iz.onended=()=>{if(t===tutus){birak();haber('Mikrofon bağlantısı kesildi.',4000)}};
-   await t.gonder.replaceTrack(iz);
+   await Promise.all(hatlar(s).filter(e=>e.hazir).map(e=>e.gonder.replaceTrack(iz)));
    if(t!==tutus)return;
    ilet('konus');goster();
   }catch(e){
@@ -104,43 +147,50 @@ function sesliSohbet(api){
   }
  }
  function kanalKur(s,pc,kanal){
-  if(s!==oturum||s.pc!==pc||s.kanal){kanal.close();return}
+  if(!gecerli(s)||s.pc!==pc||s.kanal){kanal.close();return}
   s.kanal=kanal;
-  const etkin=()=>oturum===s&&s.kanal===kanal;
+  const etkin=()=>gecerli(s)&&s.kanal===kanal;
   kanal.onopen=()=>{
    if(!etkin())return;
-   s.hazir=true;clearTimeout(s.zaman);menu(false);goster();
-   if(!s.engel)haber('Bağlandı. '+ipucu(),4800);
+   s.hazir=true;clearTimeout(s.zaman);
+   if(!s.ana||!s.ana.hazir)menu(false);
+   if(s.ana&&tutus?.iz){
+    const t=tutus;
+    s.gonder.replaceTrack(t.iz).then(()=>{if(etkin()&&t===tutus&&kanal.readyState==='open')kanal.send('konus')})
+     .catch(()=>hatAyrildi(s));
+   }
+   goster();
+   if(!s.engel)haber(s.ana?'@'+s.ad+(s.izleyici?' (izleyici)':'')+' sohbete katıldı.':'Bağlandı. '+ipucu(),4800);
   };
   kanal.onmessage=e=>{
    if(!etkin())return;
-   if(e.data==='ayril')return kapat('Diğer oyuncu sesli sohbetten ayrıldı.');
+   if(e.data==='ayril')return hatAyrildi(s,'Diğer oyuncu sesli sohbetten ayrıldı.');
    s.duy=e.data==='konus';goster();
-   if(s.duy&&!s.engel)haber('Diğer oyuncu konuşuyor.',1700);
+   if(s.duy&&!s.engel)haber((s.ana?'@'+s.ad:'Diğer oyuncu')+' konuşuyor.',1700);
    else if(!s.engel)haber();
   };
-  kanal.onclose=()=>{if(etkin())kapat('Ses bağlantısı kesildi. Tekrar katılabilirsin.')};
+  kanal.onclose=()=>{if(etkin())hatAyrildi(s,'Ses bağlantısı kesildi. Tekrar katılabilirsin.')};
  }
  // ICE adaylarını aynı pakete al. Ses akışını başlatmadan iki yönlü ses hattı aç.
  async function baglan(s,karsi){
   const pc=new RTCPeerConnection({iceServers:[{urls:'stun:stun.cloudflare.com:3478'}]});
   const onceki=s.pc;s.pc=pc;s.kanal=null;onceki?.close();
   s.es=karsi.id;s.cevap=false;
-  const etkin=()=>oturum===s&&s.pc===pc;
+  const etkin=()=>gecerli(s)&&s.pc===pc;
   pc.ontrack=e=>{
    if(!etkin()||e.track.kind!=='audio')return;
-   ses.srcObject=new MediaStream([e.track]);dinle(s);
+   (s.ses||ses).srcObject=new MediaStream([e.track]);dinle(s);
   };
   pc.onconnectionstatechange=()=>{
    if(!etkin())return;
    clearTimeout(s.kopma);
-   if(pc.connectionState==='failed')kapat('Ses bağlantısı kurulamadı. Farklı bir ağda tekrar dene.');
+   if(pc.connectionState==='failed')hatAyrildi(s,'Ses bağlantısı kurulamadı. Farklı bir ağda tekrar dene.');
    if(pc.connectionState==='disconnected'){
-    birak();s.duy=false;goster();
-    s.kopma=setTimeout(()=>{if(etkin())kapat('Ses bağlantısı kesildi. Tekrar katılabilirsin.')},6000);
+    if(!s.ana)birak();s.duy=false;goster();
+    s.kopma=setTimeout(()=>{if(etkin())hatAyrildi(s,'Ses bağlantısı kesildi. Tekrar katılabilirsin.')},6000);
    }
   };
-  if(taraf==='G'){
+  if(s.ana?s.teklif:taraf==='G'){
    s.gonder=pc.addTransceiver('audio',{direction:'sendrecv'}).sender;
    kanalKur(s,pc,pc.createDataChannel('konus'));
    await pc.setLocalDescription(await pc.createOffer());
@@ -157,7 +207,47 @@ function sesliSohbet(api){
   });
   if(etkin())s.paket={id:s.id,hedef:karsi.id,sdp:pc.localDescription.sdp};
  }
- // Katılma ve SDP mesajları tek kullanımlık oturumlara bağlı. Bağlanınca sorgulama durur.
+ // Sabit ad sırası, iki tarayıcının aynı anda teklif göndermesini önler.
+ async function grupHatti(s,k){
+  let e=s.esler.get(k.ad);
+  if(!e){
+   e={ana:s,id:s.id,ad:k.ad,no:k.no,izleyici:k.izleyici,teklif:mac.ben<k.ad,ses:new Audio()};
+   sesDuzeyi(e);s.esler.set(e.ad,e);
+  }
+  if(e.kapali||e.hazir)return;
+  try{
+   if(!e.pc&&(e.teklif||k.sdp))await baglan(e,{id:k.no,sdp:k.sdp});
+   else if(e.teklif&&k.sdp&&!e.cevap){
+    await e.pc.setRemoteDescription({type:'answer',sdp:k.sdp});e.cevap=true;
+   }
+  }catch{if(gecerli(e))hatAyrildi(e)}
+ }
+ async function grupAra(s){
+  if(oturum!==s)return;
+  try{
+   const giden=hatlar(s).filter(e=>e.paket&&!e.kapali);
+   const paketler=giden.map(e=>({ad:e.ad,hedef:e.no,sdp:e.paket.sdp}));
+   const r=await hesapApi('ligSes',{kod:mac.kod,i:mac.i,no:s.id,paketler});
+   if(oturum!==s)return;
+   for(const e of giden)e.paket=null;
+   for(const e of hatlar(s)){
+    if(r.kisiler.some(x=>x.ad===e.ad&&x.no===e.no))continue;
+    s.esler.delete(e.ad);hatKapat(e);
+   }
+   goster();
+   if(!s.hazir)birak();
+   await Promise.all(r.kisiler.map(x=>grupHatti(s,x)));
+   if(oturum!==s)return;
+   s.hata=0;goster();
+  }catch(e){
+   if(s!==oturum)return;
+   if([400,401,403,409].includes(e.durum))return kapat(e.message);
+   if(++s.hata>=3)return kapat('Ses bağlantısı kesildi. Tekrar katılabilirsin.');
+  }
+  const esler=hatlar(s);
+  s.zaman=setTimeout(()=>grupAra(s),esler.some(e=>e.paket&&!e.kapali)?200:esler.some(e=>!e.hazir&&!e.kapali)?1000:2800);
+ }
+ // Katılma ve SDP mesajları tek kullanımlık oturumlara bağlı. İki kişilik odada bağlanınca sorgulama durur.
  async function ara(s){
   if(oturum!==s||s.hazir)return;
   if(Date.now()-s.basla>75000)return kapat('Sesli sohbet zaman aşımına uğradı. Tekrar katılabilirsin.');
@@ -181,6 +271,10 @@ function sesliSohbet(api){
   if(s===oturum&&!s.hazir)s.zaman=setTimeout(()=>ara(s),s.paket?250:1250);
  }
  function baslat(){
+  if(oturum.esler){
+   haber('Maçın sesli sohbetine bağlanılıyor…',4000);
+   return grupAra(oturum);
+  }
   oturum.basla=Date.now();
   haber('Diğer oyuncunun sohbete katılması bekleniyor.',4500);
   ara(oturum);
@@ -188,7 +282,7 @@ function sesliSohbet(api){
  katil.onclick=()=>{
   if(!kod||oturum||!destek)return;
   const id=Array.from(crypto.getRandomValues(new Uint8Array(16)),x=>x.toString(16).padStart(2,'0')).join('');
-  oturum={id,hata:0,paket:{id,hedef:'',sdp:''}};
+  oturum=mac?{id,hata:0,esler:new Map()}:{id,hata:0,paket:{id,hedef:'',sdp:''}};
   menu(false);goster();bas.focus();
   if(rakipBekle)haber('Hazırsın. Arkadaşın odaya katılınca bağlantı kurulacak.',4500);
   else baslat();
@@ -203,7 +297,7 @@ function sesliSohbet(api){
  bas.onclick=()=>{
   if(!oturum?.hazir)menu(panel.hidden);
   else if(tek&&tutus)acKapa();
-  else if(oturum.engel){haber();dinle(oturum)}
+  else if(oturum.engel){haber();hatlar(oturum).filter(e=>e.engel).forEach(dinle)}
   else if(tek)acKapa();
  };
  bas.oncontextmenu=e=>e.preventDefault();
@@ -230,14 +324,14 @@ function sesliSohbet(api){
  document.addEventListener('visibilitychange',()=>{if(document.hidden)birak()});
  window.addEventListener('pagehide',()=>kapat());
  window.addEventListener('offline',()=>{if(oturum)kapat('Ses bağlantısı kesildi.')});
- return {birak,oda(yeni,p,bekle=false){
+ return {birak,oda(yeni,p,bekle=false,eslesme=null){
   if(yeni===kod&&p===taraf){
    if(rakipBekle===bekle)return;
    rakipBekle=bekle;
    if(bekle)kapat();
    else if(oturum)baslat();
   }else{
-   kapat();kod=yeni;taraf=p;rakipBekle=bekle;kutu.hidden=!kod;
+   kapat();kod=yeni;taraf=p;mac=eslesme;rakipBekle=bekle;kutu.hidden=!kod;
   }
   goster();
  }};

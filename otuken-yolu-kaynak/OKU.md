@@ -20,6 +20,8 @@ Fikstür daveti normal maç davetinin iki dakikalık süresini ve uygunluk kontr
 
 Canlı izleme yalnızca turnuvanın diğer katılımcılarına açıktır. `seyir` işlemi, maç ve üyelik doğrulamasından sonra yalnızca görünür masa bilgisini gönderir. İstemci yaklaşık 1,8 saniyede bir sürümü kontrol eder ve sekme gizliyken durur. Kayıt, oyuncu koltukları, özel seçimler ve ses bağlantısı bu akışa dahil edilmez. `node test/seyir.js` yetki, bilgi gizleme, değişmeyen sürüm ve bitiş kontrollerini çalıştırır.
 
+Turnuvada sesli sohbet ayrı bir `ligSes` işlemiyle ve açık katılım ile başlar. Sunucu, aynı fikstürdeki oyuncuların koltuklarını veya izleyicilerin canlı izleme iznini kontrol eder. Bağlantı bilgisi yalnızca hedef hesaba ve oturuma iletilir. Ses doğrudan katılımcılar arasında taşınır. `npm run test:lig-ses` ile iki oyuncu ve iki izleyiciyi yapay mikrofonlarla sınayabilirsiniz.
+
 ### Misafir olarak oyun
 
 - **Profil ve sıralama** aynı ekrandaki iki oyuncuyu adlarına göre gruplar. Bilgisayara karşı ve çevrimiçi maçlarda yalnızca yerel oyuncu sayılır. Eğitim maçları sayılmaz. Sekiz başarım birer unvan açar.

@@ -139,7 +139,9 @@ function draw(){if(!S)return;
  const kritik=['G','T'].some(p=>hedefler(S,p).some(h=>h.kritik));
  const bitis=S.win?(!S.win.p?'berabere':(net||bot)&&S.win.p!==me?'yenilgi':'zafer'):'';
  $('ezgi').dispatchEvent(new CustomEvent('masa',{detail:{olay,ch:S.ch,kritik,bitis}}));
- sohbet.oda(WEB&&net&&!net.son?net.code:null,me,uzakOda()?!doc.seats[opp(me)]:!!net?.wait);$('giris').hidden=true;$('oyun').hidden=false;
+ const yayin=film?.canli?{kod:film.kod,i:film.i}:net&&doc?.turnuva?doc.sesMac:null;
+ const sesKodu=yayin?(!S.win&&!film?.son&&!net?.son?yayin.kod+'/'+yayin.i:null):WEB&&net&&!net.son?net.code:null;
+ sohbet.oda(sesKodu,me,uzakOda()?!doc.seats[opp(me)]:!!net?.wait,yayin&&uye?{...yayin,ben:uye.id}:null);$('giris').hidden=true;$('oyun').hidden=false;
  $('bol').innerHTML=`${S.ch}. bölüm<span>: ${['','On Yedi Er','Yetmiş Er','Yedi Yüz Er'][S.ch]}</span>${net?`, oda ${esc(net.code)}`:''}`;$('geri').hidden=!!net||!!ders||!!film;$('geri').disabled=!hist.length||!!bot&&!hist.some(s=>s.turn===bot.insan);
  odaGorunumu();stage();drawP('G');drawP('T');drawBar();if(uzakOda()&&net.wait)return;if(d3())draw3();else{drawTrack();drawCards();drawLm();drawMap();sadeSahne(olay)}
  savasBilgisi(olay,d3());
@@ -315,7 +317,7 @@ function wRooms(){
  }
  const l=Object.values(wList()).filter(r=>okD(r.d)&&(!r.d.S.win||r.d.v3&&r.d.teklif)).sort((a,b)=>b.t-a.t);$('odalar').innerHTML=l.length?'<p><b>Yarım kalan oyunların</b></p>'+l.map(r=>`<div class="oda"><span><b>${esc(r.d.code)}</b> ${esc(r.d.names[opp(r.p==='G'?'G':'T')])}</span><button class="line" data-oda="${esc(r.d.code)}">Devam et</button></div>`).join(''):''}
 async function wApi(o){const r=await fetch('api/oda',{method:'POST',headers:{'content-type':'application/json','x-otuken':'1'},body:JSON.stringify({...o,tok}),signal:AbortSignal.timeout(10000)});if(!r.ok)throw Error('oda '+r.status);return r.json()}
-const sohbet=sesliSohbet(wApi);
+const sohbet=sesliSohbet(wApi,istek);
 $('menu-konus').onclick=()=>$('konus-yardim').showModal();
 $('konus-odalar').onclick=()=>{
  $('konus-yardim').close();

@@ -44,6 +44,13 @@
  width:min(298px,88vw);background:linear-gradient(145deg,#10434b,#041c24);
  border:1px solid #f2c67a;border-radius:10px;box-shadow:0 6px 20px #001016aa,inset 0 0 0 3px #321c0f;
  font:16px/1.25 var(--body);color:#fff2d4;text-align:left}
+#konus-ayar[data-kisi]{position:relative}
+#konus-ayar[data-kisi]::after{content:attr(data-kisi);position:absolute;right:-4px;top:-4px;min-width:16px;height:16px;border-radius:10px;background:#ffdb8d;color:#2a180c;font:700 12px/16px var(--body);box-shadow:0 0 0 1px #3e2511}
+#konus-liste{border-top:1px solid #a88d5b66;margin:0 0 8px;padding-top:6px;font-size:14px}
+#konus-liste div{display:flex;justify-content:space-between;align-items:center;gap:4px;overflow-wrap:anywhere;padding:3px 0}
+#konus-liste small{flex:none;color:#ffe2a0;font-size:13px}
+#konus-liste .konusuyor,#konus-liste .konusuyor small{color:#86f5c7}
+#konus-panel{max-height:72dvh;overflow:auto}
 #konus-panel strong{font:bold 19px Georgia,serif;color:#ffdf93}
 #konus-panel p{margin:7px 0 12px}
 #konus-panel button{width:100%;color:#ffe2a0}

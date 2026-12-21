@@ -18,7 +18,7 @@
 - **Turnuva** sekmesinde kurduğun açık bir turnuvayı aç. **Arkadaşlarını davet et** bölümünde arkadaşının yanındaki **Davet et** düğmesine bas. Bekleyen davetini **Geri çek** ile iptal edebilirsin.
 - Arkadaşın **Arkadaşlar** veya **Turnuva** sekmesinde **Katıl** ile kod girmeden turnuvaya girebilir ya da daveti reddedebilir. Çevrimdışı oyuncular da geri döndüklerinde bekleyen davetleri görür. Davet yer ayırmaz. Lig başlayınca veya sekiz oyuncuya ulaşınca davetler kapanır.
 - Lig başladıktan sonra **Fikstür** bölümünde kendi eşleşmeni bul. Rakibin arkadaş listendeyse ve menüde çevrimiçiyse **Maça davet et** düğmesine bas. İki dakika içinde fikstürden veya **Arkadaşlar** bölümünden **Katıl** dediğinde aynı turnuva masasında buluşursunuz. Taraflar seçilen maçın sırasına göre belirlenir. İkiniz de **Hazırım** dediğinizde maç başlar.
-- Aynı turnuvadaki diğer oyuncuların başlamış maçlarını **Fikstür** bölümündeki **Canlı izle** düğmesiyle takip edebilirsin. İzlerken hamle yapamazsın ve ses kanalına katılmazsın. **Fikstüre dön** ile izlemeyi bırakabilirsin.
+- Aynı turnuvadaki diğer oyuncuların başlamış maçlarını **Fikstür** bölümündeki **Canlı izle** düğmesiyle takip edebilirsin. İzlerken hamle yapamazsın. Sesli sohbet için mikrofon düğmesinden **Sohbete katıl** seçeneğini kullan. **Fikstüre dön** ile izlemeyi ve sesli sohbeti sonlandırabilirsin.
 - Daveti veya arkadaşlık isteğini geri çekebilirsin. Bir arkadaşını listeden çıkarmak için yanındaki **×** düğmesini ve ardından **Çıkar** seçeneğini kullan.
 
 ## Yerel oyun
@@ -59,14 +59,16 @@ Oyuncu panellerinde yol, boy ve bölge hedefleri yer alır. Zafere iki adım, bi
 
 ## Mikrofon ve sesli sohbet
 
-Ana menüde **Mikrofon** düğmesinden veya masada mikrofonun yanındaki oktan konuşma modunu seçebilirsiniz. İkiniz de odanın üst çubuğunda mikrofon düğmesine, ardından **Sohbete katıl** seçeneğine dokunun. İlk kullanımda tarayıcı mikrofon izni ister.
+Ana menüde **Mikrofon** düğmesinden veya masada mikrofonun yanındaki oktan konuşma modunu seçebilirsiniz. Odanın üst çubuğunda mikrofon düğmesine, ardından **Sohbete katıl** seçeneğine dokunun. İlk konuşmada tarayıcı mikrofon izni ister.
+
+Turnuvada her maçın ayrı bir sesli sohbeti vardır. Sohbete katılan oyuncular ve canlı izleyiciler birbirlerini duyabilir. İzlemeye başladığınızda sesli sohbete otomatik katılmazsınız. Mikrofonun yanındaki sayı kendiniz dahil bağlı kişi sayısını gösterir. Ok düğmesiyle katılımcıların rollerini ve konuşanları görebilir, **Sohbetten ayrıl** ile izlemeye sessiz devam edebilirsiniz.
 
 - **Bas konuş** varsayılan moddur. Mikrofon düğmesini veya **V** tuşunu basılı tutarken konuşun. Bırakınca mikrofon kapanır.
 - **Tek dokunuş** modunda düğmeye veya **V** tuşuna bir kez basarak mikrofonu açın. Tekrar basarak kapatın. Kırmızı düğme mikrofonun açık olduğunu gösterir.
 
-Tarayıcı mod seçiminizi hatırlar. Her sohbet mikrofon kapalı başlar. Mod değiştirdiğinizde, pencere odağı kaybettiğinde, **Esc** tuşuna bastığınızda veya odadan çıktığınızda mikrofon kapanır. Konuşma sırasında müzik kısılır. Ses doğrudan tarayıcılar arasında WebRTC ile iletilir. Oyun sunucusu ses kaydetmez. Bağlantı bilgileri iki oyuncu için 90 saniyelik geçici bir alanda tutulur. Bağlantı kurulurken Cloudflare STUN kullanılır ve diğer oyuncu IP adresinizi görebilir. HTTPS veya localhost gerekir. Doğrudan bağlantıya izin vermeyen ağlarda ses çalışmayabilir.
+Tarayıcı mod seçiminizi hatırlar. Her sohbet mikrofon kapalı başlar. Mod değiştirdiğinizde, pencere odağı kaybettiğinde, **Esc** tuşuna bastığınızda veya odadan çıktığınızda mikrofon kapanır. Konuşma sırasında müzik kısılır. Ses doğrudan tarayıcılar arasında WebRTC ile iletilir. Oyun sunucusu ses kaydetmez. Bağlantı bilgileri geçici olarak saklanır. Normal odalarda 90 saniye, turnuva sohbetinde son bağlantı sinyalinden itibaren 20 saniye geçerlidir. Bağlantı kurulurken Cloudflare STUN kullanılır ve diğer katılımcılar IP adresinizi görebilir. HTTPS veya localhost gerekir. Doğrudan bağlantıya izin vermeyen ağlarda ses çalışmayabilir.
 
-`otuken-yolu-kaynak` dizininde bağımlılıkları yükledikten sonra `npm run derle` ve `npm run test:ses` ile yapay mikrofon testini çalıştırın. Chromium için Playwright kurulumu veya `CHROME_PATH` ortam değişkeni kullanılabilir.
+`otuken-yolu-kaynak` dizininde bağımlılıkları yükledikten sonra `npm run derle` ve `npm run test:ses` ve `npm run test:lig-ses` ile yapay mikrofon testlerini çalıştırın. Chromium için Playwright kurulumu veya `CHROME_PATH` ortam değişkeni kullanılabilir.
 
 ## Harita ve çarpışma
 

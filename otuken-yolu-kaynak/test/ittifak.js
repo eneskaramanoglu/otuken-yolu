@@ -1,18 +1,25 @@
 // Her iki taraf için jetonları yasal seçimle edinip hamlenin gerçek sonucunu ölç.
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
-const kaynak=['engine','rakip'].map(k=>fs.readFileSync(path.join(__dirname,'../kaynak/'+k+'.js'),'utf8')).join('\n');
-const {AL,TOK,LM,CARDS,REG,SK,newGame,opp,choices,cardCost,lmCost,raceCount,missing,hamleUygula,yasalHamleler}=
- new Function(kaynak+'\nreturn {AL,TOK,LM,CARDS,REG,SK,newGame,opp,choices,cardCost,lmCost,raceCount,missing,hamleUygula,yasalHamleler}')();
+const kaynak=['engine','rakip','sahne','ittifak'].map(k=>fs.readFileSync(path.join(__dirname,'../kaynak/'+k+'.js'),'utf8')).join('\n');
+const {AL,TOK,LM,CARDS,REG,SK,newGame,opp,choices,cardCost,lmCost,raceCount,missing,hamleUygula,yasalHamleler,masaIzleyici,ittifakMetni}=
+ new Function(kaynak+'\nreturn {AL,TOK,LM,CARDS,REG,SK,newGame,opp,choices,cardCost,lmCost,raceCount,missing,hamleUygula,yasalHamleler,masaIzleyici,ittifakMetni}')();
 const eq=assert.deepEqual;
 for(const p of ['G','T']){
  const o=opp(p),ilk=p==='G'?'ALT':'TAB',komsu=p==='G'?'YED':'KAN';
- let s,P,R;
+ let s,P,R,izle,etkiler;
+ const kodlar=()=>etkiler.map(e=>e.k);
  function masa(){
+  izle=masaIzleyici();etkiler=[];
   s=newGame(()=>.5);s.turn=p;P=s.p[p];R=s.p[o];P.coins=30;
  }
  function yap(t,v){
   const a=yasalHamleler(s).find(a=>a.t===t&&(a.i??a.k)===v);
-  assert(a,p+' · '+t+' '+v+' · '+JSON.stringify(s.q));hamleUygula(s,a);
+  assert(a,p+' · '+t+' '+v+' · '+JSON.stringify(s.q));
+  izle(s);hamleUygula(s,a);
+  const yeni=izle(s).ittifak||[];
+  for(const e of yeni){eq(e.p,p);assert(ittifakMetni(e))}
+  etkiler.push(...yeni);
+  eq(izle(JSON.parse(JSON.stringify(s))).ittifak,undefined);
  }
  function kart(id,t='play'){
   const i=yasalHamleler(s).find(a=>a.t==='sell').i;s.lay[i].id=id;yap(t,i);
@@ -81,18 +88,32 @@ for(const p of ['G','T']){
      eq(P.forts,6);eq(s.reg[L.reg]['f'+p],1);eq(s.reg[L.reg][p],adet+L.u);
     }
     dene();
+    if(!yapi)assert(kodlar().includes(k),k+' bildirimi eksik');
    }catch(e){console.error(p,k);throw e}
   }
  }
  kontrol(jetonlar,TOK,false);kontrol(yapilar,LM,true);
  // Birleşik etkiler, boş hedefler ve tek jeton kalması.
- masa();al('SOG1');al('OGU1');P.track=8;kart('1-09');eq(P.track,9);eq(s.turn,p);kart('1-01');eq(s.turn,o);
- masa();al('SOG2');al('OGU2');kart('1-21');yap('sec','KOG');eq(s.reg.KOG[p],2);
+ masa();al('SOG1');al('OGU1');P.track=8;kart('1-09');eq(kodlar(),['OGU1']); // Ek tur yol ödülünden geldi.
+ eq(P.track,9);eq(s.turn,p);kart('1-01');eq(s.turn,o);
+ masa();al('SOG2');al('OGU2');kart('1-21');eq(kodlar(),[]);yap('sec','KOG');eq(s.reg.KOG[p],2);eq(kodlar(),['SOG2','OGU2']);
  masa();al('BAS3');P.cards.push('1-14');s.disc=['2-11'];jeton('KAM3');yap('sec','2-11');eq(P.coins,30);
- masa();R.coins=5;jeton('KAR3');for(let i=0;i<3;i++)yap('sec','rob');eq(R.coins,2);eq(s.turn,o);
+ masa();R.coins=5;jeton('KAR3');for(let i=0;i<3;i++)yap('sec','rob');eq(R.coins,2);eq(s.turn,o);eq(etkiler.map(e=>e.is),['rob','rob','rob']);
  masa();jeton('KAM2');yap('sec','KOG');yap('sec','KOG');eq(s.reg.KOG[p],2);
  masa();al('KIR3');s.reg[ilk][p]=0;P.units=15;kart('1-17');eq(s.turn,o);eq(s.q,[]);
- masa();jeton('KAR2');eq(s.turn,o);eq(s.q,[]);
+ eq(kodlar(),[]);
+ masa();jeton('KAR2');eq(s.turn,o);eq(s.q,[]);eq(kodlar(),[]);
+ masa();al('KIR1');kur('OTA');eq(kodlar(),[]);
+ masa();al('SOG3');P.cards.push('1-14');kart('2-11');eq(kodlar(),[]);
+ masa();al('SOG2');al('OGU2');P.units=1;kart('1-21');yap('sec','YED');eq(kodlar(),[]);
+ masa();al('BAS2');kart('1-13');yap('sec','skip');eq(kodlar(),[]);
+ masa();al('KIR3');kart('1-17');yap('sec','skip');yap('sec',ilk+'>'+komsu);eq(kodlar(),['KIR3']);
+ masa();al('OGU1');al('SOG1');kart('1-09');eq(kodlar(),['OGU1','SOG1']);
+ masa();al('OGU1');al('SOG1');P.track=13;kart('1-09');eq(kodlar(),['OGU1']);
+ masa();al('BAS1');P.cards=['1-17','1-18','1-19','1-20'];kart('3-08');eq(s.win,{p,by:'boy'});eq(kodlar(),['BAS1','BAS1']);
+ masa();P.track=13;jeton('KAM1');eq(etkiler[0].n,1);
+ masa();al('OGU3');s.ch=3;kart('1-09','sell');eq(ittifakMetni(etkiler[0]),'+3 yarmak');
+ masa();al('SOG3');al('KIR1');kale('KAN',p);kale('ORK',p);kur('DEM');eq(kodlar(),['SOG3','KIR1']);eq(etkiler[1].n,2);
  masa();P.units=1;jeton('KAM2');yap('sec','KOG');eq(P.units,0);eq(s.turn,o);
  masa();P.cards=['1-17'];s.stacks.SOG=['SOG3'];kart('2-15');eq(choices(s),['SOG3']);yap('sec','SOG3');eq(s.stacks.SOG,[]);
  masa();kur('BBK');eq(P.track,1);eq(s.turn,o);

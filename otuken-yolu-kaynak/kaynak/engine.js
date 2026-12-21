@@ -62,7 +62,12 @@ function startChapter(s){
  s.disc.push(...d.slice(n));s.decks[s.ch]=[];
  while(s.lmFace.length<3&&s.lmDeck.length)s.lmFace.push(s.lmDeck.shift());
  log(s,null,`${s.ch}. bölüm başladı.`)}
-function log(s,p,t){s.log.push([p,t]);if(s.log.length>60)s.log.shift()}
+// İsteğe bağlı üçüncü alan yalnızca sunuma gider. Hamleler bu işaretleri okumaz.
+function log(s,p,t,boy,n=1,is){
+ const satir=[p,t];
+ if(boy?.length)satir.push({p:s.turn,k:Array.isArray(boy)?boy:[boy],n,...(is?{is}:{})});
+ s.log.push(satir);if(s.log.length>60)s.log.shift();
+}
 const isFree=(s,i)=>{const c=s.lay[i];return !c.gone&&!s.lay.some(d=>!d.gone&&d.r===c.r+1&&Math.abs(d.x-c.x)<.75)};
 const has=(s,p,t)=>s.p[p].toks.includes(t);
 function skills(s,p){const f=[],x=[];for(const i of s.p[p].cards){const c=CARDS[i];if(c.col!=='g')continue;if(c.eff.includes('/'))x.push(c.eff.split('/'));else f.push(...c.eff)}
@@ -77,29 +82,50 @@ const races=(s,p)=>{const o={};for(const i of s.p[p].cards)if(CARDS[i].col==='y'
 const raceCount=(s,p)=>Object.keys(races(s,p)).length+(has(s,p,'BAS1')?1:0);
 const present=(s,p)=>REG.filter(r=>s.reg[r][p]||s.reg[r]['f'+p]).length;
 
+// Soğd yeteneği bir eksiği gerçekten karşıladı mı? Zincirde yetenek harcanmaz.
+function indirimBoylari(s,p,nesne,bedel,kale=0){
+ const boy=[];
+ if(!bedel.chain&&nesne.sk&&has(s,p,'SOG3')){
+  const P=s.p[p],yalin={...s,p:{...s.p,[p]:{...P,toks:P.toks.filter(k=>k!=='SOG3')}}};
+  if(missing(yalin,p,nesne.sk)>bedel.miss)boy.push('SOG3');
+ }
+ if(kale)boy.push('KIR1');
+ return boy;
+}
 /* Hamleler: {t:'play'|'sell',i} ya da {t:'lm',k}. Kararlar: {c:...} */
+function kartBoylari(s,p,id,boy){
+ const c=CARDS[id];
+ if(c.col==='y'&&has(s,p,'BAS1')&&raceCount(s,p)===5&&!races(s,p)[c.eff])boy.push('BAS1');
+ return boy;
+}
 function act(s,a){
  if(s.win||s.q.length)throw Error('Şu an hamle yapılamaz');const p=s.turn,P=s.p[p];
  if(a.t==='lm'){if(!s.lmFace.includes(a.k))throw Error('Yapı yok');const c=lmCost(s,p,a.k);if(c.total>P.coins)throw Error('Yarmak yetmiyor');
-  P.coins-=c.total;s.lmFace=s.lmFace.filter(k=>k!==a.k);P.lms.push(a.k);const L=LM[a.k];log(s,p,`${L.name} yapısını kurdu (${c.total?c.total+' yarmak':'bedava'}).`);
+  P.coins-=c.total;s.lmFace=s.lmFace.filter(k=>k!==a.k);P.lms.push(a.k);const L=LM[a.k],ek=has(s,p,'KIR1')?fortsOn(s,p):0;
+  log(s,p,`${L.name} yapısını kurdu (${c.total?c.total+' yarmak':'bedava'}).`,indirimBoylari(s,p,L,c,ek),ek||1);
   s.q=[{k:'fort',r:L.reg}];if(L.u)s.q.push({k:'put',n:L.u,o:[L.reg],fix:1});
   for(const e of L.eff)s.q.push(e==='coin5'?{k:'coin',n:5}:e==='track1'?{k:'track',n:1}:e==='track2'?{k:'track',n:2}:{k:e});
-  if(has(s,p,'KIR2'))s.q.push({k:'again'})}
+  if(has(s,p,'KIR2'))s.q.push({k:'again',boy:'KIR2'})}
  else{const L=s.lay[a.i];if(!L||!isFree(s,a.i))throw Error('Kart açık değil');
-  if(a.t==='sell'){const v=sellValue(s,p);L.gone=true;P.coins+=v;s.disc.push(L.id);log(s,p,`Bir kart sattı (+${v} yarmak).`)}
+  if(a.t==='sell'){const v=sellValue(s,p);L.gone=true;P.coins+=v;s.disc.push(L.id);log(s,p,`Bir kart sattı (+${v} yarmak).`,v>s.ch?'OGU3':null,v-s.ch)}
   else{const c=cardCost(s,p,L.id);if(c.total>P.coins)throw Error('Yarmak yetmiyor');P.coins-=c.total;L.gone=true;
-   log(s,p,`${CARDS[L.id].name} oynadı (${c.chain?'zincirle bedava':c.total?c.total+' yarmak':'bedava'}).`);
-   const tr=c.chain&&has(s,p,'BAS3');playCard(s,p,L.id);if(tr)s.q.push({k:'coin',n:3})}}
+   log(s,p,`${CARDS[L.id].name} oynadı (${c.chain?'zincirle bedava':c.total?c.total+' yarmak':'bedava'}).`,kartBoylari(s,p,L.id,indirimBoylari(s,p,CARDS[L.id],c)));
+   const tr=c.chain&&has(s,p,'BAS3');playCard(s,p,L.id);if(tr)s.q.push({k:'coin',n:3,boy:'BAS3'})}}
  run(s);return s}
 function playCard(s,p,id){const c=CARDS[id],P=s.p[p],T=t=>has(s,p,t),q=[];P.cards.push(id);
- if(c.col==='s'){q.push({k:'coin',n:c.eff});if(T('OGU1'))q.push({k:'track',n:1});if(T('SOG1'))q.push({k:'again'})}
- if(c.col==='m'){q.push({k:'track',n:c.eff});if(T('BAS2'))q.push({k:'put',n:1,o:REG})}
- if(c.col==='y'){q.push({k:'ally',a:c.eff});if(T('KIR3'))q.push({k:'move'},{k:'move'})}
- if(c.col==='k')q.push({k:'put',n:c.eff[0]+(T('OGU2')?1:0),o:T('SOG2')?REG:c.eff.slice(1)});
+ if(c.col==='s'){q.push({k:'coin',n:c.eff});if(T('OGU1'))q.push({k:'track',n:1,boy:'OGU1'});if(T('SOG1'))q.push({k:'again',boy:'SOG1'})}
+ if(c.col==='m'){q.push({k:'track',n:c.eff});if(T('BAS2'))q.push({k:'put',n:1,o:REG,boy:'BAS2'})}
+ if(c.col==='y'){q.push({k:'ally',a:c.eff});if(T('KIR3'))q.push({k:'move',boy:'KIR3'},{k:'move',boy:'KIR3'})}
+ if(c.col==='k'){
+  const boy=[];
+  if(T('SOG2'))boy.push('SOG2');
+  if(T('OGU2')&&P.units>c.eff[0])boy.push('OGU2');
+  q.push({k:'put',n:c.eff[0]+(T('OGU2')?1:0),o:T('SOG2')?REG:c.eff.slice(1),...(boy.length?{boy,normal:c.eff.slice(1)}:{})});
+ }
  if(c.col==='p')for(const e of c.eff)q.push({k:{h:'move',b:'kill',p:'rob'}[e]});
  s.q.unshift(...q)}
 function battle(s,r){const R=s.reg[r],n=Math.min(R.G,R.T);if(n){R.G-=n;R.T-=n;s.p.G.units+=n;s.p.T.units+=n;log(s,null,`${RN[r]}: çarpışma, iki taraf da ${n} birlik yitirdi.`)}}
-function put(s,p,r,n){const k=Math.min(n,s.p[p].units);s.p[p].units-=k;s.reg[r][p]+=k;if(k)log(s,p,`${RN[r]} bölgesine ${k} birlik koydu.`);battle(s,r)}
+function put(s,p,r,n,boy){const k=Math.min(n,s.p[p].units);s.p[p].units-=k;s.reg[r][p]+=k;if(k)log(s,p,`${RN[r]} bölgesine ${k} birlik koydu.`,boy);battle(s,r)}
 function checkWin(s){const a=s.turn;for(const p of[a,opp(a)]){if(s.win)return true;
  if(s.p[p].track>=GOAL)s.win={p,by:'yol'};else if(raceCount(s,p)>=6)s.win={p,by:'boy'};else if(present(s,p)===7)s.win={p,by:'fetih'}}
  if(s.win){s.q=[];log(s,s.win.p,'oyunu kazandı.')}return !!s.win}
@@ -107,13 +133,13 @@ function checkWin(s){const a=s.turn;for(const p of[a,opp(a)]){if(s.win)return tr
 function run(s){const p=s.turn,P=s.p[p],o=opp(p);
  for(;;){if(checkWin(s))return;const t=s.q[0];if(!t)break;
   const done=()=>s.q.shift();
-  if(t.k==='coin'){P.coins+=t.n;log(s,p,`${t.n} yarmak aldı.`);done()}
-  else if(t.k==='again'){s.again=true;log(s,p,'bir tur daha oynayacak.');done()}
-  else if(t.k==='rob'){if(s.p[o].coins){s.p[o].coins--;log(s,o,'1 yarmak yitirdi.')}done()}
+  if(t.k==='coin'){P.coins+=t.n;log(s,p,`${t.n} yarmak aldı.`,t.boy,t.n);done()}
+  else if(t.k==='again'){const ek=!s.again&&(s.ch<3||s.lay.some(c=>!c.gone));s.again=true;log(s,p,'bir tur daha oynayacak.',ek?t.boy:null);done()}
+  else if(t.k==='rob'){if(s.p[o].coins){s.p[o].coins--;log(s,o,'1 yarmak yitirdi.',t.boy,1,'rob')}done()}
   else if(t.k==='fort'){s.reg[t.r]['f'+p]=1;P.forts--;log(s,p,`${RN[t.r]} bölgesine kale dikti.`);done()}
-  else if(t.k==='track'){done();P.track++;if(t.n>1)s.q.unshift({k:'track',n:t.n-1});const b=BONUS[P.track];
+  else if(t.k==='track'){done();P.track++;if(t.n>1)s.q.unshift({...t,n:t.n-1});const b=BONUS[P.track];
    if(b==='coin')s.q.unshift({k:'coin',n:1});if(b==='unit')s.q.unshift({k:'put',n:1,o:REG});if(b==='again')s.q.unshift({k:'again'});if(b==='fort')s.q.unshift({k:'raze'});
-   if(t.n===1||P.track>=GOAL)log(s,p,`yolda ${P.track}. adıma geldi.`)}
+   if(t.n===1||P.track>=GOAL)log(s,p,`yolda ${P.track}. adıma geldi.`,t.boy,t.boy==='KAM1'&&t.n===1?2:1)}
   else if(t.k==='ally'){done();const R=races(s,p),d=Object.keys(R);
    if(R[t.a]===2){const c=s.stacks[t.a].slice(0,2);if(c.length)s.q.unshift({k:'tok',c})}
    else if(d.length===3&&!P.tri){P.tri=true;const c=d.map(a=>s.stacks[a][0]).filter(Boolean);if(c.length)s.q.unshift({k:'tok',c})}}
@@ -148,14 +174,18 @@ const canSkip=s=>!!(s.q[0]&&(OPT[s.q[0].k]||s.q[0].k==='pick'));
 function decide(s,c){const t=s.q[0];if(s.win||!t)throw Error('Bekleyen karar yok');const p=s.turn,o=opp(p);
  if(c==='skip'){if(!canSkip(s))throw Error('Geçilemez');s.q.shift();log(s,p,'bir etkiyi kullanmadı.');run(s);return s}
  if(!choices(s).includes(c))throw Error('Geçersiz seçim');s.q.shift();
- if(t.k==='put')put(s,p,c,t.n);
- if(t.k==='kill'){s.reg[c][o]--;s.p[o].units++;log(s,p,`${RN[c]} bölgesinden 1 düşman birliği kaldırdı.`)}
- if(t.k==='raze'){s.reg[c]['f'+o]=0;s.p[o].forts++;log(s,p,`${RN[c]} bölgesindeki düşman kalesini yıktı.`)}
- if(t.k==='move'){const[a,b]=c.split('>');s.reg[a][p]--;s.reg[b][p]++;log(s,p,`${RN[a]} → ${RN[b]} yürüdü.`);battle(s,b)}
+ if(t.k==='put'){
+  // Soğd seçeneği açık olsa da kartın kendi bölgesine koymak bu ayrıcalığı gerektirmez.
+  const boy=Array.isArray(t.boy)&&Array.isArray(t.normal)&&t.normal.includes(c)?t.boy.filter(k=>k!=='SOG2'):t.boy;
+  put(s,p,c,t.n,boy);
+ }
+ if(t.k==='kill'){s.reg[c][o]--;s.p[o].units++;log(s,p,`${RN[c]} bölgesinden 1 düşman birliği kaldırdı.`,t.boy,1,'kill')}
+ if(t.k==='raze'){s.reg[c]['f'+o]=0;s.p[o].forts++;log(s,p,`${RN[c]} bölgesindeki düşman kalesini yıktı.`,t.boy)}
+ if(t.k==='move'){const[a,b]=c.split('>');s.reg[a][p]--;s.reg[b][p]++;log(s,p,`${RN[a]} → ${RN[b]} yürüdü.`,t.boy,1,'move');battle(s,b)}
  if(t.k==='grey'){s.p[o].cards=s.p[o].cards.filter(i=>i!==c);s.disc.push(c);log(s,p,`rakibin ${CARDS[c].name} kartını attırdı.`)}
- if(t.k==='revive'){s.disc=s.disc.filter(i=>i!==c);log(s,p,`ıskartadan ${CARDS[c].name} oynadı (bedava).`);playCard(s,p,c)}
+ if(t.k==='revive'){s.disc=s.disc.filter(i=>i!==c);log(s,p,`ıskartadan ${CARDS[c].name} oynadı (bedava).`,kartBoylari(s,p,c,t.boy?[t.boy]:[]));playCard(s,p,c)}
  if(t.k==='race')s.q.unshift({k:'tok',c:s.stacks[c].slice(0,2)});
- if(t.k==='pick')s.q.unshift({k:c});
- if(t.k==='tok'){const a=TOK[c][0];s.stacks[a]=s.stacks[a].filter(x=>x!==c);s.p[p].toks.push(c);log(s,p,`${AL[a]} ittifakını aldı: ${TOK[c][1]}`);
-  const q={KAR1:[{k:'again'}],KAR2:[{k:'raze'}],KAR3:[{k:'pick'},{k:'pick'},{k:'pick'}],KAM1:[{k:'track',n:2}],KAM2:[{k:'put',n:1,o:REG},{k:'put',n:1,o:REG}],KAM3:[{k:'revive'}]}[c];if(q)s.q.unshift(...q)}
+ if(t.k==='pick')s.q.unshift({k:c,boy:t.boy});
+ if(t.k==='tok'){const a=TOK[c][0];s.stacks[a]=s.stacks[a].filter(x=>x!==c);s.p[p].toks.push(c);log(s,p,`${AL[a]} ittifakını aldı: ${TOK[c][1]}`,c==='BAS1'?c:null);
+  const q={KAR1:[{k:'again'}],KAR2:[{k:'raze'}],KAR3:[{k:'pick'},{k:'pick'},{k:'pick'}],KAM1:[{k:'track',n:2}],KAM2:[{k:'put',n:1,o:REG},{k:'put',n:1,o:REG}],KAM3:[{k:'revive'}]}[c];if(q)s.q.unshift(...q.map(is=>({...is,boy:c})))}
  run(s);return s}

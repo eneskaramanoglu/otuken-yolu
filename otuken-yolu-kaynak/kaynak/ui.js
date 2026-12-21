@@ -16,7 +16,8 @@ function say(c){const n=c.eff;
  if(c.col==='k')return`${RN[n[1]]} ya da ${RN[n[2]]} bölgesine ${n[0]} birlik koy.`;
  const k=x=>[...n].filter(y=>y===x).length,a=[];if(k('b'))a.push(`${k('b')} düşman birliği kaldır`);if(k('p'))a.push(`rakipten ${k('p')} yarmak eksilt`);if(k('h'))a.push(`${k('h')} hareket yap`);const t=a.join(', ');return t[0].toLocaleUpperCase('tr')+t.slice(1)+'.'}
 const lmSay=L=>{const m={race:'bir boyun 2 jetonundan birini al',coin5:'5 yarmak',grey:'rakibin 1 gri kartını attır',track1:'yolda 1 adım',track2:'yolda 2 adım',revive:'ıskartadan 1 kartı bedava oyna'},a=[`${RN[L.reg]}: kale${L.u?` ve ${L.u} birlik`:''}`];const h=L.eff.filter(e=>e==='move').length;for(const e of L.eff)if(m[e])a.push(m[e]);if(h)a.push(h+' hareket');return a.join(', ')};
-const izle=masaIzleyici();
+const sahneIzle=masaIzleyici();
+function izle(s,sec){if(!s)ittifakTemizle();return sahneIzle(s,sec)}
 let olay={};
 const rehber=masaRehberi({ic,ZN,say,lmSay});
 let plan=null;
@@ -55,8 +56,8 @@ function drawP(p){const P=S.p[p],{f,x}=skills(S,p),r=races(S,p),e=$('o'+p);e.cla
  e.innerHTML=`<header><h2>${esc(names[p])}${net&&me===p?' (sen)':''}</h2><span class="pr" title="Yarmak">${ic('i-yarmak')}${P.coins}</span></header>
  <div class="say">${hedefler(S,p).map(rehber.ilerleme).join('')}<div><b>${P.units}</b>yedek er</div></div>
  <div class="sat">${f.sort((a,b)=>so.indexOf(a)-so.indexOf(b)).map(yt).join('')}${x.map(g=>`<span class="vy" title="Her tur biri">${g.map(yt).join('')}</span>`).join('')}${f.length+x.length?'':'<span class="bos">Henüz yeteneği yok.</span>'}</div>
- ${sec('Boylar','6 farklı boy kazandırır',`<div class="boy">${Object.keys(AL).map(a=>`<span class="${r[a]?'var':''}" title="${AL[a]}${r[a]?'':' (yok)'}">${ic('a-'+a)}<em>${AL[a]}${r[a]>1?' ×2':''}</em></span>`).join('')}</div>${has(S,p,'BAS1')?'<p class="bos">Kartal tamgası +1 boy sayılıyor.</p>':''}`)}
- ${P.toks.length?sec('İttifak güçleri','',P.toks.map(t=>`<div class="jt"><b>${AL[TOK[t][0]]}</b> ${TOK[t][1]}</div>`).join('')):''}
+ ${sec('Boylar','6 farklı boy kazandırır',`<div class="boy">${Object.keys(AL).map(a=>`<span data-boy="${a}" class="${r[a]?'var':''}" title="${AL[a]}${r[a]?'':' (yok)'}">${ic('a-'+a)}<em>${AL[a]}${r[a]>1?' ×2':''}</em></span>`).join('')}</div>${has(S,p,'BAS1')?'<p class="bos">Kartal tamgası +1 boy sayılıyor.</p>':''}`)}
+ ${P.toks.length?sec('İttifak güçleri','',P.toks.map(t=>`<div class="jt" data-jeton="${t}"><b>${AL[TOK[t][0]]}</b> ${TOK[t][1]}</div>`).join('')):''}
  ${give.length?sec('Zincirler','aynı işaretli kart bedava',`<div class="sat">${give.map(g=>`<span class="zc">${ic('c-'+g)}${ZN[g]} → ${Object.values(CARDS).find(c=>c.need===g)?.name||'—'}</span>`).join('')}</div>`):''}
  ${P.lms.length?sec('Yapılar','',`<div class="sat">${P.lms.map(k=>`<span class="et2">${ic('i-kale')}${LM[k].name}</span>`).join('')}</div>`):''}`}
 const sec=(h,s,x)=>`<div class="bl2"><h3>${h}${s?` <small>${s}</small>`:''}</h3>${x}</div>`;
@@ -78,7 +79,7 @@ function drawBar0(){const B=$('cub'),p=S.turn,n=esc(names[p]);B.className=p;
  if(bot&&!myTurn()){B.innerHTML='<h2>'+n+' düşünüyor…</h2><p>Bilgisayara karşı · '+SIDE[p]+'</p>';return}
  if(!myTurn()){B.innerHTML=`<h2>Sıra ${n} oyuncusunda</h2>`;return}
  const t=S.q[0];
- if(t){const ch=choices(S),sk=canSkip(S)?`<button class="line" data-a="gec">Bu etkiyi geç</button>`:'',bt=(v,l)=>`<button class="line" data-c="${v}">${l}${rehber.karar(S,v)}</button>`,H=(h,s='')=>`<h2>${n}: ${h}</h2>${s?`<p>${s}</p>`:''}`,more=S.q.filter(q=>q.k===t.k).length;
+ if(t){const ch=choices(S),sk=canSkip(S)?`<button class="line" data-a="gec">Bu etkiyi geç</button>`:'',bt=(v,l)=>`<button class="line" data-c="${v}">${l}${rehber.karar(S,v)}</button>`,H=(h,s='')=>`<h2>${n}: ${h}${ittifakSecimi(t.boy)}</h2>${s?`<p>${s}</p>`:''}`,more=S.q.filter(q=>q.k===t.k).length;
   if(t.k==='put')B.innerHTML=H(`${Math.min(t.n,S.p[p].units)} birliği nereye koyuyorsun?`)+`<div class="dg">${ch.map(r=>bt(r,RN[r])).join('')}${sk}</div>`;
   else if(t.k==='kill')B.innerHTML=H('hangi bölgeden 1 düşman birliği kaldırıyorsun?')+`<div class="dg">${ch.map(r=>bt(r,`${RN[r]} (${S.reg[r][opp(p)]})`)).join('')}${sk}</div>`;
   else if(t.k==='raze')B.innerHTML=H('hangi düşman kalesini yıkıyorsun?')+`<div class="dg">${ch.map(r=>bt(r,RN[r])).join('')}${sk}</div>`;
@@ -104,7 +105,7 @@ function sonucGoster(){
  d.className=tur;
  d.innerHTML='<div class="destan" aria-hidden="true"></div><section>'+
   '<div class="fasil">'+S.ch+'. Bölüm</div><h2 id="son-baslik">'+baslik+'</h2>'+
-  '<p id="son-neden">'+WHY[by](p)+'</p><div class="taraflar">'+oyuncu(p||'G')+oyuncu(p?opp(p):'T')+'</div>'+
+  '<p id="son-neden">'+WHY[by](p)+'</p>'+ittifakSonucu()+'<div class="taraflar">'+oyuncu(p||'G')+oyuncu(p?opp(p):'T')+'</div>'+
   '<div class="dg"><button class="gold" data-a="yeni">'+(uzakOda()?'Rövanş iste':net?'Rövanş başlat':'Yeni oyun')+'</button>'+
   '<button class="line" data-kapat autofocus>Tahtaya bak</button></div></section>';
  if(biten){
@@ -145,7 +146,8 @@ function draw(){if(!S)return;
  $('bol').innerHTML=`${S.ch}. bölüm<span>: ${['','On Yedi Er','Yetmiş Er','Yedi Yüz Er'][S.ch]}</span>${net?`, oda ${esc(net.code)}`:''}`;$('geri').hidden=!!net||!!ders||!!film;$('geri').disabled=!hist.length||!!bot&&!hist.some(s=>s.turn===bot.insan);
  odaGorunumu();stage();drawP('G');drawP('T');drawBar();if(uzakOda()&&net.wait)return;if(d3())draw3();else{drawTrack();drawCards();drawLm();drawMap();sadeSahne(olay)}
  savasBilgisi(olay,d3());
- $('gl').innerHTML=S.log.slice().reverse().map(([p,t])=>`<li class="${p||''}">${p?esc(names[p])+': ':''}${esc(t)}</li>`).join('');
+ ittifakGoster(olay.ittifak);
+ $('gl').innerHTML=S.log.slice().reverse().map(satir=>{const [p,t]=satir;return `<li class="${p||''}">${p?esc(names[p])+': ':''}${esc(t)}${ittifakRozetleri(ittifakEtkileri(satir))}</li>`}).join('');
  if(!ders&&!film)macSonu();bilgisayar();cihaz.durum(true,olay)}
 /* --- 3B görünüm --- */
 let V=null,want3=true,cnv=null,seenQ=null;try{want3=localStorage.getItem('otuken-gor')!=='sade'}catch(e){}
@@ -166,7 +168,7 @@ function mini(p){
   return n?'<span class="adet">'+yt(s)+(n>1?' ×'+n:'')+'</span>':'';
  }).join('');
  const choices=x.map(group=>'<span class="vy">'+group.map(yt).join('')+'</span>').join('');
- const tribes=Object.keys(AL).map(a=>'<span class="bt'+(r[a]?' v':'')+'" title="'+AL[a]+'">'+ic('a-'+a)+'</span>').join('');
+ const tribes=Object.keys(AL).map(a=>'<span data-boy="'+a+'" class="bt'+(r[a]?' v':'')+'" title="'+AL[a]+'">'+ic('a-'+a)+'</span>').join('');
  const chain=g.map(c=>'<span class="zt" title="Zincir: '+ZN[c]+'">'+ic('c-'+c)+'</span>').join('');
  const summary=g.length?'<span class="zTop" title="'+g.map(c=>ZN[c]).join(', ')+'"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="M9 14l6-6M8 10l-3 3a4 4 0 005.7 5.7l3-3M16 14l3-3a4 4 0 00-5.7-5.7l-3 3"/></svg>'+g.length+'</span>':'';
 
@@ -325,7 +327,7 @@ $('konus-odalar').onclick=()=>{
  $('nB').focus();
 };
 function wLink(v){if(net&&net.link!==v){net.link=v;if(S)draw()}}
-function wEnter(d,p,kir){gunluk=null;biten=null;me=p;hist=[];sel=from=null;shown=false;doc=d;names={...d.names};S=doc.S;net={code:d.code,wait:!d.seats.G||!d.seats.T,err:null,link:true,kir,hata:0,dl:0,off:()=>clearTimeout(wt)};if(d.v3)odaBaslat();wSave();draw();scrollTo(0,0);wTick()}
+function wEnter(d,p,kir){izle(null);gunluk=null;biten=null;me=p;hist=[];sel=from=null;shown=false;doc=d;names={...d.names};S=doc.S;net={code:d.code,wait:!d.seats.G||!d.seats.T,err:null,link:true,kir,hata:0,dl:0,off:()=>clearTimeout(wt)};if(d.v3)odaBaslat();wSave();draw();scrollTo(0,0);wTick()}
 function wTake(d){if(!okD(d)||d.code!==doc.code||d.rev<doc.rev||wDm(d)===wDm(doc))return;doc=copy(d);names={...doc.names};S=doc.S;hist=[];net.wait=!doc.seats.G||!doc.seats.T;net.kir=false;sel=from=null;wSave();draw()}
 async function wTick(){clearTimeout(wt);const N=net;if(!N)return;if(doc.v3)return odaYokla(N);if(N.mes){N.tek=true;return}N.mes=true;N.tek=false;const dm=wDm(doc),k=N.kir;let a=null;try{a=await wApi(k?{is:'koy',d:doc}:{is:'bak',kod:N.code,dm})}catch(e){}N.mes=false;if(net!==N)return;
  let ms;if(!a){ms=3000;if(++N.hata>1)wLink(false)}else{N.hata=0;if(a.dolu&&++N.dl<5)N.kir=true;else if(a.dolu){N.err='Bu oda artık başka iki oyuncuya ait. Yeni bir oda kurun.';N.son=true;draw();return}else N.dl=0;if(a.ok&&k&&wDm(doc)===dm)N.kir=false;if(a.yok||a.eski)N.kir=true;if(a.d&&a.d.rev>=doc.rev)wTake(a.d);wLink(true);ms=a.dolu?900:N.kir?250:N.wait||S.win?2000:myTurn()?4000:1200;if(document.hidden&&!N.kir)ms=Math.max(ms,N.wait?3000:15000)}

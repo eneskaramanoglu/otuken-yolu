@@ -1,6 +1,14 @@
 // Yalnızca gerçekleşmiş hamlelerden sunum olayları üret. Önizlemeler buraya gelmez.
 const sunum={hizli:false};
 try{sunum.hizli=window.localStorage.getItem('otuken-hizli')==='1'}catch{}
+function ittifakKodlari(boy){
+ return (Array.isArray(boy)?boy:[boy]).filter(k=>typeof k==='string'&&Object.hasOwn(TOK,k));
+}
+function ittifakEtkileri([,,bilgi]){
+ if(!bilgi||!['G','T'].includes(bilgi.p))return [];
+ const {p,n,is}=bilgi;
+ return ittifakKodlari(bilgi.k).map(k=>({p,k,n:Number.isSafeInteger(n)&&n>0?n:1,is}));
+}
 function masaIzleyici(){
  let once=null;
  return function izle(s,sec){
@@ -16,6 +24,8 @@ function masaIzleyici(){
   while(n&&!a.log.slice(-n).every((v,i)=>b.log[i]===v))n--;
   if(!n||n===b.log.length||n<a.log.length&&b.log.length<60)return e;
   const yeni=b.log.slice(n),p=a.turn,o=opp(p);
+  const etkiler=s.log.slice(n).flatMap(ittifakEtkileri);
+  if(etkiler.length)e.ittifak=etkiler;
   e.sira=a.turn!==b.turn;e.kart=a.ch!==b.ch||a.eksilen<b.eksilen;
   e.ac=a.ch!==b.ch||b.acik.some((v,i)=>v&&!a.acik[i]);
   e.para=a.G.coins!==b.G.coins||a.T.coins!==b.T.coins;

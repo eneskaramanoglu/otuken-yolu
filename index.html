@@ -1116,6 +1116,56 @@ html:not([data-sirt="0"]) .k.ks span{font-family:var(--body)}
  .hesap-yolu:has(#dost-ac:not([hidden])) #defter-ac{padding-left:4px;gap:0 5px}
 }
 @media(max-width:360px){#dost-ac .ic{display:none}}
+#kural{padding:0;width:min(870px,96vw);max-height:92dvh;border:2px solid #d3ac66;background:#f5e9ce;color:#271b14;overflow:hidden}
+#kural[open]{display:flex;flex-direction:column}
+#kural header,#kural-nav{display:flex;align-items:center;background:linear-gradient(110deg,#09272b,#133f3b);flex:none}
+#kural header{justify-content:space-between;padding:14px 22px 10px;gap:8px;color:#ffdc94}
+#kural header h2{font:700 26px/1.2 Georgia,serif}
+#kural header .line{color:#ffdf9d;padding:6px 12px;min-height:36px}
+#kural-nav{border-bottom:2px solid #b98942}
+#kural-nav button{font-size:16px;flex:1;padding:10px 4px;min-height:44px;color:#fff0d6;border-radius:0}
+#kural-nav button[aria-pressed=true]{color:#ffdf8a;box-shadow:inset 0 -4px #efb34b;background:#ffffff12}
+#kural-nav button:focus-visible{outline-offset:-4px}
+#kural-ic{overflow:auto;overscroll-behavior:contain;padding:18px 22px 22px;line-height:1.4;font-size:16px}
+#kural-ic:focus-visible{outline-offset:-3px}
+#kural-ic h3{color:#10443d;font:700 20px/1.18 Georgia,serif}
+#kural-ic p+p{margin-top:8px}
+#kural .kural-link{background:none;min-height:0;font:inherit;font-weight:bold;padding:0;text-decoration:underline;color:#075e61}
+#kural .kil-giris h3{margin:0 0 8px}
+.kil-izgara,.kil-yapilar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px;margin-top:16px}
+.kil-boy,.kil-yapi{border-radius:10px;background:#fffaed;border:1px solid #bc975d;overflow:hidden;box-shadow:0 2px 4px #42240012}
+#kural .kil-boy h3{display:flex;align-items:center;gap:10px;background:linear-gradient(110deg,#124d47,#163332);color:#ffdf96;margin:0;padding:11px 14px}
+.kil-boy h3 svg{font-size:29px}
+.kil-boy h3 small{margin-left:auto;color:#fff3d8;font:600 14px var(--body)}
+.kil-kaynak{color:#604526;font-size:14px;line-height:1.35;padding:10px 14px;background:#e9d7ae70;border-bottom:1px solid #a874342b}
+.kil-boy ol{margin:0;padding:2px 15px;list-style:none;counter-reset:sira}
+.kil-boy li{display:flex;gap:10px;padding:10px 0;counter-increment:sira}
+.kil-boy li+li{border-top:1px solid #aa864340}
+.kil-boy li:before{content:counter(sira);flex:none;display:grid;place-items:center;border-radius:50%;font-weight:700;width:23px;height:23px;background:#f4d58b;border:1px solid #c2954b;color:#5a320c}
+.kil-not{margin-top:16px;border-left:4px solid #ad7136;padding:5px 12px}
+.kil-yapilar{grid-template-columns:minmax(0,1fr)}
+.kil-yapi{display:grid;grid-template-columns:124px minmax(0,1fr);align-items:center;gap:16px;padding:12px}
+.kil-resim{background:#194341 var(--kil-yapilar,none) var(--x) var(--y)/400% 200% no-repeat;aspect-ratio:1;border-radius:7px;box-shadow:inset 0 0 0 2px #be9652}
+#kural .kil-yapi h3{margin:0 0 3px}
+.kil-yapi b{color:#734312}
+.kil-bedel{display:flex;flex-wrap:wrap;gap:5px 12px;font-size:15px;font-weight:700;margin-top:6px}
+.kil-bedel>span{display:flex;align-items:center;gap:5px}
+#kural .kil-bedel .yt{font-size:15px}
+@media(max-width:680px){
+ #kural header{padding:10px 12px 6px}
+ #kural header h2{font-size:21px}
+ #kural-nav button{font-size:14px}
+ #kural-ic{padding:14px 10px;font-size:15px}
+ #kural-ic h3{font-size:18px}
+ .kil-izgara{grid-template-columns:minmax(0,1fr)}
+ .kil-yapi{grid-template-columns:76px minmax(0,1fr);align-items:start;gap:10px;padding:10px}
+ .kil-bedel{gap:5px 8px;font-size:14px}
+}
+@media(max-height:490px){
+ #kural header{padding:4px 12px}
+ #kural header h2{font-size:20px}
+ #kural-nav button{min-height:34px;padding-block:5px}
+}
 </style><main id="oyun" hidden>
 <div class="ust"><h1>Ötüken Yolu</h1><span class="bl" id="bol"></span><div class="gz" role="group" aria-label="Bakış"><button data-g="genel">Tüm masa</button><button data-g="kartlar">Kartlar</button><button data-g="harita">Harita</button></div><button class="line" id="gor" hidden>Sade</button><button class="line" id="geri">Geri al</button><button class="line" data-kural>Kurallar</button><button class="line" id="tam" title="Tam ekran" aria-label="Tam ekran" aria-pressed="false"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/><path d="M9 3v6H3m18 0h-6V3m0 18v-6h6M3 15h6v6"/></svg></button>
 <div id="telsiz" hidden>
@@ -1148,7 +1198,15 @@ html:not([data-sirt="0"]) .k.ks span{font-family:var(--body)}
 <section id="cub" aria-live="polite"></section>
 </main>
 <dialog id="onizleme" aria-labelledby="incele-ad"></dialog>
-<dialog id="kural"><button class="line kp" data-kapat>Kapat</button><h2>Nasıl oynanır?</h2>
+<dialog id="kural" aria-labelledby="kural-ad">
+<header><h2 id="kural-ad">Nasıl oynanır?</h2><button type="button" class="line" data-kapat>Kapat</button></header>
+<nav aria-label="Kural bölümleri" id="kural-nav">
+ <button type="button" data-kilavuz="temel" aria-pressed="true">Kurallar</button>
+ <button type="button" data-kilavuz="boy" aria-pressed="false">Boy ittifakları</button>
+ <button type="button" data-kilavuz="yapi" aria-pressed="false">Yapılar</button>
+</nav>
+<div id="kural-ic" tabindex="0">
+<section id="kural-temel" aria-label="Temel kurallar">
 <p>Üç bölüm oynanır. Sıra sendeyken ya <b>açık bir kart</b> alırsın ya da <b>bir yapı</b> kurarsın. İlk hamle Tabgaç’ındır.</p>
 <p>3B masada bir karta dokununca kart büyür; haritadaki seçimleri doğrudan bölgeye dokunarak da yaparsın. Oyuncu kutusuna dokununca bütün ayrıntılar açılır. Cihazın zorlanırsa “Sade” düğmesiyle düz görünüme geçebilirsin.</p>
 <h3>Üç zaferden biri oyunu hemen bitirir</h3><ul><li><b>Yol:</b> Ulak 14 adımda Ötüken’e varırsa Göktürk, Kara Atlılar 14 adımda ulağı yakalarsa Tabgaç kazanır. Ulak ilerleyince atlılar da onunla kayar; ara yalnızca kapanır.</li><li><b>Boylar:</b> 6 farklı boyu yanına çek.</li><li><b>Fetih:</b> 7 bölgenin hepsinde birliğin ya da kalen olsun.</li></ul><p>Kimse başaramazsa 3. bölümün sonunda en çok bölgede bulunan kazanır.</p>
@@ -1157,10 +1215,14 @@ html:not([data-sirt="0"]) .k.ks span{font-family:var(--body)}
 <p>Yeşil tik ücretsiz kartları, turkuaz zincir ise elindeki başka bir kart sayesinde ücretsiz oynanabilen kartları gösterir. Altın sayı yarmak bedelidir. Kırmızı sayı, bedelin kesendeki yarmaktan yüksek olduğunu belirtir. Bir kart ya da yapı seçip <b>Önizle</b> düğmesine dokun. Bölge seçeneklerini hamle yapmadan karşılaştırabilirsin.</p>
 <label class="uyari-ayar"><input type="checkbox" id="tehlike" checked> Zafere yaklaşan oyuncular için uyarı göster</label>
 <h3>Yetenekler</h3><div class="sat" id="kyt"></div>
-<h3>Kart renkleri</h3><ul><li><b>Gri:</b> kalıcı yetenek verir. “/” varsa her tur yalnızca birini kullanırsın.</li><li><b>Sarı:</b> yarmak verir.</li><li><b>Mavi:</b> yolda ilerletir.</li><li><b>Yeşil:</b> boy damgası verir. Aynı boydan 2 damga, o boyun 2 jetonundan birini seçtirir. İlk kez 3 farklı damgaya ulaşınca da üç boyun birer jetonundan birini seçersin.</li><li><b>Kırmızı:</b> gösterilen iki bölgeden birine birlik koyar.</li><li><b>Mor:</b> yalnızca 3. bölümde; birlik yürütür, düşman birliği kaldırır, rakibin yarmağını eksiltir.</li></ul>
+<h3>Kart renkleri</h3><ul><li><b>Gri:</b> kalıcı yetenek verir. “/” varsa her tur yalnızca birini kullanırsın.</li><li><b>Sarı:</b> yarmak verir.</li><li><b>Mavi:</b> yolda ilerletir.</li><li><b>Yeşil:</b> boy damgası verir. Aynı boydan ikinci damgayı veya üçüncü farklı boyu aldığında ittifak jetonu seçersin. <button type="button" class="kural-link" data-kilavuz="boy">18 ittifak etkisini gör</button></li><li><b>Kırmızı:</b> gösterilen iki bölgeden birine birlik koyar.</li><li><b>Mor:</b> yalnızca 3. bölümde; birlik yürütür, düşman birliği kaldırır, rakibin yarmağını eksiltir.</li></ul>
 <h3>Savaş</h3><p>İki tarafın birlikleri aynı bölgede kalamaz: birer birer karşılıklı eksilirler. Kaleler savaşa girmez; iki taraf aynı bölgede kale ve birlikle bulunabilir.</p>
-<h3>Yapılar</h3><p>Yapı kurmak, haritadaki her kalen için 1 yarmak fazladan tutar. Boşalan yapı yeri yeni bölümde dolar.</p>
-<h3>Yoldaki işaretler</h3><ul><li>3. adım: 1 yarmak</li><li>6. adım: istediğin bölgeye 1 birlik</li><li>9. adım: bir tur daha</li><li>12. adım: 1 düşman kalesini yık</li></ul></dialog>
+<h3>Yapılar</h3><p>Yapı kurmak, haritadaki her kalen için 1 yarmak fazladan tutar. Boşalan yapı yeri yeni bölümde dolar. <button type="button" class="kural-link" data-kilavuz="yapi">7 yapıyı karşılaştır</button></p>
+<h3>Yoldaki işaretler</h3><ul><li>3. adım: 1 yarmak</li><li>6. adım: istediğin bölgeye 1 birlik</li><li>9. adım: bir tur daha</li><li>12. adım: 1 düşman kalesini yık</li></ul>
+</section>
+<section id="kural-boy" aria-label="Boy ittifakları" hidden></section>
+<section id="kural-yapi" aria-label="Yapılar" hidden></section>
+</div></dialog>
 <div id="duyuru" role="status" hidden></div><dialog id="rovans" class="yeni-pano"></dialog>
 <dialog class="yeni-pano" id="ifadeler"><section><h2>Kısa ifadeler</h2><p>Rakibine göstermek için açık bir karta veya bölgeye basılı tut.</p><div class="dg"><button class="line" data-soz="selam">Selam!</button><button class="line" data-soz="iyi">İyi hamle!</button><button class="line" data-soz="bekle">Bir dakika…</button><button class="line" data-soz="tebrik">Tebrikler!</button></div><button class="gold" data-kapat>Kapat</button></section></dialog>
 <dialog id="son" aria-labelledby="son-baslik" aria-describedby="son-neden"></dialog><dialog id="detay"></dialog>
@@ -3114,6 +3176,21 @@ function masaIsaretleri({T,cv,tex,M,gM,to,calm}){
  }
  return {fiyat,kart,asker};
 }
+// Dosyadan açıldığında da çalışır. Kapalı kartların yüzlerini GPU'ya yükleme.
+const bundles=new Map();
+function loadImage(pack,key){
+ if(!bundles.has(pack))bundles.set(pack,new Promise((resolve,reject)=>{
+  const script=document.createElement('script');
+  script.onload=()=>{const data=script.dokular;script.remove();data?resolve(data):reject(Error(pack))};
+  script.onerror=()=>{script.remove();bundles.delete(pack);reject(Error(pack))};
+  script.src='masa/'+pack+'.js';document.head.append(script);
+ }));
+ return bundles.get(pack).then(async images=>{
+  if(!images[key])throw Error(key);
+  const im=new Image();im.src='data:image/webp;base64,'+images[key];await im.decode();return im;
+ });
+}
+
 /* 3B masa. api: {pickCard(i), pickLm(k), region(r)} */
 async function make3D(T,canvas,api,D){
 const {COL,RC,ART}=D,M=makeModels(T),C=M.C,V=(x,y,z)=>new T.Vector3(x,y,z),calm=matchMedia('(prefers-reduced-motion:reduce)').matches,touch=matchMedia('(pointer:coarse)').matches;
@@ -3130,20 +3207,6 @@ function kalite(){
 /* ışık */
 const env=new T.Scene;env.add(new T.Mesh(new T.SphereGeometry(8,16,8),new T.MeshBasicMaterial({side:T.BackSide,color:'#a8bcb8'})));const es=new T.Mesh(new T.SphereGeometry(2),new T.MeshBasicMaterial({color:new T.Color(13,10,6)}));es.position.set(-4,4,3);env.add(es);const eg=new T.Mesh(new T.CircleGeometry(9,12),new T.MeshBasicMaterial({color:'#4a3c28'}));eg.rotation.x=-Math.PI/2;eg.position.y=-2;env.add(eg);const envT=new T.PMREMGenerator(R).fromScene(env,.03).texture;
 let art;
-// Dosyadan açıldığında da çalışır. Kapalı kartların yüzlerini GPU'ya yükleme.
-const bundles=new Map();
-function loadImage(pack,key){
- if(!bundles.has(pack))bundles.set(pack,new Promise((resolve,reject)=>{
-  const script=document.createElement('script');
-  script.onload=()=>{const data=script.dokular;script.remove();data?resolve(data):reject(Error(pack))};
-  script.onerror=()=>{script.remove();bundles.delete(pack);reject(Error(pack))};
-  script.src='masa/'+pack+'.js';document.head.append(script);
- }));
- return bundles.get(pack).then(async images=>{
-  if(!images[key])throw Error(key);
-  const im=new Image();im.src='data:image/webp;base64,'+images[key];await im.decode();return im;
- });
-}
 /* simgeler */
 const icons={},icon=(n,c)=>{const k=n+c;if(!icons[k]){const y=document.getElementById(n),im=new Image;icons[k]=im;im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 24 24" style="color:${c}" fill="none" stroke="${c}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${y.innerHTML.replace(/currentColor/g,c)}</svg>`)}return icons[k]};
 const W='#ffffff',K='#1b1a17',GO='#efb63c';for(const s of document.querySelectorAll('symbol[id*="-"]')){icon(s.id,W);icon(s.id,K);icon(s.id,GO)}
@@ -5248,6 +5311,90 @@ defter.addEventListener('change',e=>{
  $('filtre-bos').hidden=!!defter.querySelector('[data-tur]:not([hidden])');
 });
 profilGuncelle();
+
+// Katalog yalnızca sabit tanımları okur. Canlı destenin sırasını ve kapalı jetonları göstermez.
+{
+ const pano=$('kural'),iceri=$('kural-ic'),nav=$('kural-nav');
+ const aciklama={
+  SOG1:'Sarı kartın yarmaklarını aldıktan sonra bir tur daha oyna.',
+  SOG2:'Kırmızı kartın verdiği birliklerin tamamını yedi bölgeden dilediğin birine koy.',
+  SOG3:'Her tur kart veya yapı için gereken bir eksik yeteneği otomatik tamamlarsın.',
+  KIR1:'Yapı kurarken kalelerin için ek yarmak ödeme. Eksik yeteneklerin bedeli sürer.',
+  KIR2:'Bir yapı kurduğunda etkilerini tamamla ve bir tur daha oyna.',
+  KIR3:'Yeşil kart oynadığında iki hareket yap. Her harekette bir birliğini komşu bölgeye yürüt.',
+  BAS1:'Kartal tamgası boy zaferine 1 boy ekler. Beş farklı boy damgasıyla kazanabilirsin. Yeni jeton seçimi sağlamaz.',
+  BAS2:'Mavi kartla ilerledikten sonra dilediğin bölgeye yedekten 1 birlik koy.',
+  BAS3:'Zincir simgesiyle ücretsiz oynadığın karttan 3 yarmak kazan. Başka yolla ücretsiz oynamak bu ödülü vermez.',
+  OGU1:'Sarı kartın yarmaklarını al ve yolda 1 adım ilerle.',
+  OGU2:'Kırmızı kart oynadığında seçtiğin bölgeye 1 birlik daha koy.',
+  OGU3:'Kart satışında bölüm değerinin iki katını al. Sırasıyla 2, 4 ve 6 yarmak kazanırsın.',
+  KAR1:'Bu turun sonunda bir tur daha oyna.',
+  KAR2:'Haritadaki bir düşman kalesini seçip yık. Bölgedeki birlikler yerinde kalır.',
+  KAR3:'Üç kez seçim yap. Her seferinde 1 düşman birliğini kaldır, rakibin 1 yarmağını eksilt veya 1 hareket yap. Aynı seçeneği tekrarlayabilirsin.',
+  KAM1:'Yolda hemen 2 adım ilerle. Geçtiğin ödül noktaları da çalışır.',
+  KAM2:'Yedekten 2 birliği tek tek yerleştir. İkisini aynı bölgeye koyabilir veya farklı bölgelere ayırabilirsin.',
+  KAM3:'Iskartadan bir kart seçip bedel ödemeden oyna. Kartın etkilerini de uygula.'
+ };
+ const yapiEtki={
+  race:'Bir boy seç. O boyun en üstteki iki jetonundan birini al. Tek jeton kaldıysa onu alırsın.',
+  coin5:'5 yarmak al.',
+  grey:'Rakibin bir gri kartını seçip ıskartaya attır. Gri kartı yoksa yine de yolda ilerlersin.',
+  track1:'Yolda 1 adım ilerle.',
+  track2:'Yolda 2 adım ilerle.',
+  revive:'Iskartadan bir kart seçip ücretsiz oyna. Kartın etkilerini uygula.'
+ };
+ function boylar(){
+  const kartlar=Object.values(CARDS);
+  const liste=Object.entries(AL).map(([boy,ad])=>{
+   const kodlar=Object.keys(TOK).filter(k=>TOK[k][0]===boy);
+   const kaynak=kartlar.filter(c=>c.col==='y'&&c.eff===boy).map(c=>c.name+' ('+c.ch+'. bölüm)').join(' · ');
+   const anlik=boy==='KAR'||boy==='KAM';
+   return '<article class="kil-boy"><h3>'+ic('a-'+boy)+ad+'<small>'+(anlik?'Tek seferlik':'Kalıcı')+'</small></h3>'+
+    '<p class="kil-kaynak">'+kaynak+'</p><ol>'+
+    kodlar.map(k=>'<li data-jeton="'+k+'">'+esc(aciklama[k]||TOK[k][1])+'</li>').join('')+'</ol></article>';
+  }).join('');
+  return '<div class="kil-giris"><h3>6 boy · 18 ittifak jetonu</h3>'+
+   '<p>Yeşil kartlar boy damgası verir. Aynı boyun ikinci damgasını alınca o boyun en üstteki iki jetonundan birini seç. İlk kez üç farklı boya ulaşınca bu üç boyun en üstteki jetonlarından birini seç.</p>'+
+   '<p>Her boyun üç jetonu oyun başında karıştırılır. İki oyuncu da aynı yığınlardan seçer. Bir boyda tek jeton kaldıysa yalnızca o sunulur. <b>Kalıcı</b> etkiler sonraki hamlelerde çalışır. <b>Tek seferlik</b> etkiler jetonu seçtiğin anda uygulanır.</p></div>'+
+   '<div class="kil-izgara">'+liste+'</div>'+
+   '<p class="kil-not">Bir hamlede birden fazla ek tur kazanırsan yalnızca bir tur daha oynarsın. Örneğin Soğdların ek turu ile yoldaki 9. adımın ödülü aynı hamlede birleşebilir. Birlik yerleştirmek için yedekte birlik gerekir. Oyun bir zaferle bittiğinde kalan etkiler uygulanmaz.</p>';
+ }
+ function yapilar(){
+  const liste=Object.entries(LM).map(([k,l],i)=>{
+   const maliyet=[...new Set(l.sk)].map(h=>'<span>'+yt(h)+(l.sk.split(h).length-1)+' '+SK[h]+'</span>').join('');
+   const adim=l.eff.filter(e=>e==='move').length;
+   const ek=l.eff.filter(e=>e!=='move').map(e=>yapiEtki[e]);
+   if(adim)ek.push(adim+' hareket yap.');
+   return '<article class="kil-yapi" data-yapi="'+k+'"><div class="kil-resim" aria-hidden="true" style="--x:'+(i%4)*100/3+'%;--y:'+Math.floor(i/4)*100+'%"></div><div>'+
+    '<h3>'+l.name+'</h3><b>'+RN[l.reg]+' · 1 kale'+(l.u?' ve '+l.u+' birlik':'')+'</b>'+
+    '<p>'+(ek.join(' ')||'Kale ve birlikler dışında ek etkisi yoktur.')+'</p>'+
+    '<div class="kil-bedel" aria-label="Gerekli yetenekler">'+maliyet+'</div></div></article>';
+  }).join('');
+  return '<div class="kil-giris"><h3>7 yapı · 7 bölge</h3>'+
+   '<p>Kart almak yerine açık bir yapı kurabilirsin. Yapının bölgesine bir kale ve varsa birliklerini yerleştir. Her eksik yetenek ve haritadaki her mevcut kalen için 1 yarmak öde.</p>'+
+   '<p>Örneğin iki yeteneğin eksikse ve bir kalen varsa bedel <b>3 yarmak</b>. Kırgızların kale indirimiyle <b>2 yarmak</b> ödersin. Boş yerler yeni bölüm başında destede yapı kaldığı sürece doldurulur.</p></div>'+
+   '<div class="kil-yapilar">'+liste+'</div><p class="kil-not">Her harekette bir birliğini komşu bölgeye yürütürsün. Kale çarpışmaya katılmaz ve bölgedeki varlığını korur.</p>';
+ }
+ let resim;
+ function sayfaSec(ad){
+  const alan=$('kural-'+ad);
+  if(!alan.childElementCount)alan.innerHTML=ad==='boy'?boylar():yapilar();
+  for(const bolum of iceri.children)bolum.hidden=bolum!==alan;
+  for(const b of nav.children)b.setAttribute('aria-pressed',String(b.dataset.kilavuz===ad));
+  iceri.scrollTop=0;
+  if(ad==='yapi'&&!resim){
+   resim=loadImage('susleme','yapilar').then(im=>{
+    alan.style.setProperty('--kil-yapilar','url('+im.src+')');
+   }).catch(()=>{resim=null});
+  }
+ }
+ pano.addEventListener('click',e=>{
+  const b=e.target.closest('[data-kilavuz]');if(!b)return;
+  sayfaSec(b.dataset.kilavuz);
+  if(!nav.contains(b))nav.querySelector('[aria-pressed=true]').focus();
+ });
+ pano.addEventListener('close',()=>sayfaSec('temel'));
+}
 
 /* --- açılış --- */
 $('kyt').innerHTML=Object.keys(SK).map(s=>`<span>${yt(s)} ${SK[s]}, ${SKN[s]}</span>`).join('');

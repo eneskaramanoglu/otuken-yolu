@@ -1,5 +1,9 @@
 # Ötüken Yolu, kaynak dosyaları
 
+## Kural rehberi
+
+`kaynak/kilavuz.js` ve `kaynak/kilavuz.css` ana menüden ve oyun masasından açılan kuralları düzenler. Boylar, yeşil kartlar, jetonlar ve yapı maliyetleri için sabit oyun tanımlarını kullanır. Jeton açıklamalarını değiştirirken `TOK` ile rehberdeki açıklamaları birlikte kontrol et. `node test/ittifak.js` her iki tarafla 18 jetonu, 7 yapıyı ve birleşik etkileri sınar. Bu kontroller `npm test` içinde de çalışır.
+
 ## Oyuncu defteri
 Ana menüden **Profil ve maçlar** düğmesini aç. Misafir kayıtları bu tarayıcıda kalır. Hesap açan oyuncuların maç geçmişi ve tercihleri sunucuda saklanır. Misafir maçları açık onayla kişisel arşive kopyalanabilir.
 

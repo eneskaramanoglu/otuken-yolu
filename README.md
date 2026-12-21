@@ -10,6 +10,10 @@
 - Turnuva sekmesinden lig oluştur ve 10 karakterli kodu katılımcılara ilet. Herkes kendi hesabından katılsın. Kurucu ligi başlattığında eşleşmeler belirlenir. Masayı açmak için iki oyuncu da kendi fikstüründe aynı karşılaşmayı seçer.
 - Oturum açmadan cihazdaki maçlara ve yerel turnuvana devam edebilirsin. Çevrimiçi turnuvalar yeni bir fikstürle başlar.
 
+## Boy ittifakları ve yapılar
+
+Maça başlamadan **Nasıl oynanır?** düğmesini, masa açıkken **Kurallar** düğmesini kullan. **Boy ittifakları** sekmesinde her boyun yeşil kartlarını, geldikleri bölümleri ve üç jetonunun etkilerini görebilirsin. **Yapılar** sekmesinde yapıların resimleri, bölgeleri, maliyetleri ve kurulduğunda sağladıkları etkiler bulunur.
+
 ## Arkadaşlar ve doğrudan davet
 
 - Hesabına giriş yapıp ana menüde **Arkadaşlar** düğmesini aç. Arkadaşının profilindeki @ ile başlayan kullanıcı adını yaz ve **İstek gönder** düğmesine bas.

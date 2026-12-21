@@ -1,3 +1,18 @@
+// Dosyadan açıldığında da çalışır. Kapalı kartların yüzlerini GPU'ya yükleme.
+const bundles=new Map();
+function loadImage(pack,key){
+ if(!bundles.has(pack))bundles.set(pack,new Promise((resolve,reject)=>{
+  const script=document.createElement('script');
+  script.onload=()=>{const data=script.dokular;script.remove();data?resolve(data):reject(Error(pack))};
+  script.onerror=()=>{script.remove();bundles.delete(pack);reject(Error(pack))};
+  script.src='masa/'+pack+'.js';document.head.append(script);
+ }));
+ return bundles.get(pack).then(async images=>{
+  if(!images[key])throw Error(key);
+  const im=new Image();im.src='data:image/webp;base64,'+images[key];await im.decode();return im;
+ });
+}
+
 /* 3B masa. api: {pickCard(i), pickLm(k), region(r)} */
 async function make3D(T,canvas,api,D){
 const {COL,RC,ART}=D,M=makeModels(T),C=M.C,V=(x,y,z)=>new T.Vector3(x,y,z),calm=matchMedia('(prefers-reduced-motion:reduce)').matches,touch=matchMedia('(pointer:coarse)').matches;
@@ -14,20 +29,6 @@ function kalite(){
 /* ışık */
 const env=new T.Scene;env.add(new T.Mesh(new T.SphereGeometry(8,16,8),new T.MeshBasicMaterial({side:T.BackSide,color:'#a8bcb8'})));const es=new T.Mesh(new T.SphereGeometry(2),new T.MeshBasicMaterial({color:new T.Color(13,10,6)}));es.position.set(-4,4,3);env.add(es);const eg=new T.Mesh(new T.CircleGeometry(9,12),new T.MeshBasicMaterial({color:'#4a3c28'}));eg.rotation.x=-Math.PI/2;eg.position.y=-2;env.add(eg);const envT=new T.PMREMGenerator(R).fromScene(env,.03).texture;
 let art;
-// Dosyadan açıldığında da çalışır. Kapalı kartların yüzlerini GPU'ya yükleme.
-const bundles=new Map();
-function loadImage(pack,key){
- if(!bundles.has(pack))bundles.set(pack,new Promise((resolve,reject)=>{
-  const script=document.createElement('script');
-  script.onload=()=>{const data=script.dokular;script.remove();data?resolve(data):reject(Error(pack))};
-  script.onerror=()=>{script.remove();bundles.delete(pack);reject(Error(pack))};
-  script.src='masa/'+pack+'.js';document.head.append(script);
- }));
- return bundles.get(pack).then(async images=>{
-  if(!images[key])throw Error(key);
-  const im=new Image();im.src='data:image/webp;base64,'+images[key];await im.decode();return im;
- });
-}
 /* simgeler */
 const icons={},icon=(n,c)=>{const k=n+c;if(!icons[k]){const y=document.getElementById(n),im=new Image;icons[k]=im;im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 24 24" style="color:${c}" fill="none" stroke="${c}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${y.innerHTML.replace(/currentColor/g,c)}</svg>`)}return icons[k]};
 const W='#ffffff',K='#1b1a17',GO='#efb63c';for(const s of document.querySelectorAll('symbol[id*="-"]')){icon(s.id,W);icon(s.id,K);icon(s.id,GO)}

@@ -1,4 +1,4 @@
-/* Boy haberleri sahnenin üstünde kalır, masa ve karar çubuğu tıklanabilir. */
+/* Boy ve yapı haberleri sahnenin üstünde kalır, masa ve karar çubuğu tıklanabilir. */
 #boy-duyuru{pointer-events:none;position:fixed;top:clamp(86px,30dvh,220px);left:50%;transform:translateX(-50%);z-index:54;display:grid;gap:4px;width:min(285px,90vw)}
 #oyun.d3{position:relative}
 .d3 #boy-duyuru{position:absolute;grid-area:s;top:auto;bottom:9px;width:min(285px,96%)}
@@ -9,13 +9,18 @@
 .boy-haber.T{--renk:#89272b}
 .boy-haber>span{display:grid;place-items:center;flex:none;color:#ffda8b;background:#241c15;width:36px;height:36px;border-radius:50%;border:1px solid #edbd69;box-shadow:0 0 0 2px #0b121590,0 0 11px #ffc85b60;font-size:23px}
 .boy-haber>div{min-width:0}
+.boy-rozet.yapi-rozet{background:#48301b;color:#ffebbd}
+.boy-haber>span.yapi-simge{border-radius:7px;width:44px;height:44px}
+.resimli .boy-haber>.yapi-simge{background:#194341 var(--yapi-resmi) var(--x) var(--y)/400% 200% no-repeat}
+.resimli .yapi-simge .ic{display:none}
 .boy-haber small{display:flex;gap:4px;font-size:12px;line-height:1.35;font-weight:700;color:#f6cf88;white-space:nowrap;overflow:hidden}
 .boy-haber small b{min-width:0;overflow:hidden;text-overflow:ellipsis}
-.boy-haber strong{display:block;font-size:16px;line-height:1.24}
+.boy-haber strong{display:block;text-wrap:balance;font-size:16px;line-height:1.24}
 .boy-rozet{display:inline-flex;align-items:center;vertical-align:middle;gap:5px;padding:3px 7px;border-radius:6px;background:#182e31;color:#ffe2a1;border:1px solid #b89151;font:700 12px/1.2 system-ui,sans-serif}
 .boy-rozet.T{background:#5b1e21}
 .boy-rozet .ic{flex:none;font-size:15px}
 #oyun .boy-parla{animation:boy-parla 2.6s}
+#oyun .ilerleme.boy-parla b{color:inherit}
 @keyframes boy-parla{0%,72%{background:#ffe194;color:#422310;box-shadow:0 0 0 2px #ffb842,0 0 13px #ffd471}}
 @media (prefers-reduced-motion:no-preference){
  .boy-haber{animation:boy-gel .24s ease-out}
@@ -24,6 +29,7 @@
 @media (max-height:540px),(max-width:550px){
  .boy-haber{padding:5px 11px;gap:8px}
  .boy-haber>span{width:29px;height:29px;font-size:19px}
+ .boy-haber>span.yapi-simge{width:36px;height:36px}
  .boy-haber strong{font-size:14px}
  .boy-haber small{font-size:11px}
  .d3 #boy-duyuru{bottom:4px;width:min(246px,96%)}

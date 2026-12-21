@@ -9,6 +9,16 @@ function ittifakEtkileri([,,bilgi]){
  const {p,n,is}=bilgi;
  return ittifakKodlari(bilgi.k).map(k=>({p,k,n:Number.isSafeInteger(n)&&n>0?n:1,is}));
 }
+function gecerliYapi(k){return typeof k==='string'&&Object.hasOwn(LM,k)}
+function yapiEtkileri([,,bilgi]){
+ if(!bilgi?.yapi||!['G','T'].includes(bilgi.p))return [];
+ const {k,is,hedef}=bilgi.yapi,{n,p}=bilgi;
+ if(!gecerliYapi(k)||!Number.isSafeInteger(n)||n<1)return [];
+ if(!['fort','put','coin','track','move','tok','grey','revive'].includes(is))return [];
+ const hedefler={move:RN,tok:TOK,grey:CARDS,revive:CARDS}[is];
+ if(hedefler&&(typeof hedef!=='string'||!Object.hasOwn(hedefler,hedef)))return [];
+ return [{p,k,n,is,hedef}];
+}
 function masaIzleyici(){
  let once=null;
  return function izle(s,sec){
@@ -24,7 +34,8 @@ function masaIzleyici(){
   while(n&&!a.log.slice(-n).every((v,i)=>b.log[i]===v))n--;
   if(!n||n===b.log.length||n<a.log.length&&b.log.length<60)return e;
   const yeni=b.log.slice(n),p=a.turn,o=opp(p);
-  const etkiler=s.log.slice(n).flatMap(ittifakEtkileri);
+  const satirlar=s.log.slice(n),etkiler=satirlar.flatMap(ittifakEtkileri),yapilar=satirlar.flatMap(yapiEtkileri);
+  if(yapilar.length)e.yapi=yapilar;
   if(etkiler.length)e.ittifak=etkiler;
   e.sira=a.turn!==b.turn;e.kart=a.ch!==b.ch||a.eksilen<b.eksilen;
   e.ac=a.ch!==b.ch||b.acik.some((v,i)=>v&&!a.acik[i]);

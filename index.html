@@ -1166,7 +1166,7 @@ html:not([data-sirt="0"]) .k.ks span{font-family:var(--body)}
  #kural header h2{font-size:20px}
  #kural-nav button{min-height:34px;padding-block:5px}
 }
-/* Boy haberleri sahnenin üstünde kalır, masa ve karar çubuğu tıklanabilir. */
+/* Boy ve yapı haberleri sahnenin üstünde kalır, masa ve karar çubuğu tıklanabilir. */
 #boy-duyuru{pointer-events:none;position:fixed;top:clamp(86px,30dvh,220px);left:50%;transform:translateX(-50%);z-index:54;display:grid;gap:4px;width:min(285px,90vw)}
 #oyun.d3{position:relative}
 .d3 #boy-duyuru{position:absolute;grid-area:s;top:auto;bottom:9px;width:min(285px,96%)}
@@ -1177,13 +1177,18 @@ html:not([data-sirt="0"]) .k.ks span{font-family:var(--body)}
 .boy-haber.T{--renk:#89272b}
 .boy-haber>span{display:grid;place-items:center;flex:none;color:#ffda8b;background:#241c15;width:36px;height:36px;border-radius:50%;border:1px solid #edbd69;box-shadow:0 0 0 2px #0b121590,0 0 11px #ffc85b60;font-size:23px}
 .boy-haber>div{min-width:0}
+.boy-rozet.yapi-rozet{background:#48301b;color:#ffebbd}
+.boy-haber>span.yapi-simge{border-radius:7px;width:44px;height:44px}
+.resimli .boy-haber>.yapi-simge{background:#194341 var(--yapi-resmi) var(--x) var(--y)/400% 200% no-repeat}
+.resimli .yapi-simge .ic{display:none}
 .boy-haber small{display:flex;gap:4px;font-size:12px;line-height:1.35;font-weight:700;color:#f6cf88;white-space:nowrap;overflow:hidden}
 .boy-haber small b{min-width:0;overflow:hidden;text-overflow:ellipsis}
-.boy-haber strong{display:block;font-size:16px;line-height:1.24}
+.boy-haber strong{display:block;text-wrap:balance;font-size:16px;line-height:1.24}
 .boy-rozet{display:inline-flex;align-items:center;vertical-align:middle;gap:5px;padding:3px 7px;border-radius:6px;background:#182e31;color:#ffe2a1;border:1px solid #b89151;font:700 12px/1.2 system-ui,sans-serif}
 .boy-rozet.T{background:#5b1e21}
 .boy-rozet .ic{flex:none;font-size:15px}
 #oyun .boy-parla{animation:boy-parla 2.6s}
+#oyun .ilerleme.boy-parla b{color:inherit}
 @keyframes boy-parla{0%,72%{background:#ffe194;color:#422310;box-shadow:0 0 0 2px #ffb842,0 0 13px #ffd471}}
 @media (prefers-reduced-motion:no-preference){
  .boy-haber{animation:boy-gel .24s ease-out}
@@ -1192,6 +1197,7 @@ html:not([data-sirt="0"]) .k.ks span{font-family:var(--body)}
 @media (max-height:540px),(max-width:550px){
  .boy-haber{padding:5px 11px;gap:8px}
  .boy-haber>span{width:29px;height:29px;font-size:19px}
+ .boy-haber>span.yapi-simge{width:36px;height:36px}
  .boy-haber strong{font-size:14px}
  .boy-haber small{font-size:11px}
  .d3 #boy-duyuru{bottom:4px;width:min(246px,96%)}
@@ -1323,10 +1329,15 @@ function startChapter(s){
  while(s.lmFace.length<3&&s.lmDeck.length)s.lmFace.push(s.lmDeck.shift());
  log(s,null,`${s.ch}. bölüm başladı.`)}
 // İsteğe bağlı üçüncü alan yalnızca sunuma gider. Hamleler bu işaretleri okumaz.
-function log(s,p,t,boy,n=1,is){
+function log(s,p,t,boy,n=1,is,yapi){
  const satir=[p,t];
- if(boy?.length)satir.push({p:s.turn,k:Array.isArray(boy)?boy:[boy],n,...(is?{is}:{})});
+ if(boy?.length||yapi)satir.push({p:s.turn,k:Array.isArray(boy)?boy:boy?[boy]:[],n,...(is?{is}:{}),...(yapi?{yapi}:{})});
  s.log.push(satir);if(s.log.length>60)s.log.shift();
+}
+// Yalnızca sonuçlanan işleri işaretle. Yoldaki ödüller ve seçilen kartın etkileri ayrı kalır.
+function etkiKaydi(s,p,t,metin,{n=1,hedef,boy=t.boy}={}){
+ const yapi=t.yapi?{k:t.yapi,is:t.k,...(hedef?{hedef}:{})}:null;
+ log(s,p,metin,boy,n,t.k==='move'?'move':null,yapi);
 }
 const isFree=(s,i)=>{const c=s.lay[i];return !c.gone&&!s.lay.some(d=>!d.gone&&d.r===c.r+1&&Math.abs(d.x-c.x)<.75)};
 const has=(s,p,t)=>s.p[p].toks.includes(t);
@@ -1365,6 +1376,7 @@ function act(s,a){
   log(s,p,`${L.name} yapısını kurdu (${c.total?c.total+' yarmak':'bedava'}).`,indirimBoylari(s,p,L,c,ek),ek||1);
   s.q=[{k:'fort',r:L.reg}];if(L.u)s.q.push({k:'put',n:L.u,o:[L.reg],fix:1});
   for(const e of L.eff)s.q.push(e==='coin5'?{k:'coin',n:5}:e==='track1'?{k:'track',n:1}:e==='track2'?{k:'track',n:2}:{k:e});
+  for(const is of s.q)is.yapi=a.k;
   if(has(s,p,'KIR2'))s.q.push({k:'again',boy:'KIR2'})}
  else{const L=s.lay[a.i];if(!L||!isFree(s,a.i))throw Error('Kart açık değil');
   if(a.t==='sell'){const v=sellValue(s,p);L.gone=true;P.coins+=v;s.disc.push(L.id);log(s,p,`Bir kart sattı (+${v} yarmak).`,v>s.ch?'OGU3':null,v-s.ch)}
@@ -1385,7 +1397,7 @@ function playCard(s,p,id){const c=CARDS[id],P=s.p[p],T=t=>has(s,p,t),q=[];P.card
  if(c.col==='p')for(const e of c.eff)q.push({k:{h:'move',b:'kill',p:'rob'}[e]});
  s.q.unshift(...q)}
 function battle(s,r){const R=s.reg[r],n=Math.min(R.G,R.T);if(n){R.G-=n;R.T-=n;s.p.G.units+=n;s.p.T.units+=n;log(s,null,`${RN[r]}: çarpışma, iki taraf da ${n} birlik yitirdi.`)}}
-function put(s,p,r,n,boy){const k=Math.min(n,s.p[p].units);s.p[p].units-=k;s.reg[r][p]+=k;if(k)log(s,p,`${RN[r]} bölgesine ${k} birlik koydu.`,boy);battle(s,r)}
+function put(s,p,r,t,boy=t.boy){const k=Math.min(t.n,s.p[p].units);s.p[p].units-=k;s.reg[r][p]+=k;if(k)etkiKaydi(s,p,t,`${RN[r]} bölgesine ${k} birlik koydu.`,{boy,n:t.yapi?k:1});battle(s,r)}
 function checkWin(s){const a=s.turn;for(const p of[a,opp(a)]){if(s.win)return true;
  if(s.p[p].track>=GOAL)s.win={p,by:'yol'};else if(raceCount(s,p)>=6)s.win={p,by:'boy'};else if(present(s,p)===7)s.win={p,by:'fetih'}}
  if(s.win){s.q=[];log(s,s.win.p,'oyunu kazandı.')}return !!s.win}
@@ -1393,17 +1405,17 @@ function checkWin(s){const a=s.turn;for(const p of[a,opp(a)]){if(s.win)return tr
 function run(s){const p=s.turn,P=s.p[p],o=opp(p);
  for(;;){if(checkWin(s))return;const t=s.q[0];if(!t)break;
   const done=()=>s.q.shift();
-  if(t.k==='coin'){P.coins+=t.n;log(s,p,`${t.n} yarmak aldı.`,t.boy,t.n);done()}
+  if(t.k==='coin'){P.coins+=t.n;etkiKaydi(s,p,t,`${t.n} yarmak aldı.`,{n:t.n});done()}
   else if(t.k==='again'){const ek=!s.again&&(s.ch<3||s.lay.some(c=>!c.gone));s.again=true;log(s,p,'bir tur daha oynayacak.',ek?t.boy:null);done()}
   else if(t.k==='rob'){if(s.p[o].coins){s.p[o].coins--;log(s,o,'1 yarmak yitirdi.',t.boy,1,'rob')}done()}
-  else if(t.k==='fort'){s.reg[t.r]['f'+p]=1;P.forts--;log(s,p,`${RN[t.r]} bölgesine kale dikti.`);done()}
+  else if(t.k==='fort'){s.reg[t.r]['f'+p]=1;P.forts--;etkiKaydi(s,p,t,`${RN[t.r]} bölgesine kale dikti.`);done()}
   else if(t.k==='track'){done();P.track++;if(t.n>1)s.q.unshift({...t,n:t.n-1});const b=BONUS[P.track];
    if(b==='coin')s.q.unshift({k:'coin',n:1});if(b==='unit')s.q.unshift({k:'put',n:1,o:REG});if(b==='again')s.q.unshift({k:'again'});if(b==='fort')s.q.unshift({k:'raze'});
-   if(t.n===1||P.track>=GOAL)log(s,p,`yolda ${P.track}. adıma geldi.`,t.boy,t.boy==='KAM1'&&t.n===1?2:1)}
+   if(t.n===1||P.track>=GOAL)etkiKaydi(s,p,t,`yolda ${P.track}. adıma geldi.`,{n:(t.boy==='KAM1'||t.yapi==='BIN')&&t.n===1?2:1})}
   else if(t.k==='ally'){done();const R=races(s,p),d=Object.keys(R);
    if(R[t.a]===2){const c=s.stacks[t.a].slice(0,2);if(c.length)s.q.unshift({k:'tok',c})}
    else if(d.length===3&&!P.tri){P.tri=true;const c=d.map(a=>s.stacks[a][0]).filter(Boolean);if(c.length)s.q.unshift({k:'tok',c})}}
-  else if(t.k==='put'&&(t.fix||!P.units)){if(t.fix)put(s,p,t.o[0],t.n);else log(s,p,'birliği kalmadığı için yerleştiremedi.');done()}
+  else if(t.k==='put'&&(t.fix||!P.units)){if(t.fix)put(s,p,t.o[0],t);else log(s,p,'birliği kalmadığı için yerleştiremedi.');done()}
   else if(t.k==='kill'&&!REG.some(r=>s.reg[r][o]))done();
   else if(t.k==='raze'&&!fortsOn(s,o))done();
   else if(t.k==='move'&&!REG.some(r=>s.reg[r][p]))done();
@@ -1437,16 +1449,16 @@ function decide(s,c){const t=s.q[0];if(s.win||!t)throw Error('Bekleyen karar yok
  if(t.k==='put'){
   // Soğd seçeneği açık olsa da kartın kendi bölgesine koymak bu ayrıcalığı gerektirmez.
   const boy=Array.isArray(t.boy)&&Array.isArray(t.normal)&&t.normal.includes(c)?t.boy.filter(k=>k!=='SOG2'):t.boy;
-  put(s,p,c,t.n,boy);
+  put(s,p,c,t,boy);
  }
  if(t.k==='kill'){s.reg[c][o]--;s.p[o].units++;log(s,p,`${RN[c]} bölgesinden 1 düşman birliği kaldırdı.`,t.boy,1,'kill')}
  if(t.k==='raze'){s.reg[c]['f'+o]=0;s.p[o].forts++;log(s,p,`${RN[c]} bölgesindeki düşman kalesini yıktı.`,t.boy)}
- if(t.k==='move'){const[a,b]=c.split('>');s.reg[a][p]--;s.reg[b][p]++;log(s,p,`${RN[a]} → ${RN[b]} yürüdü.`,t.boy,1,'move');battle(s,b)}
- if(t.k==='grey'){s.p[o].cards=s.p[o].cards.filter(i=>i!==c);s.disc.push(c);log(s,p,`rakibin ${CARDS[c].name} kartını attırdı.`)}
- if(t.k==='revive'){s.disc=s.disc.filter(i=>i!==c);log(s,p,`ıskartadan ${CARDS[c].name} oynadı (bedava).`,kartBoylari(s,p,c,t.boy?[t.boy]:[]));playCard(s,p,c)}
- if(t.k==='race')s.q.unshift({k:'tok',c:s.stacks[c].slice(0,2)});
+ if(t.k==='move'){const[a,b]=c.split('>');s.reg[a][p]--;s.reg[b][p]++;etkiKaydi(s,p,t,`${RN[a]} → ${RN[b]} yürüdü.`,{hedef:b});battle(s,b)}
+ if(t.k==='grey'){s.p[o].cards=s.p[o].cards.filter(i=>i!==c);s.disc.push(c);etkiKaydi(s,p,t,`rakibin ${CARDS[c].name} kartını attırdı.`,{hedef:c})}
+ if(t.k==='revive'){s.disc=s.disc.filter(i=>i!==c);etkiKaydi(s,p,t,`ıskartadan ${CARDS[c].name} oynadı (bedava).`,{hedef:c,boy:kartBoylari(s,p,c,t.boy?[t.boy]:[])});playCard(s,p,c)}
+ if(t.k==='race')s.q.unshift({k:'tok',c:s.stacks[c].slice(0,2),...(t.yapi?{yapi:t.yapi}:{})});
  if(t.k==='pick')s.q.unshift({k:c,boy:t.boy});
- if(t.k==='tok'){const a=TOK[c][0];s.stacks[a]=s.stacks[a].filter(x=>x!==c);s.p[p].toks.push(c);log(s,p,`${AL[a]} ittifakını aldı: ${TOK[c][1]}`,c==='BAS1'?c:null);
+ if(t.k==='tok'){const a=TOK[c][0];s.stacks[a]=s.stacks[a].filter(x=>x!==c);s.p[p].toks.push(c);etkiKaydi(s,p,t,`${AL[a]} ittifakını aldı: ${TOK[c][1]}`,{hedef:c,boy:c==='BAS1'?c:null});
   const q={KAR1:[{k:'again'}],KAR2:[{k:'raze'}],KAR3:[{k:'pick'},{k:'pick'},{k:'pick'}],KAM1:[{k:'track',n:2}],KAM2:[{k:'put',n:1,o:REG},{k:'put',n:1,o:REG}],KAM3:[{k:'revive'}]}[c];if(q)s.q.unshift(...q.map(is=>({...is,boy:c})))}
  run(s);return s}
 // Bağımsız alıştırmalarda oyuncu Tabgaç. Her hedef gerçek bir act/decide işlemidir.
@@ -1823,6 +1835,16 @@ function ittifakEtkileri([,,bilgi]){
  const {p,n,is}=bilgi;
  return ittifakKodlari(bilgi.k).map(k=>({p,k,n:Number.isSafeInteger(n)&&n>0?n:1,is}));
 }
+function gecerliYapi(k){return typeof k==='string'&&Object.hasOwn(LM,k)}
+function yapiEtkileri([,,bilgi]){
+ if(!bilgi?.yapi||!['G','T'].includes(bilgi.p))return [];
+ const {k,is,hedef}=bilgi.yapi,{n,p}=bilgi;
+ if(!gecerliYapi(k)||!Number.isSafeInteger(n)||n<1)return [];
+ if(!['fort','put','coin','track','move','tok','grey','revive'].includes(is))return [];
+ const hedefler={move:RN,tok:TOK,grey:CARDS,revive:CARDS}[is];
+ if(hedefler&&(typeof hedef!=='string'||!Object.hasOwn(hedefler,hedef)))return [];
+ return [{p,k,n,is,hedef}];
+}
 function masaIzleyici(){
  let once=null;
  return function izle(s,sec){
@@ -1838,7 +1860,8 @@ function masaIzleyici(){
   while(n&&!a.log.slice(-n).every((v,i)=>b.log[i]===v))n--;
   if(!n||n===b.log.length||n<a.log.length&&b.log.length<60)return e;
   const yeni=b.log.slice(n),p=a.turn,o=opp(p);
-  const etkiler=s.log.slice(n).flatMap(ittifakEtkileri);
+  const satirlar=s.log.slice(n),etkiler=satirlar.flatMap(ittifakEtkileri),yapilar=satirlar.flatMap(yapiEtkileri);
+  if(yapilar.length)e.yapi=yapilar;
   if(etkiler.length)e.ittifak=etkiler;
   e.sira=a.turn!==b.turn;e.kart=a.ch!==b.ch||a.eksilen<b.eksilen;
   e.ac=a.ch!==b.ch||b.acik.some((v,i)=>v&&!a.acik[i]);
@@ -4033,7 +4056,7 @@ function say(c){const n=c.eff;
  const k=x=>[...n].filter(y=>y===x).length,a=[];if(k('b'))a.push(`${k('b')} düşman birliği kaldır`);if(k('p'))a.push(`rakipten ${k('p')} yarmak eksilt`);if(k('h'))a.push(`${k('h')} hareket yap`);const t=a.join(', ');return t[0].toLocaleUpperCase('tr')+t.slice(1)+'.'}
 const lmSay=L=>{const m={race:'bir boyun 2 jetonundan birini al',coin5:'5 yarmak',grey:'rakibin 1 gri kartını attır',track1:'yolda 1 adım',track2:'yolda 2 adım',revive:'ıskartadan 1 kartı bedava oyna'},a=[`${RN[L.reg]}: kale${L.u?` ve ${L.u} birlik`:''}`];const h=L.eff.filter(e=>e==='move').length;for(const e of L.eff)if(m[e])a.push(m[e]);if(h)a.push(h+' hareket');return a.join(', ')};
 const sahneIzle=masaIzleyici();
-function izle(s,sec){if(!s)ittifakTemizle();return sahneIzle(s,sec)}
+function izle(s,sec){if(!s)etkiTemizle();return sahneIzle(s,sec)}
 let olay={};
 const rehber=masaRehberi({ic,ZN,say,lmSay});
 let plan=null;
@@ -4075,7 +4098,7 @@ function drawP(p){const P=S.p[p],{f,x}=skills(S,p),r=races(S,p),e=$('o'+p);e.cla
  ${sec('Boylar','6 farklı boy kazandırır',`<div class="boy">${Object.keys(AL).map(a=>`<span data-boy="${a}" class="${r[a]?'var':''}" title="${AL[a]}${r[a]?'':' (yok)'}">${ic('a-'+a)}<em>${AL[a]}${r[a]>1?' ×2':''}</em></span>`).join('')}</div>${has(S,p,'BAS1')?'<p class="bos">Kartal tamgası +1 boy sayılıyor.</p>':''}`)}
  ${P.toks.length?sec('İttifak güçleri','',P.toks.map(t=>`<div class="jt" data-jeton="${t}"><b>${AL[TOK[t][0]]}</b> ${TOK[t][1]}</div>`).join('')):''}
  ${give.length?sec('Zincirler','aynı işaretli kart bedava',`<div class="sat">${give.map(g=>`<span class="zc">${ic('c-'+g)}${ZN[g]} → ${Object.values(CARDS).find(c=>c.need===g)?.name||'—'}</span>`).join('')}</div>`):''}
- ${P.lms.length?sec('Yapılar','',`<div class="sat">${P.lms.map(k=>`<span class="et2">${ic('i-kale')}${LM[k].name}</span>`).join('')}</div>`):''}`}
+ ${P.lms.length?sec('Yapılar','',`<div class="sat">${P.lms.map(k=>`<span class="et2" data-kurulu="${k}">${ic('i-kale')}${LM[k].name}</span>`).join('')}</div>`):''}`}
 const sec=(h,s,x)=>`<div class="bl2"><h3>${h}${s?` <small>${s}</small>`:''}</h3>${x}</div>`;
 /* --- karar çubuğu --- */
 function drawBar(){
@@ -4095,7 +4118,7 @@ function drawBar0(){const B=$('cub'),p=S.turn,n=esc(names[p]);B.className=p;
  if(bot&&!myTurn()){B.innerHTML='<h2>'+n+' düşünüyor…</h2><p>Bilgisayara karşı · '+SIDE[p]+'</p>';return}
  if(!myTurn()){B.innerHTML=`<h2>Sıra ${n} oyuncusunda</h2>`;return}
  const t=S.q[0];
- if(t){const ch=choices(S),sk=canSkip(S)?`<button class="line" data-a="gec">Bu etkiyi geç</button>`:'',bt=(v,l)=>`<button class="line" data-c="${v}">${l}${rehber.karar(S,v)}</button>`,H=(h,s='')=>`<h2>${n}: ${h}${ittifakSecimi(t.boy)}</h2>${s?`<p>${s}</p>`:''}`,more=S.q.filter(q=>q.k===t.k).length;
+ if(t){const ch=choices(S),sk=canSkip(S)?`<button class="line" data-a="gec">Bu etkiyi geç</button>`:'',bt=(v,l)=>`<button class="line" data-c="${v}">${l}${rehber.karar(S,v)}</button>`,H=(h,s='')=>`<h2>${n}: ${h}${yapiRozeti(t.yapi)}${ittifakSecimi(t.boy)}</h2>${s?`<p>${s}</p>`:''}`,more=S.q.filter(q=>q.k===t.k).length;
   if(t.k==='put')B.innerHTML=H(`${Math.min(t.n,S.p[p].units)} birliği nereye koyuyorsun?`)+`<div class="dg">${ch.map(r=>bt(r,RN[r])).join('')}${sk}</div>`;
   else if(t.k==='kill')B.innerHTML=H('hangi bölgeden 1 düşman birliği kaldırıyorsun?')+`<div class="dg">${ch.map(r=>bt(r,`${RN[r]} (${S.reg[r][opp(p)]})`)).join('')}${sk}</div>`;
   else if(t.k==='raze')B.innerHTML=H('hangi düşman kalesini yıkıyorsun?')+`<div class="dg">${ch.map(r=>bt(r,RN[r])).join('')}${sk}</div>`;
@@ -4121,7 +4144,7 @@ function sonucGoster(){
  d.className=tur;
  d.innerHTML='<div class="destan" aria-hidden="true"></div><section>'+
   '<div class="fasil">'+S.ch+'. Bölüm</div><h2 id="son-baslik">'+baslik+'</h2>'+
-  '<p id="son-neden">'+WHY[by](p)+'</p>'+ittifakSonucu()+'<div class="taraflar">'+oyuncu(p||'G')+oyuncu(p?opp(p):'T')+'</div>'+
+  '<p id="son-neden">'+WHY[by](p)+'</p>'+sonEtkiler+'<div class="taraflar">'+oyuncu(p||'G')+oyuncu(p?opp(p):'T')+'</div>'+
   '<div class="dg"><button class="gold" data-a="yeni">'+(uzakOda()?'Rövanş iste':net?'Rövanş başlat':'Yeni oyun')+'</button>'+
   '<button class="line" data-kapat autofocus>Tahtaya bak</button></div></section>';
  if(biten){
@@ -4162,8 +4185,8 @@ function draw(){if(!S)return;
  $('bol').innerHTML=`${S.ch}. bölüm<span>: ${['','On Yedi Er','Yetmiş Er','Yedi Yüz Er'][S.ch]}</span>${net?`, oda ${esc(net.code)}`:''}`;$('geri').hidden=!!net||!!ders||!!film;$('geri').disabled=!hist.length||!!bot&&!hist.some(s=>s.turn===bot.insan);
  odaGorunumu();stage();drawP('G');drawP('T');drawBar();if(uzakOda()&&net.wait)return;if(d3())draw3();else{drawTrack();drawCards();drawLm();drawMap();sadeSahne(olay)}
  savasBilgisi(olay,d3());
- ittifakGoster(olay.ittifak);
- $('gl').innerHTML=S.log.slice().reverse().map(satir=>{const [p,t]=satir;return `<li class="${p||''}">${p?esc(names[p])+': ':''}${esc(t)}${ittifakRozetleri(ittifakEtkileri(satir))}</li>`}).join('');
+ etkiGoster(olay);
+ $('gl').innerHTML=S.log.slice().reverse().map(satir=>{const [p,t]=satir;return `<li class="${p||''}">${p?esc(names[p])+': ':''}${esc(t)}${etkiRozetleri(ittifakEtkileri(satir),yapiEtkileri(satir))}</li>`}).join('');
  if(!ders&&!film)macSonu();bilgisayar();cihaz.durum(true,olay)}
 /* --- 3B görünüm --- */
 let V=null,want3=true,cnv=null,seenQ=null;try{want3=localStorage.getItem('otuken-gor')!=='sade'}catch(e){}
@@ -5469,7 +5492,7 @@ profilGuncelle();
  pano.addEventListener('close',()=>sayfaSec('temel'));
 }
 
-// Hamle günlüğü, karar çubuğu ve masa aynı boy işaretlerini kullanır.
+// Hamle günlüğü, karar çubuğu ve masa aynı boy ve yapı işaretlerini kullanır.
 function ittifakMetni({k,n,is}){
  switch(k){
   case 'SOG1':case 'KIR2':case 'KAR1':return 'Ek tur';
@@ -5496,30 +5519,72 @@ function ittifakSecimi(boy){
 function ittifakRozetleri(etkiler){
  return etkiler.map(e=>` <span class="boy-rozet ${e.p}" title="${esc(TOK[e.k][1])}">${ittifakAdi(e.k)} · ${ittifakMetni(e)}</span>`).join('');
 }
-let boyZaman,sonEtkiler=[];
-function ittifakTemizle(){
- clearTimeout(boyZaman);sonEtkiler=[];
+function yapiMetni({k,n,is,hedef}){
+ switch(is){
+  case 'fort':return RN[LM[k].reg]+' · +1 kale';
+  case 'put':return '+'+n+' birlik';
+  case 'coin':return '+'+n+' yarmak';
+  case 'track':return 'Yolda +'+n+' adım';
+  case 'move':return '1 hareket → '+RN[hedef];
+  case 'tok':return AL[TOK[hedef][0]]+' jetonu alındı';
+  case 'grey':return 'Rakip '+CARDS[hedef].name+' kartını attı';
+  case 'revive':return CARDS[hedef].name+' bedava oynandı';
+ }
+}
+function yapiRozeti(k,metin=''){
+ if(!gecerliYapi(k))return '';
+ return ` <span class="boy-rozet yapi-rozet">${ic('i-kale')}${LM[k].name}${metin?' · '+metin:''}</span>`;
+}
+function etkiRozetleri(boylar,yapilar){
+ const anahtarlar=new Set(yapilar.map(e=>e.k));
+ return [...anahtarlar].map(k=>yapiRozeti(k,yapilar.filter(e=>e.k===k).map(yapiMetni).join(' · '))).join('')+ittifakRozetleri(boylar);
+}
+let boyZaman,sonEtkiler='',yapiResmi;
+function etkiTemizle(){
+ clearTimeout(boyZaman);sonEtkiler='';
  $('boy-duyuru').replaceChildren();
 }
-function ittifakSonucu(){
- return ittifakRozetleri(sonEtkiler.filter(e=>e.p===S.win.p));
+function yapiSimge(k){
+ const i=Object.keys(LM).indexOf(k);
+ if(!yapiResmi)yapiResmi=loadImage('susleme','yapilar').then(im=>{
+  const d=$('boy-duyuru');
+  d.style.setProperty('--yapi-resmi','url('+im.src+')');
+  d.classList.add('resimli');
+ }).catch(()=>{yapiResmi=null});
+ return `<span class="yapi-simge" style="--x:${(i%4)*100/3}%;--y:${Math.floor(i/4)*100}%" aria-hidden="true">${ic('i-kale')}</span>`;
 }
-function ittifakGoster(etkiler){
- if(!etkiler?.length)return;
- if(S.win)sonEtkiler=etkiler;
- const d=$('boy-duyuru');
+function etkiGoster({ittifak=[],yapi=[]}){
+ if(!ittifak.length&&!yapi.length)return;
+ if(S.win)sonEtkiler=etkiRozetleri(ittifak.filter(e=>e.p===S.win.p),yapi.filter(e=>e.p===S.win.p));
+ const d=$('boy-duyuru'),gruplar=new Map();
  clearTimeout(boyZaman);
- // Toplu gelen hamlelerin tamamı günlükte kalır. Masada son üç etkiyi göster.
- const son=etkiler.slice(-3);
- d.innerHTML=son.map(e=>{
+ // Aynı yapının eşzamanlı kazanımları tek habere sığar. Günlükte her biri ayrı kalır.
+ function ekle(p,k,ad,simge,metin,kale=false){
+  const anahtar=p+'-'+k;
+  if(!gruplar.has(anahtar))gruplar.set(anahtar,{p,ad,simge,satir:[],kale:''});
+  const grup=gruplar.get(anahtar);
+  if(kale)grup.kale=metin;
+  else grup.satir.push(metin);
+ }
+ for(const e of yapi){
+  const {p,k}=e;
+  $('o'+p).querySelector('[data-kurulu="'+k+'"]')?.classList.add('boy-parla');
+  if(e.is==='fort')$('m'+p).querySelector('.m2 .ilerleme:last-child')?.classList.add('boy-parla');
+  ekle(p,k,LM[k].name,yapiSimge(k),yapiMetni(e),e.is==='fort');
+ }
+ for(const e of ittifak){
   const {p,k}=e,a=TOK[k][0];
   for(const panel of [$('m'+p),$('o'+p)]){
    panel.querySelector('[data-boy="'+a+'"]')?.classList.add('boy-parla');
    panel.querySelector('[data-jeton="'+k+'"]')?.classList.add('boy-parla');
   }
-  return `<div class="boy-haber ${p}"><span>${ic('a-'+a)}</span><div><small><b>${esc(names[p])}</b> · ${AL[a]}</small><strong>${ittifakMetni(e)}</strong></div></div>`;
- }).join('');
- boyZaman=setTimeout(()=>d.replaceChildren(),(sunum.hizli?1550:2700)+450*(son.length-1));
+  ekle(p,a,AL[a],'<span>'+ic('a-'+a)+'</span>',ittifakMetni(e));
+ }
+ const son=[...gruplar.values()].slice(-3);
+ d.innerHTML=son.map(({p,ad,simge,satir,kale})=>
+  `<div class="boy-haber ${p}">${simge}<div><small><b>${esc(names[p])}</b> · ${ad}</small><strong>${[kale,satir.join(' · ')].filter(Boolean).join('<br>')}</strong></div></div>`
+ ).join('');
+ boyZaman=setTimeout(()=>d.replaceChildren(),(sunum.hizli?1550:2700)+450*(ittifak.length+yapi.length-1));
 }
 
 /* --- açılış --- */

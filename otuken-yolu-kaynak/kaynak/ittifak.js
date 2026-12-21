@@ -1,4 +1,4 @@
-// Hamle günlüğü, karar çubuğu ve masa aynı boy işaretlerini kullanır.
+// Hamle günlüğü, karar çubuğu ve masa aynı boy ve yapı işaretlerini kullanır.
 function ittifakMetni({k,n,is}){
  switch(k){
   case 'SOG1':case 'KIR2':case 'KAR1':return 'Ek tur';
@@ -25,28 +25,70 @@ function ittifakSecimi(boy){
 function ittifakRozetleri(etkiler){
  return etkiler.map(e=>` <span class="boy-rozet ${e.p}" title="${esc(TOK[e.k][1])}">${ittifakAdi(e.k)} · ${ittifakMetni(e)}</span>`).join('');
 }
-let boyZaman,sonEtkiler=[];
-function ittifakTemizle(){
- clearTimeout(boyZaman);sonEtkiler=[];
+function yapiMetni({k,n,is,hedef}){
+ switch(is){
+  case 'fort':return RN[LM[k].reg]+' · +1 kale';
+  case 'put':return '+'+n+' birlik';
+  case 'coin':return '+'+n+' yarmak';
+  case 'track':return 'Yolda +'+n+' adım';
+  case 'move':return '1 hareket → '+RN[hedef];
+  case 'tok':return AL[TOK[hedef][0]]+' jetonu alındı';
+  case 'grey':return 'Rakip '+CARDS[hedef].name+' kartını attı';
+  case 'revive':return CARDS[hedef].name+' bedava oynandı';
+ }
+}
+function yapiRozeti(k,metin=''){
+ if(!gecerliYapi(k))return '';
+ return ` <span class="boy-rozet yapi-rozet">${ic('i-kale')}${LM[k].name}${metin?' · '+metin:''}</span>`;
+}
+function etkiRozetleri(boylar,yapilar){
+ const anahtarlar=new Set(yapilar.map(e=>e.k));
+ return [...anahtarlar].map(k=>yapiRozeti(k,yapilar.filter(e=>e.k===k).map(yapiMetni).join(' · '))).join('')+ittifakRozetleri(boylar);
+}
+let boyZaman,sonEtkiler='',yapiResmi;
+function etkiTemizle(){
+ clearTimeout(boyZaman);sonEtkiler='';
  $('boy-duyuru').replaceChildren();
 }
-function ittifakSonucu(){
- return ittifakRozetleri(sonEtkiler.filter(e=>e.p===S.win.p));
+function yapiSimge(k){
+ const i=Object.keys(LM).indexOf(k);
+ if(!yapiResmi)yapiResmi=loadImage('susleme','yapilar').then(im=>{
+  const d=$('boy-duyuru');
+  d.style.setProperty('--yapi-resmi','url('+im.src+')');
+  d.classList.add('resimli');
+ }).catch(()=>{yapiResmi=null});
+ return `<span class="yapi-simge" style="--x:${(i%4)*100/3}%;--y:${Math.floor(i/4)*100}%" aria-hidden="true">${ic('i-kale')}</span>`;
 }
-function ittifakGoster(etkiler){
- if(!etkiler?.length)return;
- if(S.win)sonEtkiler=etkiler;
- const d=$('boy-duyuru');
+function etkiGoster({ittifak=[],yapi=[]}){
+ if(!ittifak.length&&!yapi.length)return;
+ if(S.win)sonEtkiler=etkiRozetleri(ittifak.filter(e=>e.p===S.win.p),yapi.filter(e=>e.p===S.win.p));
+ const d=$('boy-duyuru'),gruplar=new Map();
  clearTimeout(boyZaman);
- // Toplu gelen hamlelerin tamamı günlükte kalır. Masada son üç etkiyi göster.
- const son=etkiler.slice(-3);
- d.innerHTML=son.map(e=>{
+ // Aynı yapının eşzamanlı kazanımları tek habere sığar. Günlükte her biri ayrı kalır.
+ function ekle(p,k,ad,simge,metin,kale=false){
+  const anahtar=p+'-'+k;
+  if(!gruplar.has(anahtar))gruplar.set(anahtar,{p,ad,simge,satir:[],kale:''});
+  const grup=gruplar.get(anahtar);
+  if(kale)grup.kale=metin;
+  else grup.satir.push(metin);
+ }
+ for(const e of yapi){
+  const {p,k}=e;
+  $('o'+p).querySelector('[data-kurulu="'+k+'"]')?.classList.add('boy-parla');
+  if(e.is==='fort')$('m'+p).querySelector('.m2 .ilerleme:last-child')?.classList.add('boy-parla');
+  ekle(p,k,LM[k].name,yapiSimge(k),yapiMetni(e),e.is==='fort');
+ }
+ for(const e of ittifak){
   const {p,k}=e,a=TOK[k][0];
   for(const panel of [$('m'+p),$('o'+p)]){
    panel.querySelector('[data-boy="'+a+'"]')?.classList.add('boy-parla');
    panel.querySelector('[data-jeton="'+k+'"]')?.classList.add('boy-parla');
   }
-  return `<div class="boy-haber ${p}"><span>${ic('a-'+a)}</span><div><small><b>${esc(names[p])}</b> · ${AL[a]}</small><strong>${ittifakMetni(e)}</strong></div></div>`;
- }).join('');
- boyZaman=setTimeout(()=>d.replaceChildren(),(sunum.hizli?1550:2700)+450*(son.length-1));
+  ekle(p,a,AL[a],'<span>'+ic('a-'+a)+'</span>',ittifakMetni(e));
+ }
+ const son=[...gruplar.values()].slice(-3);
+ d.innerHTML=son.map(({p,ad,simge,satir,kale})=>
+  `<div class="boy-haber ${p}">${simge}<div><small><b>${esc(names[p])}</b> · ${ad}</small><strong>${[kale,satir.join(' · ')].filter(Boolean).join('<br>')}</strong></div></div>`
+ ).join('');
+ boyZaman=setTimeout(()=>d.replaceChildren(),(sunum.hizli?1550:2700)+450*(ittifak.length+yapi.length-1));
 }

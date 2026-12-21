@@ -14,6 +14,8 @@
 
 Bir ittifak gücü kullandığında masada oyuncunun adı, boyun simgesi ve kazanılan fayda kısa süre görünür. Seçim gerektiren güçlerde boyun adını karar çubuğunda da görebilirsin. Geçtiğin seçimler kazanç olarak gösterilmez. Kaçırdığın bildirimler için 3B masada oyuncu paneline dokunarak oyun günlüğünü açabilirsin.
 
+Bir yapı kurduğunda yapı resmiyle birlikte kalenin bölgesi ve o anda aldığın birlik, yarmak veya yol adımı görünür. Seçim isteyen bir etkiyi kullandığında sonucu ayrıca gösterilir. Örneğin Demir Ocakları kurulduğunda 5 yarmak alırsın. Hareket hakkını kullanırsan gittiğin bölgeyi de görürsün.
+
 Maça başlamadan **Nasıl oynanır?** düğmesini, masa açıkken **Kurallar** düğmesini kullan. **Boy ittifakları** sekmesinde her boyun yeşil kartlarını, geldikleri bölümleri ve üç jetonunun etkilerini görebilirsin. **Yapılar** sekmesinde yapıların resimleri, bölgeleri, maliyetleri ve kurulduğunda sağladıkları etkiler bulunur.
 
 ## Arkadaşlar ve doğrudan davet

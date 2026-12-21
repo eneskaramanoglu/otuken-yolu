@@ -2,7 +2,7 @@
 
 ## Kural rehberi
 
-`kaynak/ittifak.js` ve `kaynak/ittifak.css` gerçekleşen ittifak ve yapı etkilerini gösterir. Karar kuyruğundaki `boy` ve `yapi` bilgileri, etki uygulandığında günlük satırının isteğe bağlı üçüncü alanına aktarılır. Suyab’ın jeton seçimi yapı kaynağını korur. Seçilen jetonun kendi etkileri ve yol ödülleri ayrı değerlendirilir. Eski iki alanlı satırlar da okunur. `sahne.js` yalnızca yeni satırları bildirir. `test/ittifak.js` bildirimlerin doğru oyuncu için ve gerçek kazanç olduğunda çıktığını da denetler.
+`kaynak/ittifak.js` ve `kaynak/ittifak.css` gerçekleşen ittifak ve yapı etkilerini, ayrıca yol ödüllerini gösterir. Karar kuyruğundaki `boy`, `yapi` ve `odul` bilgileri, etki uygulandığında günlük satırının isteğe bağlı üçüncü alanına aktarılır. Suyab’ın jeton seçimi yapı kaynağını korur. Seçilen jetonun kendi etkileri ve yol ödülleri ayrı değerlendirilir. `yol.js` içindeki `odulTasi`, iki görünüm için de ödül adımını taş konumuna çevirir. Eski iki alanlı satırlar da okunur. `sahne.js` yalnızca yeni satırları bildirir. `test/ittifak.js` bildirimlerin doğru oyuncu için ve gerçek kazanç olduğunda çıktığını da denetler.
 
 `kaynak/kilavuz.js` ve `kaynak/kilavuz.css` ana menüden ve oyun masasından açılan kuralları düzenler. Boylar, yeşil kartlar, jetonlar ve yapı maliyetleri için sabit oyun tanımlarını kullanır. Jeton açıklamalarını değiştirirken `TOK` ile rehberdeki açıklamaları birlikte kontrol et. `node test/ittifak.js` her iki tarafla 18 jetonu, 7 yapıyı ve birleşik etkileri sınar. Bu kontroller `npm test` içinde de çalışır.
 

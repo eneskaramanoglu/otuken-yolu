@@ -63,15 +63,16 @@ function startChapter(s){
  while(s.lmFace.length<3&&s.lmDeck.length)s.lmFace.push(s.lmDeck.shift());
  log(s,null,`${s.ch}. bölüm başladı.`)}
 // İsteğe bağlı üçüncü alan yalnızca sunuma gider. Hamleler bu işaretleri okumaz.
-function log(s,p,t,boy,n=1,is,yapi){
+function log(s,p,t,boy,n=1,is,kaynak){
  const satir=[p,t];
- if(boy?.length||yapi)satir.push({p:s.turn,k:Array.isArray(boy)?boy:boy?[boy]:[],n,...(is?{is}:{}),...(yapi?{yapi}:{})});
+ if(boy?.length||kaynak)satir.push({p:s.turn,k:Array.isArray(boy)?boy:boy?[boy]:[],n,...(is?{is}:{}),...kaynak});
  s.log.push(satir);if(s.log.length>60)s.log.shift();
 }
 // Yalnızca sonuçlanan işleri işaretle. Yoldaki ödüller ve seçilen kartın etkileri ayrı kalır.
 function etkiKaydi(s,p,t,metin,{n=1,hedef,boy=t.boy}={}){
- const yapi=t.yapi?{k:t.yapi,is:t.k,...(hedef?{hedef}:{})}:null;
- log(s,p,metin,boy,n,t.k==='move'?'move':null,yapi);
+ const yer=hedef?{hedef}:{};
+ const kaynak=t.yapi?{yapi:{k:t.yapi,is:t.k,...yer}}:t.odul?{odul:{adim:t.odul,...yer}}:null;
+ log(s,p,metin,boy,n,t.k==='move'?'move':null,kaynak);
 }
 const isFree=(s,i)=>{const c=s.lay[i];return !c.gone&&!s.lay.some(d=>!d.gone&&d.r===c.r+1&&Math.abs(d.x-c.x)<.75)};
 const has=(s,p,t)=>s.p[p].toks.includes(t);
@@ -131,7 +132,7 @@ function playCard(s,p,id){const c=CARDS[id],P=s.p[p],T=t=>has(s,p,t),q=[];P.card
  if(c.col==='p')for(const e of c.eff)q.push({k:{h:'move',b:'kill',p:'rob'}[e]});
  s.q.unshift(...q)}
 function battle(s,r){const R=s.reg[r],n=Math.min(R.G,R.T);if(n){R.G-=n;R.T-=n;s.p.G.units+=n;s.p.T.units+=n;log(s,null,`${RN[r]}: çarpışma, iki taraf da ${n} birlik yitirdi.`)}}
-function put(s,p,r,t,boy=t.boy){const k=Math.min(t.n,s.p[p].units);s.p[p].units-=k;s.reg[r][p]+=k;if(k)etkiKaydi(s,p,t,`${RN[r]} bölgesine ${k} birlik koydu.`,{boy,n:t.yapi?k:1});battle(s,r)}
+function put(s,p,r,t,boy=t.boy){const k=Math.min(t.n,s.p[p].units);s.p[p].units-=k;s.reg[r][p]+=k;if(k)etkiKaydi(s,p,t,`${RN[r]} bölgesine ${k} birlik koydu.`,{boy,n:t.yapi?k:1,hedef:t.odul?r:null});battle(s,r)}
 function checkWin(s){const a=s.turn;for(const p of[a,opp(a)]){if(s.win)return true;
  if(s.p[p].track>=GOAL)s.win={p,by:'yol'};else if(raceCount(s,p)>=6)s.win={p,by:'boy'};else if(present(s,p)===7)s.win={p,by:'fetih'}}
  if(s.win){s.q=[];log(s,s.win.p,'oyunu kazandı.')}return !!s.win}
@@ -140,11 +141,13 @@ function run(s){const p=s.turn,P=s.p[p],o=opp(p);
  for(;;){if(checkWin(s))return;const t=s.q[0];if(!t)break;
   const done=()=>s.q.shift();
   if(t.k==='coin'){P.coins+=t.n;etkiKaydi(s,p,t,`${t.n} yarmak aldı.`,{n:t.n});done()}
-  else if(t.k==='again'){const ek=!s.again&&(s.ch<3||s.lay.some(c=>!c.gone));s.again=true;log(s,p,'bir tur daha oynayacak.',ek?t.boy:null);done()}
+  else if(t.k==='again'){const ek=!s.again&&(s.ch<3||s.lay.some(c=>!c.gone));s.again=true;
+   if(ek)etkiKaydi(s,p,t,'bir tur daha oynayacak.');else log(s,p,'bir tur daha oynayacak.');
+   done()}
   else if(t.k==='rob'){if(s.p[o].coins){s.p[o].coins--;log(s,o,'1 yarmak yitirdi.',t.boy,1,'rob')}done()}
   else if(t.k==='fort'){s.reg[t.r]['f'+p]=1;P.forts--;etkiKaydi(s,p,t,`${RN[t.r]} bölgesine kale dikti.`);done()}
-  else if(t.k==='track'){done();P.track++;if(t.n>1)s.q.unshift({...t,n:t.n-1});const b=BONUS[P.track];
-   if(b==='coin')s.q.unshift({k:'coin',n:1});if(b==='unit')s.q.unshift({k:'put',n:1,o:REG});if(b==='again')s.q.unshift({k:'again'});if(b==='fort')s.q.unshift({k:'raze'});
+  else if(t.k==='track'){done();P.track++;if(t.n>1)s.q.unshift({...t,n:t.n-1});const odul=P.track,b=BONUS[odul];
+   if(b==='coin')s.q.unshift({k:'coin',n:1,odul});if(b==='unit')s.q.unshift({k:'put',n:1,o:REG,odul});if(b==='again')s.q.unshift({k:'again',odul});if(b==='fort')s.q.unshift({k:'raze',odul});
    if(t.n===1||P.track>=GOAL)etkiKaydi(s,p,t,`yolda ${P.track}. adıma geldi.`,{n:(t.boy==='KAM1'||t.yapi==='BIN')&&t.n===1?2:1})}
   else if(t.k==='ally'){done();const R=races(s,p),d=Object.keys(R);
    if(R[t.a]===2){const c=s.stacks[t.a].slice(0,2);if(c.length)s.q.unshift({k:'tok',c})}
@@ -186,7 +189,7 @@ function decide(s,c){const t=s.q[0];if(s.win||!t)throw Error('Bekleyen karar yok
   put(s,p,c,t,boy);
  }
  if(t.k==='kill'){s.reg[c][o]--;s.p[o].units++;log(s,p,`${RN[c]} bölgesinden 1 düşman birliği kaldırdı.`,t.boy,1,'kill')}
- if(t.k==='raze'){s.reg[c]['f'+o]=0;s.p[o].forts++;log(s,p,`${RN[c]} bölgesindeki düşman kalesini yıktı.`,t.boy)}
+ if(t.k==='raze'){s.reg[c]['f'+o]=0;s.p[o].forts++;etkiKaydi(s,p,t,`${RN[c]} bölgesindeki düşman kalesini yıktı.`,{hedef:c})}
  if(t.k==='move'){const[a,b]=c.split('>');s.reg[a][p]--;s.reg[b][p]++;etkiKaydi(s,p,t,`${RN[a]} → ${RN[b]} yürüdü.`,{hedef:b});battle(s,b)}
  if(t.k==='grey'){s.p[o].cards=s.p[o].cards.filter(i=>i!==c);s.disc.push(c);etkiKaydi(s,p,t,`rakibin ${CARDS[c].name} kartını attırdı.`,{hedef:c})}
  if(t.k==='revive'){s.disc=s.disc.filter(i=>i!==c);etkiKaydi(s,p,t,`ıskartadan ${CARDS[c].name} oynadı (bedava).`,{hedef:c,boy:kartBoylari(s,p,c,t.boy?[t.boy]:[])});playCard(s,p,c)}

@@ -1,4 +1,4 @@
-/* Boy ve yapı haberleri sahnenin üstünde kalır, masa ve karar çubuğu tıklanabilir. */
+/* Boy, yapı ve yol haberleri sahnenin üstünde kalır, masa ve karar çubuğu tıklanabilir. */
 #boy-duyuru{pointer-events:none;position:fixed;top:clamp(86px,30dvh,220px);left:50%;transform:translateX(-50%);z-index:54;display:grid;gap:4px;width:min(285px,90vw)}
 #oyun.d3{position:relative}
 .d3 #boy-duyuru{position:absolute;grid-area:s;top:auto;bottom:9px;width:min(285px,96%)}
@@ -9,6 +9,14 @@
 .boy-haber.T{--renk:#89272b}
 .boy-haber>span{display:grid;place-items:center;flex:none;color:#ffda8b;background:#241c15;width:36px;height:36px;border-radius:50%;border:1px solid #edbd69;box-shadow:0 0 0 2px #0b121590,0 0 11px #ffc85b60;font-size:23px}
 .boy-haber>div{min-width:0}
+.boy-rozet.yol-rozet,.boy-haber>span.odul-simge{background:#173446;color:#ffe6a0;border-color:#edbd69}
+#yol-pulu{position:absolute;z-index:3;display:grid;place-items:center;width:clamp(22px,2.6vw,34px);aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;border:2px solid #ffdb80;box-shadow:0 0 0 2px #4e3119,0 0 12px 3px #ffce57;background:#0d4756;color:#fff;pointer-events:none}
+#yol-pulu.T{background:#7d1b21}
+@media (prefers-reduced-motion:no-preference){
+ #yol-pulu{animation:yol-pulu .55s ease-out}
+ @keyframes yol-pulu{from{transform:translate(-50%,-50%) scale(1.4)}}
+}
+.d3 #boy-duyuru:has(>:nth-child(4)){width:min(580px,96%);grid-auto-flow:row;grid-template-columns:repeat(2,minmax(0,1fr))}
 .boy-rozet.yapi-rozet{background:#48301b;color:#ffebbd}
 .boy-haber>span.yapi-simge{border-radius:7px;width:44px;height:44px}
 .resimli .boy-haber>.yapi-simge{background:#194341 var(--yapi-resmi) var(--x) var(--y)/400% 200% no-repeat}
@@ -27,6 +35,9 @@
  @keyframes boy-gel{from{transform:translateY(7px);opacity:0}}
 }
 @media (max-height:540px),(max-width:550px){
+ .d3 #boy-duyuru:has(>:nth-child(4)) .boy-haber{padding:5px 7px;gap:4px}
+ .d3 #boy-duyuru:has(>:nth-child(4)) small{display:block;white-space:normal;overflow-wrap:anywhere}
+ .d3 #boy-duyuru:has(>:nth-child(4)) strong{font-size:13px}
  .boy-haber{padding:5px 11px;gap:8px}
  .boy-haber>span{width:29px;height:29px;font-size:19px}
  .boy-haber>span.yapi-simge{width:36px;height:36px}

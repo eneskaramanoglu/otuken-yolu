@@ -75,7 +75,7 @@ const gC=new T.Group,gM=new T.Group,gT=new T.Group,gY=new T.Group;S3.add(gC,gM,g
 
 const {reg,ringM,ringS,label,terrain,height}=makeSteppe({T,gM,RC,cv,tex,icon,loadImage,wake:()=>wake()});
 /* --- yol --- */
-const {nx,nd,ndT}=makeTrail({T,M,gT,cv,tex,icon,loadImage,wake:()=>wake()});
+const {nx,nd,ndT,pul,odulGoster}=makeTrail({T,M,gT,cv,tex,icon,loadImage,wake:()=>wake()});
 const eag=M.toObj(M.eagle());eag.scale.setScalar(.55);eag.traverse(o=>{o.castShadow=false});gT.add(eag);
 const ulak=new T.Group,kara=new T.Group;
 {
@@ -331,6 +331,7 @@ function gallop(r,t,p,w){const l=r.userData.legs;if(!l)return;l[0].rotation.z=Ma
 const tiltAxis=V(0,0,1),tq=new T.Quaternion;
 function step(dt){
  clock+=dt;
+ if(pul.visible)pul.scale.setScalar(calm||sunum.hizli?1.14:1.16+.09*Math.sin(clock*6));
  for(const [o,a] of [...tw]){
   a.t+=dt;if(a.t<0)continue;
   const k=Math.min(1,a.t/a.d),e=a.e(k),lift=4*k*(1-k);
@@ -360,7 +361,7 @@ function step(dt){
 let lt=0,acc=0,raf=0,stopped=false;function frame(t){raf=requestAnimationFrame(frame);if(stopped)return;const dt=Math.min(.05,(t-lt)/1000||.016);lt=t;tickAll(dt)}
 function tickAll(dt){if(!last)return;step(dt);acc+=dt;if(artQ.length){drawArt(artQ.shift());awake=3}if(awake<=0&&(calm||acc<.045))return;acc=0;awake--;if(shadowDirty){R.shadowMap.needsUpdate=true;shadowDirty=false}R.render(S3,cam)}
 function reset(){
- savas.bitir();
+ pul.visible=false;savas.bitir();
  last=null;sig='';view='genel';hov=null;dn=null;
  for(const w of tw.values())w.done?.();
  tw.clear();motion.clear();
@@ -375,5 +376,5 @@ function reset(){
  }
  for(const k in tiles){gY.remove(tiles[k]);delete tiles[k]}
 }
-const V3D={giydir(){hava.giydir();decor.giydir();wake()},kalite(){kalite();resize(true);wake()},sync,setView,resize,get view(){return view},get land(){return land},get running(){return !!raf},reset,start(){if(!raf){lt=performance.now();raf=requestAnimationFrame(frame)}},stop(){savas.bitir();cancelAnimationFrame(raf);raf=0},tickAll,screen(o){const v=V(o[0],o[1],o[2]).project(cam),b=canvas.getBoundingClientRect();return[b.left+(v.x+1)/2*b.width,b.top+(1-v.y)/2*b.height]},where:{yol:()=>({ulak:ulak.position.toArray(),kara:kara.position.toArray()}),card:i=>cards[i]&&!cards[i].gone?cards[i].g.position.toArray():null,reg:r=>gM.localToWorld(V(reg[r].x,reg[r].y+.1,reg[r].z)).toArray(),lm:k=>tiles[k]?tiles[k].localToWorld(V(0,.12,0)).toArray():null},info:R.info};
+const V3D={odulGoster,giydir(){hava.giydir();decor.giydir();wake()},kalite(){kalite();resize(true);wake()},sync,setView,resize,get view(){return view},get land(){return land},get running(){return !!raf},reset,start(){if(!raf){lt=performance.now();raf=requestAnimationFrame(frame)}},stop(){savas.bitir();cancelAnimationFrame(raf);raf=0},tickAll,screen(o){const v=V(o[0],o[1],o[2]).project(cam),b=canvas.getBoundingClientRect();return[b.left+(v.x+1)/2*b.width,b.top+(1-v.y)/2*b.height]},where:{yol:()=>({ulak:ulak.position.toArray(),kara:kara.position.toArray()}),card:i=>cards[i]&&!cards[i].gone?cards[i].g.position.toArray():null,reg:r=>gM.localToWorld(V(reg[r].x,reg[r].y+.1,reg[r].z)).toArray(),lm:k=>tiles[k]?tiles[k].localToWorld(V(0,.12,0)).toArray():null},info:R.info};
 canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();api.lost()});return V3D}

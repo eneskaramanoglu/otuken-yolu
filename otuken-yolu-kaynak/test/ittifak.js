@@ -1,29 +1,32 @@
 // Her iki taraf için jetonları yasal seçimle edinip hamlenin gerçek sonucunu ölç.
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
-const kaynak=['engine','rakip','sahne','ittifak'].map(k=>fs.readFileSync(path.join(__dirname,'../kaynak/'+k+'.js'),'utf8')).join('\n');
-const {AL,TOK,LM,CARDS,REG,SK,newGame,opp,choices,cardCost,lmCost,raceCount,missing,hamleUygula,yasalHamleler,masaIzleyici,ittifakMetni,yapiMetni}=
- new Function(kaynak+'\nreturn {AL,TOK,LM,CARDS,REG,SK,newGame,opp,choices,cardCost,lmCost,raceCount,missing,hamleUygula,yasalHamleler,masaIzleyici,ittifakMetni,yapiMetni}')();
+const kaynak=['engine','rakip','sahne','yol','ittifak'].map(k=>fs.readFileSync(path.join(__dirname,'../kaynak/'+k+'.js'),'utf8')).join('\n');
+const {AL,TOK,LM,CARDS,REG,SK,newGame,opp,choices,cardCost,lmCost,raceCount,missing,hamleUygula,yasalHamleler,masaIzleyici,ittifakMetni,yapiMetni,odulMetni,odulTasi,BONUS}=
+ new Function(kaynak+'\nreturn {AL,TOK,LM,CARDS,REG,SK,newGame,opp,choices,cardCost,lmCost,raceCount,missing,hamleUygula,yasalHamleler,masaIzleyici,ittifakMetni,yapiMetni,odulMetni,odulTasi,BONUS}')();
 const eq=assert.deepEqual;
 for(const p of ['G','T']){
  const o=opp(p),ilk=p==='G'?'ALT':'TAB',komsu=p==='G'?'YED':'KAN';
- let s,P,R,izle,etkiler,yapiHaberleri;
+ let s,P,R,izle,etkiler,yapiHaberleri,oduller;
+ const adimlar=()=>oduller.map(e=>e.adim);
  const isler=()=>yapiHaberleri.map(e=>e.is);
  const kodlar=()=>etkiler.map(e=>e.k);
  function masa(){
-  izle=masaIzleyici();etkiler=[];yapiHaberleri=[];
+  izle=masaIzleyici();etkiler=[];yapiHaberleri=[];oduller=[];
   s=newGame(()=>.5);s.turn=p;P=s.p[p];R=s.p[o];P.coins=30;
  }
  function yap(t,v){
   const a=yasalHamleler(s).find(a=>a.t===t&&(a.i??a.k)===v);
   assert(a,p+' · '+t+' '+v+' · '+JSON.stringify(s.q));
   izle(s);hamleUygula(s,a);
-  const {ittifak:yeni=[],yapi=[]}=izle(s);
+  const {ittifak:yeni=[],yapi=[],odul=[]}=izle(s);
+  for(const e of odul){eq(e.p,p);assert(odulMetni(e))}
+  oduller.push(...odul);
   for(const e of yapi){eq(e.p,p);assert(yapiMetni(e))}
   yapiHaberleri.push(...yapi);
   for(const e of yeni){eq(e.p,p);assert(ittifakMetni(e))}
   etkiler.push(...yeni);
   const tekrar=izle(JSON.parse(JSON.stringify(s)));
-  eq(tekrar.ittifak,undefined);eq(tekrar.yapi,undefined);
+  eq(tekrar.ittifak,undefined);eq(tekrar.yapi,undefined);eq(tekrar.odul,undefined);
  }
  function kart(id,t='play'){
   const i=yasalHamleler(s).find(a=>a.t==='sell').i;s.lay[i].id=id;yap(t,i);
@@ -121,8 +124,30 @@ for(const p of ['G','T']){
  masa();al('OGU1');s.disc=['1-09'];kur('CAN');yap('sec','1-09');eq(isler(),beklenen.CAN);eq(kodlar(),['OGU1']);
  masa();for(const r of REG)if(r!=='ORK')s.reg[r][p]=1;
  kur('OTA');eq(s.win,{p,by:'fetih'});eq(isler(),['fort']);
+ // Taşı geçmek, ödülü kullanmak ve bir sonraki adıma varmak ayrı olaylardır.
+ eq(Object.keys(BONUS),['3','6','9','12']);
+ masa();R.track=4;P.track=1;kart('3-04');eq(P.track,4);eq(adimlar(),[3]);
+ eq(odulMetni(oduller[0]),'+1 yarmak');eq(odulTasi(s,oduller[0]),p==='G'?17:7);
+ masa();P.track=4;kart('3-04');eq(P.track,6);eq(s.q[0].odul,6);eq(adimlar(),[]);
+ yap('sec','ORK');eq(P.track,7);eq(adimlar(),[6]);eq(oduller[0].hedef,'ORK');
+ masa();P.track=5;kart('1-13');yap('sec','skip');eq(adimlar(),[]);
+ masa();P.units=0;P.track=5;kart('1-13');eq(adimlar(),[]);
+ masa();P.track=8;kart('1-13');eq(adimlar(),[9]);eq(s.turn,p);
+ masa();P.track=8;s.again=true;kart('1-13');eq(adimlar(),[]);
+ masa();P.track=8;s.ch=3;const son=yasalHamleler(s).find(a=>a.t==='sell').i;
+ s.lay.forEach((c,i)=>c.gone=i!==son);kart('1-13');eq(adimlar(),[]);assert(s.win);
+ masa();P.track=11;kale('ORK',o);kart('1-13');eq(adimlar(),[]);eq(s.q[0].odul,12);
+ yap('sec','ORK');eq(adimlar(),[12]);eq(oduller[0].hedef,'ORK');eq(s.reg.ORK['f'+o],0);
+ masa();P.track=11;kale('ORK',o);kart('1-13');yap('sec','skip');eq(adimlar(),[]);
+ masa();P.track=11;kart('1-13');eq(adimlar(),[]);
+ masa();P.track=1;kur('BIN');eq(adimlar(),[3]);eq(isler(),beklenen.BIN);
+ masa();jeton('KAM2');yap('sec','ORK');yap('sec','KOG');eq(adimlar(),[]);
+ masa();P.track=5;al('BAS2');kart('1-13');yap('sec','skip');yap('sec','ORK');
+ eq(adimlar(),[]);eq(kodlar(),['BAS2']);
+ masa();P.track=5;for(const r of REG)if(r!=='ORK')s.reg[r][p]=1;
+ kart('1-13');yap('sec','ORK');eq(adimlar(),[6]);eq(s.win,{p,by:'fetih'});
  // Birleşik etkiler, boş hedefler ve tek jeton kalması.
- masa();al('SOG1');al('OGU1');P.track=8;kart('1-09');eq(kodlar(),['OGU1']); // Ek tur yol ödülünden geldi.
+ masa();al('SOG1');al('OGU1');P.track=8;kart('1-09');eq(kodlar(),['OGU1']);eq(adimlar(),[9]); // Ek tur yol ödülünden geldi.
  eq(P.track,9);eq(s.turn,p);kart('1-01');eq(s.turn,o);
  masa();al('SOG2');al('OGU2');kart('1-21');eq(kodlar(),[]);yap('sec','KOG');eq(s.reg.KOG[p],2);eq(kodlar(),['SOG2','OGU2']);
  masa();al('BAS3');P.cards.push('1-14');s.disc=['2-11'];jeton('KAM3');yap('sec','2-11');eq(P.coins,30);
@@ -146,5 +171,5 @@ for(const p of ['G','T']){
  masa();P.cards=['1-17'];s.stacks.SOG=['SOG3'];kart('2-15');eq(choices(s),['SOG3']);yap('sec','SOG3');eq(s.stacks.SOG,[]);
  masa();kur('BBK');eq(P.track,1);eq(s.turn,o);
  masa();P.cards=['1-17','1-18'];kart('1-19');eq(choices(s),['SOG','KIR','OGU'].map(a=>s.stacks[a][0]));
- console.log(p+' · 18 ittifak jetonu, 7 yapı ve birleşik etkiler geçti.');
+ console.log(p+' · 18 ittifak jetonu, 7 yapı, 4 yol ödülü ve birleşik etkiler geçti.');
 }

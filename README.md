@@ -10,6 +10,10 @@
 - Turnuva sekmesinden lig oluştur ve 10 karakterli kodu katılımcılara ilet. Herkes kendi hesabından katılsın. Kurucu ligi başlattığında eşleşmeler belirlenir. Masayı açmak için iki oyuncu da kendi fikstüründe aynı karşılaşmayı seçer.
 - Oturum açmadan cihazdaki maçlara ve yerel turnuvana devam edebilirsin. Çevrimiçi turnuvalar yeni bir fikstürle başlar.
 
+## Yol ödülleri
+
+İlerlerken ödül aldığın taş kısa süre altın çerçeveyle işaretlenir. 3. adımda 1 yarmak kazanırsın, 6. adımda yedekten bir birlik yerleştirebilirsin, 9. adımda ek tur alırsın ve 12. adımda rakibin bir kalesini yıkabilirsin. Tek hamlede birkaç adım geçersen bildirimde ödülü aldığın adımı görürsün. Oyun günlüğünden de kimin hangi ödülü kullandığına bakabilirsin.
+
 ## Boy ittifakları ve yapılar
 
 Bir ittifak gücü kullandığında masada oyuncunun adı, boyun simgesi ve kazanılan fayda kısa süre görünür. Seçim gerektiren güçlerde boyun adını karar çubuğunda da görebilirsin. Geçtiğin seçimler kazanç olarak gösterilmez. Kaçırdığın bildirimler için 3B masada oyuncu paneline dokunarak oyun günlüğünü açabilirsin.

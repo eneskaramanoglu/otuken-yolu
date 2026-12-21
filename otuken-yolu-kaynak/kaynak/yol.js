@@ -3,6 +3,9 @@ function yolKonumlari(s){
  const ulak=GOAL+s.p.G.track,ara=GOAL-s.p.T.track;
  return {ulak,kara:ulak-ara,ara};
 }
+const ODUL_SIMGE={coin:'i-yarmak',unit:'i-er',again:'i-tekrar',fort:'i-kale'};
+// Çok adımlı hamlede varış noktasını değil, ödülün alındığı taşı işaretle.
+function odulTasi(s,{p,adim}){return (p==='G'?GOAL:s.p.G.track)+adim}
 function makeTrail({T,M,gT,cv,tex,icon,loadImage,wake}){
  const width=26,depth=3.5,top=.42,lane=1.02,nx=n=>(n-14)*.79;
  const b=new M.B,{box,cyl,bar,C}=M;
@@ -69,7 +72,7 @@ function makeTrail({T,M,gT,cv,tex,icon,loadImage,wake}){
  gT.add(M.toObj(b));
  // Mine dolgulu ödüller ve yarmak rengi yol taşları
  const ndT={};
- for(const [k,id] of Object.entries({coin:'i-yarmak',unit:'i-er',again:'i-tekrar',fort:'i-kale'}))for(const p of 'GT'){
+ for(const [k,id] of Object.entries(ODUL_SIMGE))for(const p of 'GT'){
   const [c,x]=cv(160,160),g=x.createLinearGradient(0,0,0,160);
   const colors=p==='G'?['#22bdd0','#075467','#032737']:['#ec4936','#951521','#420812'];
   colors.forEach((c,i)=>g.addColorStop(i/2,c));x.fillStyle=g;x.fillRect(0,0,160,160);
@@ -89,5 +92,18 @@ function makeTrail({T,M,gT,cv,tex,icon,loadImage,wake}){
   const x=nx(n);g.position.set(x,n===18?.56:.469,lane);gT.add(g);
   return {g,a,bb,t};
  });
- return {nx,nd,ndT};
+ // Ödül verildiğinde taşın simgesini kısa süre üstte tut. Figürlerin yolu değişmez.
+ const pul=new T.Group,yuz=new T.Mesh(circle,ndT.coinG);
+ yuz.position.y=.054;
+ const halka=new T.Mesh(new T.RingGeometry(.41,.46,40).rotateX(-Math.PI/2),new T.MeshBasicMaterial({color:0xffe598,toneMapped:false}));
+ pul.add(new T.Mesh(rim,brass),yuz,halka);gT.add(pul);pul.visible=false;
+ function odulGoster(n,e){
+  pul.visible=!!e;
+  if(e){
+   pul.position.copy(nd[n].g.position);pul.position.y+=.14;
+   yuz.material=ndT[BONUS[e.adim]+e.p];
+  }
+  wake();
+ }
+ return {nx,nd,ndT,pul,odulGoster};
 }

@@ -262,6 +262,7 @@ async function turnuva(b,u,rakip){
    gerekli(!x.f.length&&x.adlar.length>=2,'En az iki oyuncu gerekli. Başlayan lig değiştirilemez.');
    x.f=fikstur(x.adlar);return x;
   });
+  await fiksturBildir(lig);
  }else if(b.a==='oyna'){
   const i=b.i;
   gerekli(Number.isInteger(i)&&i>=0);
@@ -289,6 +290,7 @@ async function turnuva(b,u,rakip){
 }
 async function hesap(b,q,s){
  guvenli(q);
+ if(b.a==='bildirimHazir')return fcmKontrol(q);
  if(b.a==='durum'&&!q.headers.cookie)return {id:null};
  gerekli(depo.aktif,'Çevrimiçi depolama hazır değil.',503);
  if(b.a==='kayit'||b.a==='giris')return giris(b,q,s);
@@ -299,7 +301,8 @@ async function hesap(b,q,s){
  }
  if(b.a==='cikis'){
   if(kim){
-   await guncelle(anahtar(kim.id),u=>{u.izin=u.izin.filter(x=>x.h!==kim.h);return u});
+   const kalan=await guncelle(anahtar(kim.id),u=>{u.izin=u.izin.filter(x=>x.h!==kim.h);return u});
+   await c().set('cagri:'+kim.id,fcmHedefleri(kalan,'davet').length>0,{ttl:90,name:'cagri'});
    await c().set('oturum:'+kim.h,'',{ttl:30,name:'oturum'});
    await varlik(kim,{},true).catch(()=>{});
   }
@@ -309,6 +312,7 @@ async function hesap(b,q,s){
  const {id,u}=kim;
  if(b.a==='durum')return gorunum(u,b.seciliLig);
  if(b.sahip!==id)girisGerek();
+ if(b.a==='bildirim')return bildirimAyari(b,kim,q);
  if(b.a==='seyir')return seyir(b,id);
  if(b.a==='ligSes')return ligSesi(b,id);
  if(b.a==='profil'){

@@ -76,12 +76,15 @@ Yayın için tüm siteyi oluşturmak üzere aşağıdaki komutları çalıştır
     npm run test:dokunma
     npm run test:performans
     npm run test:kurtarma
+    npm run test:bildirim
 
 `test:dokunma` dikey ve yatay ekranlarda kart incelemeyi, 3B masada yakınlaştırıp kaydırmayı ve geri dönüşü denetler.
 
 `test:performans` üç grafik profilinde bekleme çizimlerini sayar. Kart geçişindeki ara konumları, sabit masa boyutunu ve titreşim tercihlerini kontrol eder. Fiziksel pil tüketimini ölçmez.
 
 `test:kurtarma` yerel sunucuda iki tarayıcıyla kaybolan istek ve yanıtları, arka plana geçişi, sayfa yeniden açıldığında maçın kurtarılmasını ve bilgisayar rakibinin duraklamasını sınar. `test:ses` yapay mikrofonla bağlantı kesildikten sonra mikrofonun kapalı kaldığını da kontrol eder.
+
+`test:bildirim` ağ kullanmadan sahte Firebase yanıtlarıyla teslimat hedeflerini, izinleri ve süresi dolan kayıtları denetler. Üretimde `bildirimHazir` işlemi FCM doğrulama modunu kullanır. Gerçek cihaza gönderim yapmaz. `sunucu/bildirim.js` içindeki Google Cloud kimlik havuzu yalnızca Vercel'deki bu projenin production ortamına yetkilidir. Takım veya proje adı değişirse Google Cloud sağlayıcısının koşulunu ve hizmet hesabındaki kimlik bağını güncelle.
 
 Kart listesini değiştirirsen `npm test` orijinal listeyle uyuşmadığını söyler. Değişiklik bilinçliyse `veri/kartlar.json` dosyasını da güncelle.
 

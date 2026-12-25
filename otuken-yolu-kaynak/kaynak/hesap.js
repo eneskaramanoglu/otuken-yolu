@@ -69,6 +69,7 @@ function bagla(x){
  $('nB').readOnly=!!uye;
  if(uye)$('nB').value=uye.id;
  profilGuncelle();check();wRooms();dostOturumu(eski?.id);
+ if(eski?.id!==uye?.id)telefon?.oturum();
 }
 async function hesapYenile(){
  await hesapIslem;
@@ -85,6 +86,7 @@ function hesapPaneli(){
  if(uye){
   const adet=aktarilacak().length,n=bekleyen(uye.id).length;
   return '<div class="ag-satir"><div><small>Çevrimiçi hesap</small><strong>@'+esc(uye.id)+'</strong></div>'+agTus('yenile','Yenile')+agTus('cikis','Çıkış yap')+'</div>'+
+   (telefon?'<button type="button" class="line" data-telefon>Telefon bildirimleri</button>':'')+
    (n?'<p class="soluk">Eşitlenmeyi bekleyen maç işlemi · '+n+'. Tekrar denemek için Yenile düğmesine bas.</p>':'')+
    (adet?'<details class="ag-aktar"><summary>Bu cihazdan maç aktar · '+adet+'</summary><p>“'+esc(misafir.profil.ad)+'” profiline ait maçlar ve rakip adları özel geçmişine kopyalanır. Cihaz kayıtları korunur, genel puan değişmez.</p>'+agTus('aktar','Maçları hesabıma aktar')+'</details>':'');
  }

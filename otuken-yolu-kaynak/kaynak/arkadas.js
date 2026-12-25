@@ -46,7 +46,7 @@ function fiksturIslemleri(lig,i){
   return sure+(d.benden?dostTus('davetSil',x,'Geri çek'):
    dostTus('katil',x,'Katıl','gold')+dostTus('davetSil',x,'Reddet'));
  }
- const musait=dostBagli&&x.hal==='menu'&&!d&&!dostlar.some(y=>y.davet?.benden);
+ const musait=dostBagli&&(x.hal==='menu'||x.cagri)&&!d&&!dostlar.some(y=>y.davet?.benden);
  const bilgi=d?'Başka davet var':dostBagli?konum[x.hal]:'Bağlantı yok';
  return (musait?dostTus('macDavet',x,'Maça davet et'):'<small>'+bilgi+'</small>')+oyna;
 }
@@ -102,7 +102,7 @@ function dostSatiri(x){
  }else if(cikarilacak===ad){
   bilgi='Arkadaşlıktan çıkarılsın mı?';eylem=dostTus('vaz',x,'Vazgeç')+dostTus('cikar',x,'Çıkar','line risk');
  }else{
-  if(hal==='menu'&&dostBagli&&!dostlar.some(y=>y.davet?.benden))eylem=dostTus('davet',x,'Davet et','gold');
+  if((hal==='menu'||x.cagri)&&dostBagli&&!dostlar.some(y=>y.davet?.benden))eylem=dostTus('davet',x,x.cagri?'Telefona davet gönder':'Davet et','gold');
   eylem+=dostTus('sor',x,'<span aria-hidden="true">×</span><span class="okuyucu">@'+esc(ad)+' arkadaşlıktan çıkar</span>','line kucuk');
  }
  return '<article class="dost-kisi'+(d?' cagri':'')+'"><div><b><i class="nokta '+(hal||'')+'"></i>@'+esc(ad)+'</b><small>'+bilgi+'</small></div><div class="dost-tus">'+eylem+'</div></article>';

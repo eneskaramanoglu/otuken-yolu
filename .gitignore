@@ -6,6 +6,8 @@ mobil/www/
 mobil/cikti/
 *.apk
 *.aab
+google-services.json
+*-firebase-adminsdk-*.json
 *.keystore
 *.jks
 .env

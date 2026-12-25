@@ -33,6 +33,7 @@ async function cevre(id,liste){
   if(x.istek)return {ad,no,tur:x.istek===id?'giden':'gelen'};
   const davet=etkinDavet(x);
   const satir={ad,no,tur:'dost',hal:await durumAl(ad)};
+  if(satir.hal==='yok'&&await bildirimAlir(ad).catch(()=>false))satir.cagri=true;
   if(x.ligler?.length)satir.ligler=x.ligler.map(d=>({
    no:d.no,ad:d.ad,benden:d.kim===id,...(d.kim===id?{kod:d.kod}:{})
   }));
@@ -159,6 +160,7 @@ async function ligCagrisi(b,kim,ad){
    await ligDavetleriniTemizle(son);
    ligDavetKontrol(son,id,ad);
   }
+  await haberVer(ad,'lig',liste.find(x=>karsi(x,id)===ad).ligler.find(d=>d.kod===kod).no,'Turnuva daveti','@'+id+' seni '+lig.ad+' turnuvasına davet etti.');
   return cevre(id,liste);
  }
  const kabul=b.islem==='ligKabul';
@@ -220,7 +222,8 @@ async function sosyal(b,q,kim){
    p=fiksturTarafi(turn?.f[i],id,ad);
    lig={kod,i,ad:turn.ad};
   }else gerekli(['G','T'].includes(p));
-  gerekli(await durumAl(ad)==='menu','Arkadaşın şu anda müsait değil.',409);
+  const hal=await durumAl(ad);
+  gerekli(hal==='menu'||hal==='yok'&&await bildirimAlir(ad),'Arkadaşın şu anda müsait değil.',409);
  }
  const liste=await bagDegistir(l=>{
   const x=l.find(y=>karsi(y,id)===ad);
@@ -248,5 +251,11 @@ async function sosyal(b,q,kim){
    x.davet={no:rastgele(16),kim:id,p,son:Date.now()+davetOmru,...(lig?{lig}:{})};
   }else hesapHata('Geçersiz arkadaşlık işlemi.');
  });
+ if(a==='istek'||oyunDaveti){
+  const x=liste.find(y=>karsi(y,id)===ad);
+  if(a==='istek')await haberVer(ad,'istek',x.no,'Arkadaşlık isteği','@'+id+' sana arkadaşlık isteği gönderdi.');
+  else await haberVer(ad,'davet',x.davet.no,lig?'Turnuva maçı daveti':'Maç daveti',
+   '@'+id+(lig?' seni '+lig.ad+' fikstüründeki maça':' seni maça')+' davet etti.',lig?.kod,x.davet.son);
+ }
  return cevre(id,liste);
 }

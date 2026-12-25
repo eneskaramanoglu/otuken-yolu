@@ -1,10 +1,10 @@
-# Ötüken Yolu · Android 0.4.0
+# Ötüken Yolu · Android 0.5.0
 
 Bu paket telefonda denemek içindir. Android 8.0 veya üzerini ve güncel bir Android System WebView sürümünü kullan. Üç boyutlu masa için cihazın WebGL 2 desteği gerekir. Sade masa da uygulamada bulunur.
 
 ## Telefona kurulum
 
-1. `cikti/Otuken-Yolu-0.4.0-debug.apk` dosyasını telefona kopyala ve Dosyalar uygulamasında aç.
+1. `cikti/Otuken-Yolu-0.5.0-debug.apk` dosyasını telefona kopyala ve Dosyalar uygulamasında aç.
 2. Android izin isterse yalnız kurulumda kullandığın uygulamaya bu kaynaktan yükleme izni ver. Kurulumdan sonra izni kapatabilirsin.
 3. Ötüken Yolu'nu aç. Aynı ekranda veya bilgisayara karşı çevrimdışı oynayabilirsin. Çevrimiçi özellikler için internete bağlan ve hesabınla giriş yap. Mikrofon iznini sesli sohbeti açarken verebilirsin.
 
@@ -16,6 +16,16 @@ Tarayıcıdaki yerel kayıtlar ve oturum telefondaki uygulamaya otomatik aktarı
 - 3B masada iki parmağını açarak 3 kata kadar yakınlaştır. Yakınlaşınca tek parmakla kaydır. **Sıfırla** ile ilk görünüme dön.
 - Üstteki masa menüsünden kurallara, görünümlere ve cihaz ayarlarına ulaşabilirsin. Yatay ekranda hamleler sağda, dikey ekranda altta görünür.
 - Android geri tuşu önce açık paneli kapatır, ardından varsa yakınlaştırmayı, seçimi veya tam ekranı kaldırır. Masadayken başka bir işlem yoksa masa menüsünü açar.
+
+## Android bildirimleri
+
+Çevrimiçi hesabına giriş yap. **Cihaz ayarları** içindeki **Telefon bildirimleri** alanında istediğin türleri seç, **Bildirimleri kaydet** düğmesine dokun ve Android iznini ver. Profil ekranında da kısayol bulunur. Tümünü kapatmak için seçimleri kaldırıp kaydet. Ayarlar her telefon için ayrıdır.
+
+- Arkadaşlık isteği ve maç daveti Arkadaşlar ekranına gider. Maç davetinin süresi iki dakikadır. Daveti açtığında son durum sunucuda kontrol edilir.
+- Turnuva başladığında ilk rakibini ve toplam maç sayını tek bildirimde görürsün. Bildirime dokununca fikstür açılır. Turnuvaya katılım davetleri de aynı bildirim kanalını kullanır.
+- Maç oynarken bildirimden başka bir ekrana geçiş, masadan çıkana kadar bekler. Bildirimler daveti kendiliğinden kabul etmez.
+- Teslimat için Google Play Hizmetleri, internet ve geçerli bir hesap oturumu gerekir. Android ayarlarından zorla durdurursan uygulamayı yeniden aç. Hesaptan çıkış bu cihazın kaydını kaldırır.
+- Sunucu bildirim adresini etkin oturumla birlikte özel depoda saklar. Firebase'e alıcının ve gönderenin oyun adları, bildirim metni ve gerekli olduğunda turnuva bilgisi iletilir. Bildirimlerde parola, oturum çerezi veya kart verisi yer almaz.
 
 ## Bağlantı ve yarım kalan maçlar
 
@@ -38,6 +48,8 @@ Ana ekrandan veya masa menüsünden **Cihaz ayarları** bölümünü aç. Seçim
 ## Derleme
 
 Node.js 24 veya üzeri, JDK 21, Android SDK Platform 37.0, Build Tools 36.0.0 ve Platform Tools kullanılır. Android Studio'da `mobil/android` klasörü açılabilir. SDK yolunu `ANDROID_HOME`, JDK yolunu `JAVA_HOME` ile belirt. Bu bilgisayarda `%LOCALAPPDATA%\OtukenBuild` altında bulunan proje araçlarını `apk.cjs` otomatik tanır.
+
+Firebase'de `otuken-yolu-enes-2026` projesindeki `com.eneskaramanoglu.otukenyolu` uygulamasının `google-services.json` dosyasını `mobil/android/app/` altına koy. Bu bilgisayarda hazırdır. Dosya Git'e eklenmez. Sunucu yalnızca Vercel üretim kimliğiyle Google Cloud'dan kısa ömürlü kimlik bilgisi alır. Hizmet hesabı anahtarı gerekmez.
 
 Depo kökünden ilk kurulumda çalıştır.
 

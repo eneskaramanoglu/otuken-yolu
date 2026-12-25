@@ -1,0 +1,45 @@
+// Bellekteki hesap deposu ve sahte FCM ile çalışır. Hiçbir gerçek cihaza göndermez.
+const assert=require('node:assert/strict');
+const {cihaz,db}=require('./hesap');
+const paketler=[];
+process.env.VERCEL_ENV='production';
+process.env.VERCEL_OIDC_TOKEN='deneme';
+let gecersiz=false;
+global.fetch=async(url,opts)=>{
+ const data=JSON.parse(opts.body);
+ if(url.startsWith('https://sts.googleapis.com/'))return Response.json({access_token:'sahte'});
+ if(url.startsWith('https://iamcredentials.googleapis.com/'))return Response.json({accessToken:'sahte',expireTime:new Date(Date.now()+900000).toISOString()});
+ assert(url.startsWith('https://fcm.googleapis.com/'));
+ if(!data.validateOnly)paketler.push(data.message);
+ return gecersiz?Response.json({error:{details:[{errorCode:'UNREGISTERED'}]}},{status:404}):Response.json({name:'test'});
+};
+(async()=>{
+ const a=cihaz('alp'),b=cihaz('bilge'),b2=cihaz('bilge'),c=cihaz('aysu');
+ const parola='deneme-uzun-parola';
+ for(const x of [a,b,c])await x.api('kayit',{id:x.id,parola});
+ await b2.api('giris',{id:'bilge',parola});
+ const adres='z'.repeat(145),adres2='f'.repeat(148);
+ const kayit={adres,istek:true,davet:true,lig:true};
+ const ark=(x,islem,hedef,ek={},durum=200)=>x.api('sosyal',{islem,hedef,...ek},durum);
+ await a.api('bildirim',{...kayit,sahip:'bilge'},401);
+ await b.api('bildirim',{...kayit,adres:'abc'},400);
+ await b.api('bildirim',kayit);await b2.api('bildirim',{adres:adres2,istek:true});
+ assert(!JSON.stringify(await b.api('durum')).includes(adres));
+ const r=await ark(a,'istek','bilge'),no=r.satirlar[0].no;
+ assert.equal(paketler.length,2);assert(paketler.every(p=>p.data.tur==='istek'&&p.data.hedef==='bilge'));
+ await ark(a,'istek','bilge',{},409);assert.equal(paketler.length,2);
+ await ark(b,'kabul','alp',{no});
+ const davet=await ark(a,'davet','bilge',{no,p:'G'});
+ assert.equal(paketler.at(-1).token,adres);assert.equal(paketler.length,3);
+ assert.equal(paketler.at(-1).data.tur,'davet');assert(parseInt(paketler.at(-1).android.ttl)<=120);
+ await ark(a,'davetSil','bilge',{no:davet.satirlar[0].davet.no});
+ const {kod}=await a.api('ligKur',{ad:'Bozkır'});await b.api('katil',{kod});
+ await a.api('basla',{kod});assert.equal(paketler.at(-1).data.lig,kod);
+ assert.equal(paketler.at(-1).data.tur,'lig');assert.equal(paketler.length,4);
+ await ark(a,'macDavet','bilge',{no,kod,i:0});
+ assert.equal(paketler.length,5);assert.equal(paketler.at(-1).data.tur,'davet');
+ await b2.api('cikis');gecersiz=true;
+ await ark(c,'istek','bilge');assert.equal(paketler.length,6);
+ assert(!JSON.stringify(db.get('uyeler/bilge')).includes(adres));
+ console.log('Arkadaşlık, çevrimdışı davet, fikstür, çoklu cihaz, tercih, oturum ve eski FCM adresi kontrolleri geçti.');
+})().catch(e=>{console.error(e);process.exitCode=1});

@@ -14,6 +14,7 @@ public class MainActivity extends BridgeActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         registerPlugin(OtukenCihaz.class);
+        registerPlugin(OtukenBildirim.class);
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
         if (bridge == null) return;

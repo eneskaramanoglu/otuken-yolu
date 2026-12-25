@@ -236,6 +236,14 @@ input{font:500 16px var(--body);min-height:44px;padding:8px 12px;border-radius:6
 <label><input id="titresim" type="checkbox"> Hamle ve savaşlarda</label>
 <label><input id="secim-titresim" type="checkbox"> Kart ve yapı seçerken</label>
 <button class="line" id="dokun-dene" type="button">Titreşimi dene</button><small id="dokun-bilgi" role="status"></small></fieldset>
+<fieldset id="telefon-bildirim" hidden><legend>Telefon bildirimleri</legend>
+<p id="bildirim-bilgi" role="status"></p>
+<label><input type="checkbox" data-push="istek"> Arkadaşlık istekleri</label>
+<label><input type="checkbox" data-push="davet"> Maç davetleri</label>
+<label><input type="checkbox" data-push="lig"> Turnuva eşleşmeleri ve davetleri</label>
+<button id="bildirim-kaydet" class="gold" type="button">Bildirimleri kaydet</button>
+<button id="bildirim-izin" class="line" type="button" hidden>Android bildirim ayarları</button>
+</fieldset>
 <p id="cevrim"></p><button id="yukle" class="gold" hidden>Uygulamayı yükle</button>
 <button class="line" data-kapat>Kapat</button></section></dialog>
 <dialog id="konus-yardim" aria-labelledby="konus-baslik">
@@ -867,6 +875,10 @@ dialog .line{color:var(--kok)}.kp{position:sticky;top:0;float:right}
 #grafik-bilgi{background:#041f28b3;border-left:3px solid #66d5c5;padding:10px 13px;border-radius:6px}
 #grafik-bilgi strong,#dokunsal legend{color:#ffda8a;font-weight:700}
 #grafik-bilgi p,#cihaz-pano #cevrim,#dokun-bilgi{font-size:15px;color:#cbe3e0;line-height:1.3;margin:4px 0 0}
+#telefon-bildirim{display:grid;min-width:0;border:1px solid #dbb67377;border-radius:10px;padding:5px 12px 12px;gap:5px}
+#telefon-bildirim legend{padding-inline:6px;color:#ffda8a;font-weight:bold}
+#bildirim-bilgi{color:#cbe3e0;font-size:15px;line-height:1.3}
+#telefon-bildirim input{flex:none}
 #dokunsal{display:grid;min-width:0;border:1px solid #dbb67377;border-radius:10px;padding:5px 12px 12px}
 #dokunsal legend{padding-inline:6px}
 #dokun-bilgi:empty{display:none}
@@ -5398,6 +5410,7 @@ function bagla(x){
  $('nB').readOnly=!!uye;
  if(uye)$('nB').value=uye.id;
  profilGuncelle();check();wRooms();dostOturumu(eski?.id);
+ if(eski?.id!==uye?.id)telefon?.oturum();
 }
 async function hesapYenile(){
  await hesapIslem;
@@ -5414,6 +5427,7 @@ function hesapPaneli(){
  if(uye){
   const adet=aktarilacak().length,n=bekleyen(uye.id).length;
   return '<div class="ag-satir"><div><small>Çevrimiçi hesap</small><strong>@'+esc(uye.id)+'</strong></div>'+agTus('yenile','Yenile')+agTus('cikis','Çıkış yap')+'</div>'+
+   (telefon?'<button type="button" class="line" data-telefon>Telefon bildirimleri</button>':'')+
    (n?'<p class="soluk">Eşitlenmeyi bekleyen maç işlemi · '+n+'. Tekrar denemek için Yenile düğmesine bas.</p>':'')+
    (adet?'<details class="ag-aktar"><summary>Bu cihazdan maç aktar · '+adet+'</summary><p>“'+esc(misafir.profil.ad)+'” profiline ait maçlar ve rakip adları özel geçmişine kopyalanır. Cihaz kayıtları korunur, genel puan değişmez.</p>'+agTus('aktar','Maçları hesabıma aktar')+'</details>':'');
  }
@@ -5590,7 +5604,7 @@ function fiksturIslemleri(lig,i){
   return sure+(d.benden?dostTus('davetSil',x,'Geri çek'):
    dostTus('katil',x,'Katıl','gold')+dostTus('davetSil',x,'Reddet'));
  }
- const musait=dostBagli&&x.hal==='menu'&&!d&&!dostlar.some(y=>y.davet?.benden);
+ const musait=dostBagli&&(x.hal==='menu'||x.cagri)&&!d&&!dostlar.some(y=>y.davet?.benden);
  const bilgi=d?'Başka davet var':dostBagli?konum[x.hal]:'Bağlantı yok';
  return (musait?dostTus('macDavet',x,'Maça davet et'):'<small>'+bilgi+'</small>')+oyna;
 }
@@ -5646,7 +5660,7 @@ function dostSatiri(x){
  }else if(cikarilacak===ad){
   bilgi='Arkadaşlıktan çıkarılsın mı?';eylem=dostTus('vaz',x,'Vazgeç')+dostTus('cikar',x,'Çıkar','line risk');
  }else{
-  if(hal==='menu'&&dostBagli&&!dostlar.some(y=>y.davet?.benden))eylem=dostTus('davet',x,'Davet et','gold');
+  if((hal==='menu'||x.cagri)&&dostBagli&&!dostlar.some(y=>y.davet?.benden))eylem=dostTus('davet',x,x.cagri?'Telefona davet gönder':'Davet et','gold');
   eylem+=dostTus('sor',x,'<span aria-hidden="true">×</span><span class="okuyucu">@'+esc(ad)+' arkadaşlıktan çıkar</span>','line kucuk');
  }
  return '<article class="dost-kisi'+(d?' cagri':'')+'"><div><b><i class="nokta '+(hal||'')+'"></i>@'+esc(ad)+'</b><small>'+bilgi+'</small></div><div class="dost-tus">'+eylem+'</div></article>';
@@ -6292,6 +6306,95 @@ window.addEventListener('online',()=>{
  if(uzakOda())odaBaglan();
  else if(WEB&&net&&!net.son)wTick();
 });
+
+// Android izni yalnızca kullanıcı telefonda bildirimleri açmayı seçerse istenir.
+const telefon=(()=>{
+ const api=window.Capacitor?.Plugins?.OtukenBildirim;
+ if(!api)return null;
+ const kutu=$('telefon-bildirim'),not=$('bildirim-bilgi'),kaydet=$('bildirim-kaydet'),izin=$('bildirim-izin');
+ const alanlar=[...kutu.querySelectorAll('input[data-push]')];
+ let mesgul=false,son=0,bekleyen=null;
+ kutu.hidden=false;
+ async function goster(){
+  const a=await api.durum(),ben=uye?.id;
+  for(const el of alanlar){
+   el.disabled=!ben;
+   el.checked=!!ben&&a.hesap===ben&&a[el.dataset.push];
+  }
+  izin.hidden=a.izin||!ben;
+  kaydet.disabled=!ben||mesgul;
+  not.textContent=!ben?'Bildirim almak için hesabına giriş yap.':a.hesap===ben&&!a.izin?
+   'Android bildirim izni kapalı.':('Bu cihazda @'+ben+' için almak istediğin bildirimleri seç. Tümünü kapatmak için seçimleri kaldırıp kaydet.');
+ }
+ $('cihaz').addEventListener('click',goster);
+ document.addEventListener('click',e=>{
+  if(!e.target.closest('[data-telefon]'))return;
+  $('cihaz').click();kutu.scrollIntoView({block:'center'});
+ });
+ izin.onclick=()=>api.ayarlar();
+ async function uygula(ben,sec,elle){
+  if(!ben||mesgul)return;
+  mesgul=true;kaydet.disabled=true;
+  const acik=Object.values(sec).some(Boolean);
+  if(elle)not.textContent='Tercihler kaydediliyor…';
+  try{
+   const adres=acik?(await api.etkinlestir()).adres:undefined;
+   if(ben!==uye?.id)return;
+   await istek('bildirim',{adres,...sec,sahip:ben});
+   if(ben!==uye?.id)return;
+   await api.kaydet({hesap:acik?ben:'',...sec});
+   son=Date.now();
+   if(elle){
+    not.textContent=acik?'Seçtiğin bildirimler bu telefonda açık.':'Telefon bildirimleri kapatıldı.';
+    izin.hidden=!acik;
+   }
+  }catch(e){
+   if(elle){
+    izin.hidden=e.code!=='IZIN';
+    not.textContent=e.code==='IZIN'?'Android ayarlarından bildirim izni verip tekrar kaydet.':e.message||'Bağlantını kontrol edip tekrar dene.';
+   }
+  }finally{mesgul=false;kaydet.disabled=!uye}
+ }
+ kaydet.onclick=()=>uygula(uye?.id,Object.fromEntries(alanlar.map(el=>[el.dataset.push,el.checked])),true);
+ async function yenile(){
+  if(!uye||mesgul||document.hidden||!navigator.onLine||Date.now()-son<300000)return;
+  const a=await api.durum();
+  if(!uye||a.hesap!==uye.id)return;
+  const sec=Object.fromEntries(alanlar.map(el=>[el.dataset.push,!!a[el.dataset.push]]));
+  if(!a.izin){
+   await istek('bildirim').catch(()=>{});return;
+  }
+  await uygula(uye.id,sec,false);
+ }
+ async function oturum(){
+  son=0;
+  const a=await api.durum();
+  if(a.hesap&&a.hesap!==uye?.id)await api.kaydet({hesap:''});
+  else await yenile();
+  if(bekleyen&&uye)ac(bekleyen);
+ }
+ async function ac(x){
+  bekleyen=x;
+  await hesapHazir;
+  if(!uye){if(!S)sayfa('profil');return}
+  if(x.hedef!==uye.id){bekleyen=null;return}
+  if(S){duyuru('Bildirimini masadan çıktıktan sonra görebilirsin.');return}
+  bekleyen=null;
+  if($('cihaz-pano').open)$('cihaz-pano').close();
+  if(x.tur==='lig'){
+   seciliLig=/^[A-Z2-9]{10}$/.test(x.lig)?x.lig:'';
+   sayfa('lig');
+   if(seciliLig)defterYenile();
+  }else sayfa('dost');
+ }
+ api.addListener('ac',ac);
+ $('cik').addEventListener('click',()=>{if(bekleyen&&!S)ac(bekleyen)});
+ document.addEventListener('visibilitychange',()=>{
+  if(!document.hidden){yenile();if($('cihaz-pano').open)goster()}
+ });
+ addEventListener('online',yenile);
+ return {oturum};
+})();
 
 /* --- açılış --- */
 $('kyt').innerHTML=Object.keys(SK).map(s=>`<span>${yt(s)} ${SK[s]}, ${SKN[s]}</span>`).join('');

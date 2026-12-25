@@ -13,9 +13,9 @@ android {
     defaultConfig {
         applicationId "com.eneskaramanoglu.otukenyolu"
         minSdkVersion rootProject.ext.minSdkVersion
-        versionCode 3
+        versionCode 4
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionName "0.3.0"
+        versionName "0.4.0"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.

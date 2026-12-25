@@ -76,6 +76,13 @@ const sunucu=http.createServer(async(q,s)=>{
   await t.waitForTimeout(650);const once=await t.evaluate(()=>enerji());await t.waitForTimeout(650);
   assert(Math.abs(await t.evaluate(()=>enerji())-once)<0.00001);
   console.log('V tuşu ve ses kesilmesi geçti');
+  await a.keyboard.down('v');await hal(t,'dinle');
+  await a.context().setOffline(true);await a.keyboard.up('v');await hal(a,'kapali');
+  assert(await a.evaluate(()=>izler.every(i=>i.readyState==='ended')));
+  await a.context().setOffline(false);
+  await Promise.all([a,t].map(p=>hal(p,'hazir')));
+  await sustu(a);await sustu(t);
+  console.log('Ağ kesintisinden sonra sesli sohbet mikrofon kapalı olarak geri geldi.');
   await t.hover('#konus');await t.mouse.down();await hal(a,'dinle');
   await a.waitForFunction(async()=>await enerji()>0.00001);
   await t.mouse.move(1,300);await t.mouse.up();await sustu(t);await hal(a,'hazir');

@@ -1,4 +1,11 @@
 /* Telefonda karar alanının üstünü kapatmadan masayı incele. */
+#donus{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;padding:10px 12px;border-radius:10px;border:1px solid #ddba75;background:#092e35;color:#fff1ce}
+#donus small{display:block;color:#f6cb80;font:bold 11px system-ui;letter-spacing:1px;margin-bottom:4px}
+#donus strong{font-size:16px;overflow-wrap:anywhere}
+#donus #donus-ac,#oyun #cub #baglan-tekrar{min-height:44px;touch-action:manipulation}
+#donus #donus-hata{grid-column:1/-1;color:#ffdfae;font-size:15px}
+#oyun #cub .baglanti{text-align:center;display:grid;justify-items:center;gap:7px}
+#oyun #cub .baglanti p{color:#ffdeb2}
 #geri svg,#masa-menu-ac{display:none}
 #sahne canvas{touch-action:none;-webkit-touch-callout:none}
 #olcek-sifirla{position:absolute;top:7px;right:7px;z-index:5;min-height:40px;padding:5px 12px;font-size:14px;background:#07272eee;color:#ffe3a5;border:1px solid #ca9957;box-shadow:0 2px 9px #0007}

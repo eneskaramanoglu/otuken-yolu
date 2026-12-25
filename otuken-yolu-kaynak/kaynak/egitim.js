@@ -2,7 +2,7 @@
 let bot=null,ders=null,dusun=0;
 function bilgisayar(){
  clearTimeout(dusun);
- if(!bot||!S||S.win||S.turn===bot.insan)return;
+ if(!bot||!S||S.win||S.turn===bot.insan||oyunArada())return;
  const durum=S;
  dusun=setTimeout(()=>{
   if(!bot||S!==durum||S.win||S.turn===bot.insan)return;

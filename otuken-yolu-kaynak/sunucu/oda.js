@@ -139,7 +139,7 @@ async function is(b,q,s){
  }else if(!b||typeof b!=='object'||!b.tok||!kim(b.tok))return{hata:'istek'};
  if(['kur','masa','gir'].includes(b.is)&&typeof b.kod==='string'&&/^[A-Z]{5}$/.test(b.kod)){
   return sira(b.kod,async()=>{
-   const taze=b.is!=='masa'||!!b.komut||(b.hazir||b.rev===1?'hazir':false);
+   const taze=b.is!=='masa'||!!b.komut||b.kontrol===true||(b.hazir||b.rev===1?'hazir':false);
    let d=await oku(b.kod,taze);
    if(d?.bekleyen){await dagit(d);await yayinla(d)}
    if(b.is==='kur'&&uyeMi(b.tok))await sinir(q,'oda',40);

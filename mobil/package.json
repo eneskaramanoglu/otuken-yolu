@@ -1,6 +1,6 @@
 {
   "name": "otuken-yolu-mobil",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "private": true,
   "engines": { "node": ">=24" },
   "scripts": {

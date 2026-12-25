@@ -8,7 +8,7 @@ const ZN={at:'At',kimiz:'Kımız',iz:'Kurt izi',kopuz:'Kopuz',ors:'Örs',uzengi:
 const ART={'1-01':'i-G','1-02':'c-yay','1-03':'i-C','1-04':'i-kale','1-05':'i-H','1-06':'c-iz','1-07':'i-O','1-08':'i-B','1-09':'c-zirh','1-10':'a-SOG','1-11':'c-at','1-12':'a-OGU','1-13':'i-adim','2-01':'i-G','2-02':'c-kilic','2-03':'i-H','2-04':'c-balta','2-05':'i-O','2-06':'i-B','2-07':'c-tuy','2-08':'i-yarmak','2-10':'a-SOG','2-19':'c-at','2-20':'r-KOG','3-01':'c-ipek','3-03':'i-B','3-04':'c-iz','3-08':'i-O','3-09':'a-KAM','3-12':'i-kale','3-13':'r-KOG','3-14':'r-YED','3-15':'r-ALT','3-18':'c-at','3-19':'c-yay','3-20':'c-uzengi','3-21':'i-H','3-22':'c-kilic','3-23':'c-iz'};
 const EF={h:'i-hareket',b:'i-er',p:'i-yarmak'};
 const WEB=!!window.OTUKEN_WEB;let S=null,names={G:'Göktürk',T:'Tabgaç'},sel=null,from=null,hist=[],net=null,me=null,db=null;
-const myTurn=()=>film?false:bot?S?.turn===bot.insan:!net||(S&&S.turn===me&&!net.sending);
+const myTurn=()=>film?false:bot?S?.turn===bot.insan:!net||(S&&S.turn===me&&!net.sending&&(!uzakOda()||net.link&&!net.son&&!oyunArada()));
 /* --- açıklamalar --- */
 function say(c){const n=c.eff;
  if(c.col==='g')return n.includes('/')?`Her tur ${n.split('/').map(x=>SK[x]).join(' ya da ')} yeteneklerinden birini verir.`:`Kalıcı olarak ${n.length} ${SK[n[0]]} verir.`;
@@ -65,6 +65,14 @@ const sec=(h,s,x)=>`<div class="bl2"><h3>${h}${s?` <small>${s}</small>`:''}</h3>
 function drawBar(){
  const b=$('cub');
  if(film){izleyici(b);return}
+ if(uzakOda()&&(!net.link||net.son)){
+  if(net.wait&&!net.son){odaHazir();return}
+  b.innerHTML='<div class="baglanti" role="status"><h2>'+esc(net.son?net.err:'Bağlantı bekleniyor…')+'</h2>'+
+   (net.son?'<button class="line" data-ana>Menüye dön</button>':'<p>'+(net.islem?'Son işlemin sunucuda kontrol edilecek.':'Masa otomatik olarak güncellenecek.')+'</p><button class="line" id="baglan-tekrar">Şimdi bağlan</button>')+'</div>';
+  if(net.son)b.querySelector('[data-ana]').onclick=()=>$('cik').click();
+  else $('baglan-tekrar').onclick=()=>odaBaglan(true);
+  return;
+ }
  drawBar0();
  if(ders)dersPaneli(b);
  else if(!plan&&!S.win&&!S.q.length&&!(net&&(net.wait||net.err)))b.insertAdjacentHTML('afterbegin',rehber.tehdit(S));
@@ -224,9 +232,10 @@ function see(){if(d3())return;const t=S.q[0];if(!t||!myTurn()||!['put','kill','r
 function save(){
  if(ders||film)return;
  if(net)return push();
+ if(S.win)donusSil();
  if(gunluk?.eslesme&&S.win)return;
  const anahtar=gunluk?.eslesme?'fikstur-'+gunluk.eslesme:bot?'bot':'yerel';
- sakla((uye?uye.id+':':'')+anahtar,{S,names,bot,gunluk});
+ if(sakla((uye?uye.id+':':'')+anahtar,{S,names,bot,gunluk})&&!S.win)donusYaz({anahtar,id:gunluk.id});
 }
 function local(n,s,r=null,d=null,eski=null,eslesme=null){izle(null);bot=r;ders=d;net=null;me=bot?.insan||null;$('oyun').classList.toggle('egitim',!!ders);names=n;S=s||newGame();baslangic(eski,eslesme,!!s);hist=[];sel=from=null;shown=false;draw();save();scrollTo(0,0)}
 const dec=c=>{from=null;go({t:'sec',k:c})};
@@ -271,10 +280,10 @@ document.addEventListener('keydown',e=>{
  if(e.key==='Escape'&&odak()&&!document.querySelector('dialog[open]'))tamKapat();
 });
 tamDurum();
-$('cik').onclick=()=>{panoKapat();izle(null);gunluk=biten=null;bot=ders=null;clearTimeout(dusun);$('oyun').classList.remove('egitim');cihaz.durum(false);$('ezgi').dispatchEvent(new CustomEvent('masa',{detail:{ch:0,olay:{}}}));sohbet.oda(null);tamKapat();if(net&&net.off)net.off();net=null;S=null;$('oyun').hidden=true;$('giris').hidden=false;check();stage();filmKapat();dostHaliniBildir()};
+$('cik').onclick=()=>{if(!film&&!ders)donusSil();panoKapat();izle(null);gunluk=biten=null;bot=ders=null;clearTimeout(dusun);$('oyun').classList.remove('egitim');cihaz.durum(false);$('ezgi').dispatchEvent(new CustomEvent('masa',{detail:{ch:0,olay:{}}}));sohbet.oda(null);tamKapat();if(net&&net.off)net.off();net=null;S=null;$('oyun').hidden=true;$('giris').hidden=false;check();stage();filmKapat();dostHaliniBildir()};
 $('basla').onclick=()=>local({G:$('nG').value.trim()||'Göktürk',T:$('nT').value.trim()||'Tabgaç'});
 const stored=(tek=false)=>{try{const x=JSON.parse(localStorage.getItem(cihazAnahtari(tek?'bot':'yerel')));return x&&(!tek||x.bot)&&x.S&&x.S.v===1&&!x.S.win?x:null}catch(e){return null}};
-const check=()=>{$('devam').hidden=!stored();$('tek-devam').hidden=!stored(true)};$('devam').onclick=()=>{const x=stored();x&&local(x.names,x.S,null,null,x.gunluk)};
+const check=()=>{$('devam').hidden=!stored();$('tek-devam').hidden=!stored(true);donusGoster()};$('devam').onclick=()=>{const x=stored();x&&local(x.names,x.S,null,null,x.gunluk)};
 const tab=u=>{
  for(const [id,p,v] of [['s1','yerel',false],['s2','uzak',true],['s3','tek','tek']]){
   $(id).setAttribute('aria-selected',u===v);$(p).hidden=u!==v;
@@ -312,14 +321,14 @@ async function push(){if(WEB)return wPush();if(net.busy){queue=true;return}net.b
 function rematch(){if(uzakOda())return teklifAc();S=newGame();shown=false;hist=[];sel=from=null;draw();push()}
 /* --- web sürümü: odalar sitenin kendi sunucusunda --- */
 let wt=0;const wList=()=>{if(uye)return {};try{return JSON.parse(localStorage.getItem('otuken-odalar'))||{}}catch(e){return{}}},wDm=d=>d.rev+'.'+d.t;
-function wSave(){if(uye){if(!doc.turnuva)uye.odalar=[doc.code,...uye.odalar.filter(k=>k!==doc.code)].slice(0,12);return}try{const l=wList();l[doc.code]={d:doc,p:me,t:Date.now()};for(const k of Object.keys(l).sort((a,b)=>l[b].t-l[a].t).slice(6))delete l[k];localStorage.setItem('otuken-odalar',JSON.stringify(l))}catch(e){}}
+function wSave(){if(doc.v3)odaHatirla();if(uye){if(!doc.turnuva)uye.odalar=[doc.code,...uye.odalar.filter(k=>k!==doc.code)].slice(0,12);return}try{const l=wList();l[doc.code]={d:doc,p:me,t:Date.now()};for(const k of Object.keys(l).sort((a,b)=>l[b].t-l[a].t).slice(6))delete l[k];localStorage.setItem('otuken-odalar',JSON.stringify(l))}catch(e){}}
 function wRooms(){
  if(uye){
   $('odalar').innerHTML=uye.odalar.length?'<p><b>Son odaların</b></p>'+uye.odalar.map(k=>'<div class="oda"><b>'+esc(k)+'</b><button class="line" data-oda="'+esc(k)+'">Odaya dön</button></div>').join(''):'';
   return;
  }
  const l=Object.values(wList()).filter(r=>okD(r.d)&&(!r.d.S.win||r.d.v3&&r.d.teklif)).sort((a,b)=>b.t-a.t);$('odalar').innerHTML=l.length?'<p><b>Yarım kalan oyunların</b></p>'+l.map(r=>`<div class="oda"><span><b>${esc(r.d.code)}</b> ${esc(r.d.names[opp(r.p==='G'?'G':'T')])}</span><button class="line" data-oda="${esc(r.d.code)}">Devam et</button></div>`).join(''):''}
-async function wApi(o){const r=await fetch('api/oda',{method:'POST',headers:{'content-type':'application/json','x-otuken':'1'},body:JSON.stringify({...o,tok}),signal:AbortSignal.timeout(10000)});if(!r.ok)throw Error('oda '+r.status);return r.json()}
+async function wApi(o,secenek={}){const r=await fetch('api/oda',{method:'POST',headers:{'content-type':'application/json','x-otuken':'1'},body:JSON.stringify({...o,tok}),signal:AbortSignal.timeout(10000),...secenek});if(!r.ok)throw Object.assign(Error('oda '+r.status),{durum:r.status});return r.json()}
 const sohbet=sesliSohbet(wApi,istek);
 $('menu-konus').onclick=()=>$('konus-yardim').showModal();
 $('konus-odalar').onclick=()=>{
@@ -328,7 +337,7 @@ $('konus-odalar').onclick=()=>{
  $('nB').focus();
 };
 function wLink(v){if(net&&net.link!==v){net.link=v;if(S)draw()}}
-function wEnter(d,p,kir){izle(null);gunluk=null;biten=null;me=p;hist=[];sel=from=null;shown=false;doc=d;names={...d.names};S=doc.S;net={code:d.code,wait:!d.seats.G||!d.seats.T,err:null,link:true,kir,hata:0,dl:0,off:()=>clearTimeout(wt)};if(d.v3)odaBaslat();wSave();draw();scrollTo(0,0);wTick()}
+function wEnter(d,p,kir){if(S)return;izle(null);gunluk=null;biten=null;me=p;hist=[];sel=from=null;shown=false;doc=d;names={...d.names};S=doc.S;net={code:d.code,wait:!d.seats.G||!d.seats.T,err:null,link:true,kir,hata:0,dl:0,off:()=>clearTimeout(wt)};if(d.v3)odaBaslat();wSave();draw();scrollTo(0,0);wTick()}
 function wTake(d){if(!okD(d)||d.code!==doc.code||d.rev<doc.rev||wDm(d)===wDm(doc))return;doc=copy(d);names={...doc.names};S=doc.S;hist=[];net.wait=!doc.seats.G||!doc.seats.T;net.kir=false;sel=from=null;wSave();draw()}
 async function wTick(){clearTimeout(wt);const N=net;if(!N)return;if(doc.v3)return odaYokla(N);if(N.mes){N.tek=true;return}N.mes=true;N.tek=false;const dm=wDm(doc),k=N.kir;let a=null;try{a=await wApi(k?{is:'koy',d:doc}:{is:'bak',kod:N.code,dm})}catch(e){}N.mes=false;if(net!==N)return;
  let ms;if(!a){ms=3000;if(++N.hata>1)wLink(false)}else{N.hata=0;if(a.dolu&&++N.dl<5)N.kir=true;else if(a.dolu){N.err='Bu oda artık başka iki oyuncuya ait. Yeni bir oda kurun.';N.son=true;draw();return}else N.dl=0;if(a.ok&&k&&wDm(doc)===dm)N.kir=false;if(a.yok||a.eski)N.kir=true;if(a.d&&a.d.rev>=doc.rev)wTake(a.d);wLink(true);ms=a.dolu?900:N.kir?250:N.wait||S.win?2000:myTurn()?4000:1200;if(document.hidden&&!N.kir)ms=Math.max(ms,N.wait?3000:15000)}
@@ -336,10 +345,10 @@ async function wTick(){clearTimeout(wt);const N=net;if(!N)return;if(doc.v3)retur
 function wYeni(p){const code=Array.from({length:5},()=>'ABCDEFGHJKLMNPRSTUVYZ'[Math.random()*21|0]).join(''),d={code,t:Date.now(),rev:1,seats:{G:null,T:null},names:{G:'Göktürk',T:'Tabgaç'},S:newGame()};d.seats[p]=tok;d.names[p]=myName();return d}
 async function wHost(p){await hesapHazir;if(wHost.m)return;wHost.m=1;msg('Oda kuruluyor…');const d=wYeni(p);try{const a=await wApi({is:'kur',p,kod:d.code,ad:myName()});if(a.eskiSurum){const y=await wApi({is:'koy',d});if(!y.ok)throw Error();a.d=d}if(!okD(a.d))throw Error();wEnter(a.d,p,false);wRooms()}catch(e){msg('Oda kurulamadı. İnternetini kontrol edip yeniden dene.',1)}wHost.m=0}
 async function wJoin(code){await hesapHazir;code=code.trim().toUpperCase();if(!/^[A-Z]{5}$/.test(code))return msg('Oda kodu 5 harftir.',1);if(wList()[code])return wResume(code);msg('Odaya bağlanılıyor…');let a;try{for(let i=0;i<3;i++){a=await wApi({is:'gir',kod:code,ad:myName()});if(!a.yok)break;await new Promise(r=>setTimeout(r,700))}}catch(e){return msg('Bağlantı kurulamadı. İnternetini kontrol edip yeniden dene.',1)}if(a.dolu)return msg('Bu odada iki oyuncu var.',1);if(!a.d||!okD(a.d))return msg('Oda bulunamadı. Kodu kontrol et.',1);if(!net){wEnter(a.d,a.d.seats.G===tok?'G':'T',false);wRooms()}}
-function wResume(code){if(uye)return wJoin(code);const r=wList()[code];if(r&&okD(r.d)&&(r.p==='G'||r.p==='T')){wEnter(copy(r.d),r.p,false);if(uzakOda()&&doc.bas)net.ozet=true}}
+function wResume(code){const r=wList()[code];if(uye||r?.d?.v3)return odaKurtar({kod:code},t=>msg(t,1));if(r&&okD(r.d)&&(r.p==='G'||r.p==='T')){wEnter(copy(r.d),r.p,false);if(uzakOda()&&doc.bas)net.ozet=true}}
 function wPush(){doc={...doc,t:Date.now(),rev:doc.rev+1,S:copy(S)};net.kir=true;wSave();wTick()}
 function davet(){const u=location.origin+location.pathname+'?oda='+net.code,o=$('dvt');if(navigator.share&&matchMedia('(pointer:coarse)').matches)navigator.share({title:'Ötüken Yolu',text:'Ötüken Yolu oynayalım. Oda: '+net.code,url:u}).catch(()=>{});else if(navigator.clipboard)navigator.clipboard.writeText(u).then(()=>{o.textContent='Bağlantı kopyalandı: '+u},()=>{o.textContent=u});else o.textContent=u}
-if(WEB){$('katil').hidden=false;$('katilB').onclick=()=>wJoin($('kod').value);$('kod').onkeydown=e=>{if(e.key==='Enter')wJoin($('kod').value)};const k=new URLSearchParams(location.search).get('oda');if(k){tab(true);$('kod').value=k.slice(0,5).toUpperCase()}addEventListener('visibilitychange',()=>{if(net&&!net.son&&(!document.hidden||uzakOda()))wTick()});addEventListener('online',()=>{if(net&&!net.son)wTick()})}
+if(WEB){$('katil').hidden=false;$('katilB').onclick=()=>wJoin($('kod').value);$('kod').onkeydown=e=>{if(e.key==='Enter')wJoin($('kod').value)};const k=new URLSearchParams(location.search).get('oda');if(k){tab(true);$('kod').value=k.slice(0,5).toUpperCase()}}
 /* MASA EKLERİ */
 /* --- açılış --- */
 $('kyt').innerHTML=Object.keys(SK).map(s=>`<span>${yt(s)} ${SK[s]}, ${SKN[s]}</span>`).join('');

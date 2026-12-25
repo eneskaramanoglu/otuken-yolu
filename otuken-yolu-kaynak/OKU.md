@@ -75,10 +75,13 @@ Yayın için tüm siteyi oluşturmak üzere aşağıdaki komutları çalıştır
     npm run test:oda
     npm run test:dokunma
     npm run test:performans
+    npm run test:kurtarma
 
 `test:dokunma` dikey ve yatay ekranlarda kart incelemeyi, 3B masada yakınlaştırıp kaydırmayı ve geri dönüşü denetler.
 
 `test:performans` üç grafik profilinde bekleme çizimlerini sayar. Kart geçişindeki ara konumları, sabit masa boyutunu ve titreşim tercihlerini kontrol eder. Fiziksel pil tüketimini ölçmez.
+
+`test:kurtarma` yerel sunucuda iki tarayıcıyla kaybolan istek ve yanıtları, arka plana geçişi, sayfa yeniden açıldığında maçın kurtarılmasını ve bilgisayar rakibinin duraklamasını sınar. `test:ses` yapay mikrofonla bağlantı kesildikten sonra mikrofonun kapalı kaldığını da kontrol eder.
 
 Kart listesini değiştirirsen `npm test` orijinal listeyle uyuşmadığını söyler. Değişiklik bilinçliyse `veri/kartlar.json` dosyasını da güncelle.
 

@@ -12,6 +12,8 @@ async function api(tok,b){
  const x=await api(G,{is:'kur',ad:'Alp',p:'G'});
  assert(x.d.v3);
  const anahtar=[...h.keys()].find(k=>h.get(k)?.code===kod),ilk=h.get(anahtar);
+ assert((await api(T,{rev:0,mac:0,kontrol:true})).dolu);
+ assert.equal(h.get(anahtar).seats.T,null);
  const {d}=await api(T,{is:'gir',ad:'Tuğ'});
  const katildi=h.get(anahtar);
  h.set(anahtar,ilk);

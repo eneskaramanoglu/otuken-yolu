@@ -64,37 +64,43 @@ function odaHazir(){
  }
  const kalan=Math.max(0,Math.ceil((doc.bas-Date.now()-(net.fark||0))/1000));
  $('hazirim').textContent=doc.bas?'Başlıyor · '+kalan:net.hazir?'Hazırım ✓ · Vazgeç':'Hazırım';
- $('hazirim').disabled=!!doc.bas||!!net.son;
+ $('hazirim').disabled=!!doc.bas||!!net.son||!net.link;
  $('oda-mesaj').textContent=net.son?'Oda artık kullanılamıyor.':!net.link?'Yeniden bağlanılıyor…':doc.bas?'İki oyuncu da hazır.':!doc.seats[opp(me)]?'Oda kodunu veya bağlantıyı arkadaşına gönder.':'İkiniz de hazır olduğunuzda oyun başlayacak.';
 }
 function odaGorunumu(){
  const varMi=uzakOda(),bekle=varMi&&net.wait;
  $('oyun').classList.toggle('lobide',!!bekle);$('bag').hidden=!varMi||bekle;
  if(!varMi)return;
- const durum=!net.link?'Bağlantı yok':net.r?.ara?'Ayrıldı':net.r&&Date.now()+net.fark-net.r.t<15000?'Çevrimiçi':'Bekleniyor';
+ const durum=!net.link?'Bağlantı yok':net.r?.ara?'Arka planda':net.r&&Date.now()+net.fark-net.r.t<15000?'Çevrimiçi':'Bağlantı bekleniyor';
  $('bag').textContent=durum;$('bag').classList.toggle('var',durum==='Çevrimiçi');
  if(bekle)odaHazir();
+ // Saniye sayacı yalnızca iki oyuncu da hazır olduğunda gerekir.
+ if(!bekle||!doc.bas||oyunArada()||!net.link||net.son){sayaciDurdur();return}
+ if(sayac)return;
+ const n=net;
+ sayac=setInterval(()=>{
+  if(n!==net||oyunArada()||!n.link||n.son||!n.wait)return sayaciDurdur();
+  if(Date.now()+n.fark>=doc.bas){sayaciDurdur();n.wait=false;draw()}
+  else odaHazir();
+ },220);
 }
+function sayaciDurdur(){clearInterval(sayac);sayac=0}
 function odaSifirla(){
- clearInterval(sayac);clearTimeout(wt);$('oyun').classList.remove('lobide');
+ odaDurdur(net);
+ $('oyun').classList.remove('lobide');
  $('bag').hidden=true;$('duyuru').hidden=true;
  for(const id of ['ifadeler','rovans'])$(id).close();
 }
 function odaBaslat(){
  $('cub').querySelector('.hazirlik')?.remove();
  const n=net;
- n.fark=0;n.hazir=false;n.r=null;
+ n.fark=0;n.hazir=false;n.r=null;n.yok=0;
  n.wait=!doc.bas||doc.bas>Date.now();n.off=odaSifirla;
- clearInterval(sayac);
- sayac=setInterval(()=>{
-  if(n!==net)return;
-  if(n.wait&&doc.bas&&Date.now()+n.fark>=doc.bas){n.wait=false;draw()}
-  else if(n.wait&&doc.bas)odaHazir();
- },220);
+ sayaciDurdur();
 }
 function odaKomut(komut,ek={}){
- if(!uzakOda()||net.islem||net.son)return;
- net.islem={komut,...ek,rev:doc.rev};net.sending=true;
+ if(!uzakOda()||net.islem||net.son||!net.link||oyunArada())return;
+ net.islem={komut,...ek,rev:doc.rev,mac:doc.mac};net.sending=true;odaHatirla();
  if(komut==='hamle')$('cub').innerHTML='<h2>Hamle gönderiliyor…</h2>';
  wTick();
 }
@@ -110,36 +116,62 @@ $('rovans').onclick=e=>{
  if(k==='ayni'||k==='degis')odaKomut('teklif',{degis:k==='degis'});
  else odaKomut(k);
 };
+function odaBitti(N,mesaj){
+ N.son=true;N.err=mesaj;N.link=false;N.islem=null;N.sending=false;
+ sayaciDurdur();$('rovans').close();
+ if(mesaj==='Oda süresi doldu.')donusSil();
+ draw();
+}
 async function odaYokla(N){
+ if(N.son||oyunArada())return;
+ if(!navigator.onLine){N.kontrol=true;wLink(false);return}
  if(N.mes){N.tek=true;return}
  N.mes=true;N.tek=false;
- const islem=N.islem,hazir=N.hazir,soz=N.soz;
- N.soz=null;N.degisti=false;
- let a=null;
- try{a=await wApi({is:'masa',kod:N.code,mac:doc.mac,rev:doc.rev,ara:document.hidden,soz,hazir,...islem})}catch{}
- if(net!==N)return;
- N.mes=false;
- if(a?.dolu&&++N.dl<6)a={eski:1};
- if(!a||a.eski||a.yok){
-  if(soz&&!N.soz)N.soz=soz;
-  if(++N.hata>(a?.eski?6:1))wLink(false);
-  if(N.hata>=6&&a?.yok){N.err='Oda süresi doldu.';N.son=true;draw();return}
- }else if(a.dolu){N.son=true;N.err='Bu oda başka bir oyuncuya ait.';draw();return}
- else{
-  N.hata=0;N.dl=0;const kesildi=!N.link;
-  N.fark=a.simdi-Date.now();N.r=a.r;
-  if(islem===N.islem&&islem){N.sending=false;N.islem=null}
-  if(a.d&&okD(a.d)&&a.d.rev>doc.rev){
-   const yeni=a.d.mac!==doc.mac;
-   if(yeni){biten=null;defter.close();$('son').close();$('rovans').close();shown=false;izle(null);N.r=null;N.hazir=false}
-   doc=a.d;S=doc.S;me=doc.seats.G===tok?'G':'T';names={...doc.names};sel=from=null;hist=[];
-   N.wait=!doc.bas||doc.bas>a.simdi;
-   wSave();draw();if(!N.wait&&myTurn())see();
-   if(S.win&&doc.teklif){$('son').close();teklifAc()}
-   if(!doc.teklif)$('rovans').close();
-  }else if(islem){draw();if(a.red)duyuru('Hamle uygulanamadı. Masayı tekrar kontrol et.')}
-  wLink(true);odaGorunumu();isaretAl(a.r);
-  if(kesildi||N.ozet){N.ozet=false;duyuru('Yeniden bağlandın · '+S.log.slice(-2).map(x=>x[1]).join(' · '))};
+ const kontrol=N.kontrol,islem=kontrol?null:N.islem,hazir=N.hazir,soz=kontrol?null:N.soz;
+ if(!kontrol){N.soz=null;N.degisti=false}
+ const istek=N.istek=new AbortController();
+ const zaman=setTimeout(()=>istek.abort(),9000);
+ let a=null,durum;
+ try{
+  a=await wApi({is:'masa',kod:N.code,mac:doc.mac,rev:doc.rev,ara:false,
+   ...(kontrol?{kontrol:true}:{soz,hazir,...islem})},{signal:istek.signal});
+ }catch(e){durum=e.durum}finally{clearTimeout(zaman)}
+ if(net!==N||N.istek!==istek)return;
+ N.istek=null;N.mes=false;
+ if(durum===401||durum===403)return odaBitti(N,'Oturumunu yenilemek için hesabına tekrar giriş yap.');
+ if(!a?.dolu)N.dl=0;
+ if(a?.dolu&&++N.dl>=5)return odaBitti(N,'Bu oda başka bir oyuncuya ait.');
+ if(a?.yok&&++N.yok>=5)return odaBitti(N,'Oda süresi doldu.');
+ if(!a?.yok)N.yok=0;
+ if(!a||a.eski||a.yok||a.dolu||!Number.isFinite(a.simdi)||a.d&&(!okD(a.d)||a.d.code!==N.code||a.d.rev<doc.rev)){
+  N.kontrol=true;N.hata++;sohbet.birak();wLink(false);
+  const ms=Math.min(15000,1000*2**Math.min(4,N.hata-1));
+  wt=setTimeout(wTick,ms);return;
  }
- wt=setTimeout(wTick,N.tek?0:!a?2400:a.eski?420:document.hidden?12000:N.wait||S.win?940:myTurn()?2450:1100);
+ const kesildi=!N.link;
+ N.link=true;N.kontrol=false;N.hata=N.dl=0;
+ N.fark=a.simdi-Date.now();N.r=a.r;
+ const degisti=a.d&&a.d.rev>doc.rev;
+ // Yanıt kaybolduysa önce sadece oku. Aynı sürüm duruyorsa bekleyen
+ // komutu kendi sürümüyle tekrar gönder. Yeni sürüme asla taşıma.
+ if(N.islem&&(islem===N.islem||degisti)){
+  N.sending=false;N.islem=null;
+ }
+ if(degisti){
+  const yeni=a.d.mac!==doc.mac;
+  if(yeni){biten=null;defter.close();$('son').close();$('rovans').close();shown=false;izle(null);N.r=null;N.hazir=false}
+  doc=a.d;S=doc.S;me=doc.seats.G===tok?'G':'T';names={...doc.names};sel=from=null;hist=[];
+  N.wait=!doc.bas||doc.bas>a.simdi;
+  wSave();draw();if(!N.wait&&myTurn())see();
+  if(S.win&&doc.teklif){$('son').close();teklifAc()}
+  if(!doc.teklif)$('rovans').close();
+ }else if(islem||kesildi){
+  if(islem)odaHatirla();
+  draw();if(a.red)duyuru('Hamle uygulanamadı. Masayı tekrar kontrol et.');
+ }
+ odaGorunumu();isaretAl(a.r);
+ if(kesildi||N.ozet){
+  N.ozet=false;duyuru(N.islem?'Bağlantı kuruldu. İşlem tamamlanıyor…':'Yeniden bağlandın · '+S.log.slice(-2).map(x=>x[1]).join(' · '));
+ }
+ wt=setTimeout(wTick,N.tek||N.islem||kontrol&&N.wait?0:N.wait||S.win?940:myTurn()?2450:1100);
 }

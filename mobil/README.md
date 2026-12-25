@@ -1,10 +1,10 @@
-# Ötüken Yolu · Android 0.3.0
+# Ötüken Yolu · Android 0.4.0
 
 Bu paket telefonda denemek içindir. Android 8.0 veya üzerini ve güncel bir Android System WebView sürümünü kullan. Üç boyutlu masa için cihazın WebGL 2 desteği gerekir. Sade masa da uygulamada bulunur.
 
 ## Telefona kurulum
 
-1. `cikti/Otuken-Yolu-0.3.0-debug.apk` dosyasını telefona kopyala ve Dosyalar uygulamasında aç.
+1. `cikti/Otuken-Yolu-0.4.0-debug.apk` dosyasını telefona kopyala ve Dosyalar uygulamasında aç.
 2. Android izin isterse yalnız kurulumda kullandığın uygulamaya bu kaynaktan yükleme izni ver. Kurulumdan sonra izni kapatabilirsin.
 3. Ötüken Yolu'nu aç. Aynı ekranda veya bilgisayara karşı çevrimdışı oynayabilirsin. Çevrimiçi özellikler için internete bağlan ve hesabınla giriş yap. Mikrofon iznini sesli sohbeti açarken verebilirsin.
 
@@ -16,6 +16,14 @@ Tarayıcıdaki yerel kayıtlar ve oturum telefondaki uygulamaya otomatik aktarı
 - 3B masada iki parmağını açarak 3 kata kadar yakınlaştır. Yakınlaşınca tek parmakla kaydır. **Sıfırla** ile ilk görünüme dön.
 - Üstteki masa menüsünden kurallara, görünümlere ve cihaz ayarlarına ulaşabilirsin. Yatay ekranda hamleler sağda, dikey ekranda altta görünür.
 - Android geri tuşu önce açık paneli kapatır, ardından varsa yakınlaştırmayı, seçimi veya tam ekranı kaldırır. Masadayken başka bir işlem yoksa masa menüsünü açar.
+
+## Bağlantı ve yarım kalan maçlar
+
+- Uygulama kapanırsa ana menüde **Maça dön** ile son yarım kalan maçı aç. Bilerek masadan çıktığında bu kısayol kaldırılır. Kayıtlı maçlara mevcut devam düğmelerinden veya oda listesinden de ulaşabilirsin.
+- Yerel maçlar cihazda, çevrimiçi maçlar sunucuda tutulur. Hesapla açtığın kayıtlar için aynı hesaba giriş yap. Misafir odasına dönebilmek için uygulamanın verilerini koru.
+- Bağlantı kesilince çevrimiçi masada yeni hamle alınmaz. Bağlantı geri geldiğinde sunucu kontrol edilir. Beklemek istemezsen **Şimdi bağlan** düğmesine dokun. Uygulama tamamen kapandıysa kaydedilmemiş bir hamleyi yeniden seçmen gerekebilir.
+- Arka planda bilgisayar rakibi ve oda sorguları duraklar. Çevrimiçi rakip kendi sırasında oynamaya devam edebilir. Dönüşte geçerli masa sunucudan kontrol edilir.
+- Mikrofon arka plana geçerken kapanır. Bağlantısı kopan sesli sohbet geri geldiğinde konuşmak için mikrofonu kendin aç. Uygulama tamamen kapanmışsa sesli sohbete yeniden katıl.
 
 ## Grafikler ve titreşim
 

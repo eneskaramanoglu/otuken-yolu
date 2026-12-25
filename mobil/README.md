@@ -1,10 +1,10 @@
-# Ötüken Yolu · Android 0.2.0
+# Ötüken Yolu · Android 0.3.0
 
 Bu paket telefonda denemek içindir. Android 8.0 veya üzerini ve güncel bir Android System WebView sürümünü kullan. Üç boyutlu masa için cihazın WebGL 2 desteği gerekir. Sade masa da uygulamada bulunur.
 
 ## Telefona kurulum
 
-1. `cikti/Otuken-Yolu-0.2.0-debug.apk` dosyasını telefona kopyala ve Dosyalar uygulamasında aç.
+1. `cikti/Otuken-Yolu-0.3.0-debug.apk` dosyasını telefona kopyala ve Dosyalar uygulamasında aç.
 2. Android izin isterse yalnız kurulumda kullandığın uygulamaya bu kaynaktan yükleme izni ver. Kurulumdan sonra izni kapatabilirsin.
 3. Ötüken Yolu'nu aç. Aynı ekranda veya bilgisayara karşı çevrimdışı oynayabilirsin. Çevrimiçi özellikler için internete bağlan ve hesabınla giriş yap. Mikrofon iznini sesli sohbeti açarken verebilirsin.
 
@@ -16,6 +16,16 @@ Tarayıcıdaki yerel kayıtlar ve oturum telefondaki uygulamaya otomatik aktarı
 - 3B masada iki parmağını açarak 3 kata kadar yakınlaştır. Yakınlaşınca tek parmakla kaydır. **Sıfırla** ile ilk görünüme dön.
 - Üstteki masa menüsünden kurallara, görünümlere ve cihaz ayarlarına ulaşabilirsin. Yatay ekranda hamleler sağda, dikey ekranda altta görünür.
 - Android geri tuşu önce açık paneli kapatır, ardından varsa yakınlaştırmayı, seçimi veya tam ekranı kaldırır. Masadayken başka bir işlem yoksa masa menüsünü açar.
+
+## Grafikler ve titreşim
+
+Ana ekrandan veya masa menüsünden **Cihaz ayarları** bölümünü aç. Seçimler bu cihazda saklanır.
+
+- **Otomatik** donanıma göre bir profil seçer. Telefonda başlangıç profili Dengeli, sınırlı donanımda Pil tasarrufu olur.
+- **Pil tasarrufu** 3B çizimi en fazla 30 kare/sn ile sınırlar. Gölge hesapları ve durağan sahnedeki ortam hareketleri kapanır. Dokunmatik ekranda kart büyütülürken kartın yüzü ayrı bir katmanda hareket eder.
+- **Dengeli** ve **Yüksek** hareketlerde 60 kare/sn hedefler. Yüksek daha ayrıntılı gölgeler ve daha yüksek çözünürlük kullanır. Gerçek hız cihaza göre değişir.
+- Android güç tasarrufu açıkken veya Android 10 ve üzeri cihazlarda sistem en az orta düzey ısınma bildirdiğinde geçici olarak Pil tasarrufu kullanılır. Bu sırada ekranı açık tutma isteği bırakılır. Koşullar normale dönünce önceki tercihler uygulanır.
+- Hamle ve savaş titreşimlerini kart ve yapı seçimlerinden bağımsız açabilirsin. **Titreşimi dene** ayarları değiştirmeden bir deneme yapar. Android sistemindeki dokunsal geri bildirim ayarları geçerlidir.
 
 ## Derleme
 

@@ -30,9 +30,13 @@
 <section id="defter-ic"></section></dialog>
 <dialog class="yeni-pano" id="ilk"><section><small>Uygulamalı eğitim · 10 adım</small><h2>Yıl 682</h2><p>Göktürkler kurt başlı altın tuğu kaçırdı. Tabgaç atlılarına komuta ederek ulağı yakalamaya çalış.</p><p>Her adım ayrı bir alıştırma. Kayıtlı maçların korunur.</p><div class="dg"><button class="gold" id="ders-basla">Eğitime başla</button><button class="line" data-kapat>Kapat</button></div></section></dialog>
 <dialog class="yeni-pano" id="cihaz-pano"><section><h2>Cihaz ayarları</h2>
-<label>3B grafik kalitesi<select id="kalite"><option value="oto">Otomatik</option><option value="dusuk">Düşük</option><option value="orta">Orta</option><option value="yuksek">Yüksek</option></select></label>
+<label>3B grafikler<select id="kalite" aria-describedby="grafik-bilgi"><option value="oto">Otomatik</option><option value="dusuk">Pil tasarrufu</option><option value="orta">Dengeli</option><option value="yuksek">Yüksek</option></select></label>
+<div id="grafik-bilgi" role="status"><strong id="grafik-mod"></strong><p id="grafik-aciklama"></p></div>
 <label><input id="uyan" type="checkbox"> Oyun sırasında ekranı açık tut</label>
-<label><input id="titresim" type="checkbox"> Hamlelerde titreşim</label>
+<fieldset id="dokunsal"><legend>Dokunsal geri bildirim</legend>
+<label><input id="titresim" type="checkbox"> Hamle ve savaşlarda</label>
+<label><input id="secim-titresim" type="checkbox"> Kart ve yapı seçerken</label>
+<button class="line" id="dokun-dene" type="button">Titreşimi dene</button><small id="dokun-bilgi" role="status"></small></fieldset>
 <p id="cevrim"></p><button id="yukle" class="gold" hidden>Uygulamayı yükle</button>
 <button class="line" data-kapat>Kapat</button></section></dialog>
 <dialog id="konus-yardim" aria-labelledby="konus-baslik">

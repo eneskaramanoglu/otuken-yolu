@@ -73,5 +73,5 @@ function savasSahnesi({T,M,gM,reg,cam,motion,calm,wake,gallop}){
   cam.lookAt(bakis);cam.updateMatrixWorld();
   wake();
  }
- return {basla,ilerle,bitir};
+ return {basla,ilerle,bitir,get aktif(){return sahne!==null}};
 }

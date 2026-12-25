@@ -129,9 +129,10 @@
  .d3 .ust button{padding-inline:3px;font-size:12px}
  .d3 .ust .gz button{padding-inline:3px;font-size:12px}
 }
-@media(max-width:720px) and (orientation:portrait){
- #oyun.d3:has(#cub [data-a=kapa]){grid-template-rows:auto auto minmax(0,1fr) auto}
- .d3 #cub:has([data-a=kapa]){max-height:40dvh}
+@media(max-width:760px) and (orientation:portrait){
+ /* Seçim sırasında tuvalin ölçüsü ve kartın kamera hedefi değişmesin. */
+ #oyun.d3:not(.film){grid-template-rows:auto auto minmax(0,1fr) clamp(155px,20dvh,166px)}
+ #oyun.d3:not(.film) #cub{min-height:0;height:100%;overflow-y:auto;align-content:safe center}
  .d3 #cub .ik .dg{gap:5px}
  .d3 #cub .ik button{font-size:14px;padding-inline:7px}
 }

@@ -97,5 +97,5 @@ function makeMotion({T,canvas,cam,calm}){
   for(const a of animations)a.cancel();
   animations.clear();for(const el of flights)el.remove();flights.clear();
  }
- return {sparkle,frame,change,clear};
+ return {sparkle,frame,change,clear,get aktif(){return effects.length>0}};
 }

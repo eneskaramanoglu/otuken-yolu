@@ -74,8 +74,11 @@ Yayın için tüm siteyi oluşturmak üzere aşağıdaki komutları çalıştır
     npx playwright install chromium
     npm run test:oda
     npm run test:dokunma
+    npm run test:performans
 
 `test:dokunma` dikey ve yatay ekranlarda kart incelemeyi, 3B masada yakınlaştırıp kaydırmayı ve geri dönüşü denetler.
+
+`test:performans` üç grafik profilinde bekleme çizimlerini sayar. Kart geçişindeki ara konumları, sabit masa boyutunu ve titreşim tercihlerini kontrol eder. Fiziksel pil tüketimini ölçmez.
 
 Kart listesini değiştirirsen `npm test` orijinal listeyle uyuşmadığını söyler. Değişiklik bilinçliyse `veri/kartlar.json` dosyasını da güncelle.
 

@@ -1,16 +1,19 @@
 const cihaz=(()=>{
  const el=id=>document.getElementById(id),mesaj=el('cevrim');
  let acik=false,kilit=null,istek=null;
- let ayar={kalite:'oto',uyan:true,titresim:false};
+ const yerel=window.Capacitor?.Plugins?.OtukenCihaz;
+ const ad={dusuk:'Pil tasarrufu',orta:'Dengeli',yuksek:'Yüksek'};
+ let koruma='',ayar={kalite:'oto',uyan:true,titresim:false,'secim-titresim':false};
  try{Object.assign(ayar,JSON.parse(localStorage.getItem('otuken-cihaz')))}catch{}
  const kaydet=()=>{try{localStorage.setItem('otuken-cihaz',JSON.stringify(ayar))}catch{}};
  function kalite(){
-  if(ayar.kalite!=='oto')return ayar.kalite;
+  if(koruma)return 'dusuk';
+  if(Object.hasOwn(ad,ayar.kalite))return ayar.kalite;
   if((navigator.deviceMemory||8)<=2||(navigator.hardwareConcurrency||8)<=3)return 'dusuk';
-  return matchMedia('(pointer:coarse)').matches?'orta':'yuksek';
+  return yerel||matchMedia('(pointer:coarse)').matches?'orta':'yuksek';
  }
  async function uyan(){
-  const gerekli=()=>acik&&ayar.uyan&&!document.hidden;
+  const gerekli=()=>acik&&ayar.uyan&&!koruma&&!document.hidden;
   if(!gerekli()){if(kilit?.release)kilit.release().catch(()=>{});return}
   if(!navigator.wakeLock||kilit)return;
   kilit=true;
@@ -21,13 +24,49 @@ const cihaz=(()=>{
   }catch{kilit=null}
  }
  document.addEventListener('visibilitychange',uyan);
- el('cihaz').onclick=()=>el('cihaz-pano').showModal();
+ function grafik(){
+  const mod=kalite();
+  el('grafik-mod').textContent=(koruma?koruma+' · ':ayar.kalite==='oto'?'Otomatik · ':'')+ad[mod];
+  el('grafik-aciklama').textContent=koruma?'Görüntü yükü geçici olarak azaltıldı. Sistem normale dönünce seçimin geri gelir.':{
+   dusuk:'En fazla 30 kare/sn. Gölgeler kapalı. Masa durduğunda arka plan hareketleri durur.',
+   orta:'En fazla 60 kare/sn. Orta çözünürlükte gölgeler ve beklerken daha seyrek çizim.',
+   yuksek:'En fazla 60 kare/sn. Daha yüksek çözünürlük ve ayrıntılı gölgeler daha fazla pil kullanabilir.'
+  }[mod];
+ }
+ function koru({sicak,tasarruf}){
+  const once=kalite();
+  koruma=sicak?'Isı koruması':tasarruf?'Android güç tasarrufu':'';
+  grafik();uyan();
+  if(once!==kalite())window.oyun3b?.kalite();
+ }
+ if(yerel){
+  // Doğrudan Capacitor köprüsü dinleyici tanıtıcısı da döndürebilir.
+  Promise.resolve(yerel.addListener('guc',koru)).catch(()=>{});
+  yerel.durum().then(koru).catch(()=>{});
+ }
+ el('cihaz').onclick=()=>{grafik();el('cihaz-pano').showModal()};
  el('kalite').value=ayar.kalite;
- el('kalite').onchange=e=>{ayar.kalite=e.target.value;kaydet();window.oyun3b?.kalite()};
- for(const id of ['uyan','titresim']){
-  const b=el(id);b.checked=ayar[id];b.disabled=id==='uyan'?!navigator.wakeLock:!navigator.vibrate;
-  if(b.disabled){b.checked=false;b.parentElement.append(' · Desteklenmiyor')}
-  b.onchange=()=>{ayar[id]=b.checked;kaydet();uyan()};
+ el('kalite').onchange=e=>{
+  const once=kalite();ayar.kalite=e.target.value;kaydet();grafik();
+  if(once!==kalite())window.oyun3b?.kalite();
+ };
+ async function dokun(tur){
+  if(document.hidden)return false;
+  try{
+   if(yerel)return (await yerel.dokun({tur})).uygulandi;
+   return !!navigator.vibrate?.(tur==='savas'?[22,32,32]:tur==='secim'?8:16);
+  }catch{return false}
+ }
+ el('dokun-dene').onclick=async()=>{
+  el('dokun-bilgi').textContent=await dokun('hamle')?'Deneme gönderildi.':'Bu cihazda titreşim kapalı veya desteklenmiyor.';
+ };
+ if(!yerel&&!navigator.vibrate){
+  el('dokunsal').disabled=true;el('dokun-bilgi').textContent='Bu tarayıcı titreşimi desteklemiyor.';
+ }
+ for(const id of ['uyan','titresim','secim-titresim']){
+  const b=el(id);b.checked=ayar[id];
+  if(id==='uyan'&&!navigator.wakeLock){b.disabled=true;b.checked=false;b.parentElement.append(' · Desteklenmiyor')}
+  b.onchange=()=>{ayar[id]=b.checked;kaydet();if(id==='uyan')uyan()};
  }
  window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();istek=e;el('yukle').hidden=false});
  el('yukle').onclick=async()=>{if(istek){await istek.prompt();istek=null;el('yukle').hidden=true}};
@@ -45,6 +84,8 @@ const cihaz=(()=>{
  }
  return {kalite,durum(on,e){
   if(acik!==on){acik=on;uyan()}
-  if(ayar.titresim&&on&&navigator.vibrate&&!document.hidden&&(e?.savas||e?.sira))navigator.vibrate(e.savas?[35,30,50]:16);
+  if(!on||!e)return;
+  if(ayar.titresim&&(e.savas||e.sira||e.kart))dokun(e.savas?'savas':'hamle');
+  else if(ayar['secim-titresim']&&e.sec)dokun('secim');
  }};
 })();

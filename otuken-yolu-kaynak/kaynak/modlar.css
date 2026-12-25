@@ -10,6 +10,15 @@
 .yeni-pano::backdrop{background:#001017ca;backdrop-filter:blur(4px)}
 .yeni-pano section{display:grid;gap:16px;padding:24px}
 .yeni-pano h2{color:#ffda8a;font:700 25px Georgia,serif}
+#cihaz-pano section{gap:12px;padding:18px}
+#cihaz-pano label{min-height:40px;font-size:16px}
+#grafik-bilgi{background:#041f28b3;border-left:3px solid #66d5c5;padding:10px 13px;border-radius:6px}
+#grafik-bilgi strong,#dokunsal legend{color:#ffda8a;font-weight:700}
+#grafik-bilgi p,#cihaz-pano #cevrim,#dokun-bilgi{font-size:15px;color:#cbe3e0;line-height:1.3;margin:4px 0 0}
+#dokunsal{display:grid;min-width:0;border:1px solid #dbb67377;border-radius:10px;padding:5px 12px 12px}
+#dokunsal legend{padding-inline:6px}
+#dokun-bilgi:empty{display:none}
+#cihaz-pano button{min-height:44px}
 .yeni-pano .gold,.yeni-pano .line{padding:10px 16px;min-height:40px}
 .yeni-pano .line{color:#ffe7b3;border:1px solid #b89659}
 .yeni-pano .gold{background:linear-gradient(#ffe598,#e8a741);color:#40200a}

@@ -81,7 +81,7 @@
 }
 @media(max-width:760px) and (orientation:portrait){
  #oyun.d3:has(#cub :is([data-c],[data-a=gec])){grid-template-rows:auto auto minmax(0,1fr) auto}
- #oyun.d3 #cub:has(:is([data-c],[data-a=gec])){max-height:39dvh}
+ #oyun.d3 #cub:has(:is([data-c],[data-a=gec])){max-height:39dvh;height:auto}
  #giris .gt,#giris .manzara{height:clamp(176px,35dvh,380px)}
  #giris .gt{padding:12px 2vw 9px}
  #giris .gt h1{font-size:clamp(30px,9vw,48px)}

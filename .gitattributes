@@ -3,6 +3,10 @@
 *.jpg binary
 *.webp binary
 *.mp3 binary
+*.jar binary
+*.bat text eol=crlf
+# Capacitor her sync işleminde son satırdan sonra boş satır ekler.
+mobil/android/capacitor.settings.gradle whitespace=-blank-at-eof
 *.svg text eol=lf
 /masa/*.js -text -diff
 /three.min.js -text -diff

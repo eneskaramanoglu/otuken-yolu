@@ -2,6 +2,10 @@
 
 682 yılında bozkırda geçen iki kişilik kart ve harita oyunu. Aynı ekranda veya bir oda koduyla iki ayrı cihazda oynanabilir. Sade ve 3B masalar aynı oyun kurallarını kullanır.
 
+## Android deneme sürümü
+
+Android projesi `mobil/` klasöründe. [APK derleme ve telefona kurulum](mobil/README.md) adımlarını izleyebilirsin. Uygulama, web sürümüyle aynı oyun kurallarını ve çevrimiçi sunucuyu kullanır.
+
 ## Çevrimiçi hesap
 
 [Oyunu aç](https://otuken-yolu.vercel.app) ve **Profil ve maçlar → Kayıt ol** seçeneğini kullan. Başka bir cihazda aynı kullanıcı adı ve parolayla giriş yap. Profil, başarımlar, maç geçmişi, tekrarlar ve katıldığın turnuvalar hesabınla açılır. E-posta ile parola sıfırlama yoktur.

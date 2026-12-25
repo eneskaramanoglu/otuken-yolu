@@ -1,0 +1,24 @@
+{
+  "name": "otuken-yolu-mobil",
+  "version": "0.1.0",
+  "private": true,
+  "engines": { "node": ">=24" },
+  "scripts": {
+    "hazirla": "node ../otuken-yolu-kaynak/derle.js && node hazirla.cjs",
+    "sync": "npm run hazirla && cap sync android",
+    "apk": "npm run sync && node apk.cjs",
+    "test": "tsc --noEmit --skipLibCheck --module commonjs --target es2022 capacitor.config.ts && node kontrol.cjs"
+  },
+  "type": "commonjs",
+  "dependencies": {
+    "@capacitor/android": "9.2.1",
+    "@capacitor/core": "9.2.1"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "9.2.1",
+    "@fontsource/alegreya-sans": "5.3.1",
+    "@fontsource/faculty-glyphic": "5.3.1",
+    "@fontsource/noto-sans-old-turkic": "5.3.1",
+    "typescript": "5.9.3"
+  }
+}

@@ -2,6 +2,12 @@
 node_modules/
 .vercel/
 otuken-yolu-kaynak/site/
+mobil/www/
+mobil/cikti/
+*.apk
+*.aab
+*.keystore
+*.jks
 .env
 .env.*
 *.log

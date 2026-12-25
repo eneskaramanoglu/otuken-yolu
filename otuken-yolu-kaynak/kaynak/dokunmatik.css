@@ -1,0 +1,117 @@
+/* Telefonda karar alanının üstünü kapatmadan masayı incele. */
+#geri svg,#masa-menu-ac{display:none}
+#sahne canvas{touch-action:none;-webkit-touch-callout:none}
+#olcek-sifirla{position:absolute;top:7px;right:7px;z-index:5;min-height:40px;padding:5px 12px;font-size:14px;background:#07272eee;color:#ffe3a5;border:1px solid #ca9957;box-shadow:0 2px 9px #0007}
+.masa-pano{width:min(410px,96vw);max-height:94dvh;padding:0;border:1px solid #e6bd75;border-radius:16px;background:linear-gradient(142deg,#16454b,#061d27);color:#ffedc9;box-shadow:inset 0 0 0 4px #051a22,0 12px 48px #0009;overscroll-behavior:contain}
+.masa-pano::backdrop{background:#01141ad4}
+.masa-pano section{display:grid;gap:15px;padding:20px}
+.masa-pano header{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.masa-pano small{color:#f1c175;font-size:14px;font-weight:bold}
+.masa-pano h2{font:700 23px Georgia,serif;margin:3px 0 0;overflow-wrap:anywhere}
+.masa-pano p{line-height:1.3;font-size:16px;color:#d4e7e5}
+.masa-pano .line{color:#ffebc7;box-shadow:inset 0 0 0 1px #d3ac73aa;background:#102c33}
+.masa-pano button{min-height:46px;padding:7px 11px}
+.masa-pano .gold{background:linear-gradient(#ffeca6,#e5aa4b);color:#271b0f}
+.masa-pano [data-masa-tus=cik]{background:#561e1f;color:#ffe5c5}
+.masa-tuslar{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+#mercek{width:min(385px,94vw);text-align:center}
+#mercek section{padding:16px;gap:11px}
+.mercek-resim{width:min(100%,33dvh);aspect-ratio:1/1.36;margin:auto;background:#0d2c30 center/contain no-repeat;border-radius:12px;box-shadow:0 4px 16px #0005}
+.mercek-resim.yapi{background-size:400% 200%;aspect-ratio:1}
+.mercek-bilgi{display:grid;gap:6px;align-content:center}
+.mercek-bilgi h2{margin:0}
+.mercek-bilgi .mercek-fiyat{color:#ffd782;font-weight:700}
+.mercek-tuslar{display:flex;gap:6px;margin-top:6px}
+.mercek-tuslar button{flex:1;padding-inline:4px}
+@media(orientation:landscape) and (max-height:560px){
+ #mercek{width:min(660px,96vw)}
+ #mercek section{grid-template-columns:minmax(0,34%) minmax(0,1fr)}
+ .mercek-resim{width:min(100%,57dvh)}
+ #masa-menu{width:min(560px,96vw)}
+ #masa-menu section{gap:10px;padding:14px}
+ #masa-menu .masa-tuslar:first-of-type{grid-template-columns:repeat(3,1fr)}
+}
+@media(max-width:760px),(max-height:520px),(pointer:coarse){
+ #oyun .ust :is(h1,.bl,#tam,#bag,#cik),#oyun.d3 .ust :is(#gor,[data-kural]),#geri span{display:none}
+ #oyun .ust{flex-wrap:nowrap;align-items:center;gap:5px;padding-block:3px;justify-content:space-between}
+ #oyun .ust #masa-menu-ac,#oyun .ust #geri,#oyun .ust .ses-ac{display:grid;place-items:center;flex:none;width:42px;min-height:42px;padding:0;color:#ffe3a2}
+ #oyun .ust #geri svg{display:block}
+ #oyun.d3 .ust .gz{order:0;flex:1;width:auto;padding:2px;gap:2px}
+ #oyun .ust .gz button{flex:1;min-height:40px;padding:4px 2px;font-size:14px;white-space:nowrap}
+ #oyun .ust .gz [aria-pressed=true]{background:linear-gradient(#ffecab,#eab155);color:#38210e}
+ #oyun :is(button,[data-r]){touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-touch-callout:none}
+ #oyun #konus{touch-action:none}
+ #oyun button:active:not(:disabled){filter:brightness(1.24)}
+ #oyun .ust #konus-ayar{min-height:42px;width:34px}
+ #oyun .ust #konus{min-height:42px}
+ #oyun #cub{overscroll-behavior:contain}
+ #oyun #cub .hamle-plan .dg{position:sticky;bottom:0;z-index:1;background:var(--kece);border-radius:7px}
+ #oyun #cub .hamle-plan .dg button,#oyun #cub .incele{min-height:42px}
+ #oyun #cub .hamle-plan .dg button{padding-inline:6px}
+ #oyun #cub .dg button[data-c]{min-height:44px}
+ #oyun .ust [data-kural],#oyun .ust #gor{min-height:42px}
+ #oyun:not(.d3) .ust{position:sticky;top:0;background:var(--kok);z-index:65}
+ #oyun .ust #telsiz{order:1}
+ #oyun .ust:has(#bag:not([hidden])) #masa-menu-ac{position:relative}
+ #oyun .ust:has(#bag:not([hidden])) #masa-menu-ac::after{content:"";position:absolute;top:3px;right:4px;width:7px;height:7px;background:#ffc876;border-radius:50%}
+ #oyun .ust:has(#bag.var:not([hidden])) #masa-menu-ac::after{background:#7effd8}
+ #oyun .ust #masa-muzik{order:2}
+ #oyun .ust #masa-menu-ac{order:3}
+}
+@media(max-width:580px){
+ #oyun .ust #konus{width:62px;padding:2px;gap:2px;flex-direction:column;font-size:11px;line-height:1.1}
+ #oyun .ust #konus svg{width:19px;height:19px}
+ #oyun .ust:has(#telsiz:not([hidden])) .gz button{font-size:12px;white-space:normal;line-height:1.05;padding-inline:1px}
+ #oyun .ust:has(#telsiz:not([hidden])) .gz button:first-child{flex:1}
+ #oyun .ust:has(#telsiz:not([hidden])) .gz{gap:0}
+ #oyun .ust:has(#telsiz:not([hidden])) .ses-ac{width:36px}
+ #oyun .ust #konus-panel,#oyun .ust #konus-durum{right:-75px}
+ #oyun .ust .gz button{font-size:clamp(12px,3.6vw,15px)}
+ #oyun .ust .gz button:first-child{flex:1.25}
+ #oyun #cub .hamle-plan .dg{display:flex;gap:5px;flex-wrap:nowrap}
+ #oyun #cub .hamle-plan .dg button{flex:1 1 auto;font-size:14px}
+ #oyun #cub .hamle-plan .dg .gold{flex-grow:2}
+ #oyun.d3 .mini{padding:5px 6px 3px;grid-template-rows:26px 21px 19px auto;gap:2px}
+ #oyun.d3 .mini .m3{max-height:21px;overflow:hidden}
+ #oyun.d3 .mini .arma{width:26px}
+ #oyun.d3 .mini .m2{line-height:19px}
+ #oyun.d3 #cub{padding:9px 11px;gap:5px}
+ #oyun.d3 #cub h2{font-size:16px}
+ #oyun.d3 #cub p{font-size:14px}
+}
+@media(max-width:760px) and (orientation:portrait){
+ #oyun.d3:has(#cub :is([data-c],[data-a=gec])){grid-template-rows:auto auto minmax(0,1fr) auto}
+ #oyun.d3 #cub:has(:is([data-c],[data-a=gec])){max-height:39dvh}
+ #giris .gt,#giris .manzara{height:clamp(176px,35dvh,380px)}
+ #giris .gt{padding:12px 2vw 9px}
+ #giris .gt h1{font-size:clamp(30px,9vw,48px)}
+ #giris .manzara{background-position:27% center}
+ #giris .gk{padding-inline:10px}
+ #giris .kece.gf{padding:15px 16px;gap:9px}
+ #giris .gf input,#giris .gf select{font-size:16px}
+ #giris .gf .sek button,#giris .ogren button{min-height:42px}
+ #giris .gf .iki{gap:8px}
+ #giris #basla,#giris #devam,#giris #tek-basla{min-height:46px}
+ #giris #yerel,#giris #tek{gap:9px}
+ #giris .gt p{font-size:14px}
+ #masa-menu{margin:auto auto max(8px,env(safe-area-inset-bottom))}
+}
+@media(max-height:520px) and (orientation:landscape){
+ #oyun.d3{grid-template-columns:minmax(0,1fr) clamp(191px,31vw,295px)}
+ #oyun.d3 .ust{padding-block:0}
+ #oyun.d3 #cub{padding:8px;gap:5px}
+ #oyun.d3 #cub .hamle-plan .dg{display:flex;flex-wrap:wrap;gap:4px}
+ #oyun.d3 #cub .hamle-plan .dg button{flex:1 1 auto;min-height:40px;font-size:14px}
+ #oyun.d3 #cub .hamle-plan .dg [data-a=kapa]{width:100%}
+ #oyun.d3 .mini .m1{font-size:15px}
+ #oyun.d3 #cub .plan-ad{flex-wrap:wrap}
+ #oyun.d3 #cub .plan-ad h2{flex:1 1 75px}
+ #oyun.d3 #cub h2{font-size:15px}
+ #oyun.d3:has(.hamle-plan) .mini{grid-template-rows:26px}
+ #oyun.d3:has(.hamle-plan) .mini .m2{display:none}
+ #oyun.d3 #cub .hamle-plan{gap:4px}
+ #oyun.d3 #cub .hamle-plan p{font-size:14px}
+ #oyun.d3 #cub .dg button[data-c]{flex:1 1 43%;padding-inline:4px}
+ #oyun.d3 #cub .hamle-plan:has([data-a=sat]) .dg{display:grid;grid-template-columns:1fr auto auto}
+ #oyun.d3 #cub .hamle-plan [data-a=kapa]:nth-child(3){grid-column:auto}
+}

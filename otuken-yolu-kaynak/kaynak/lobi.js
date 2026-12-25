@@ -26,13 +26,6 @@ function isaretle(r,i){
  if(!uzakOda()||net.wait||S.win||(!r&&(!S.lay[i]?.up||S.lay[i].gone)))return false;
  net.soz=r||'kart-'+i;wTick();duyuru((r?RN[r]:CARDS[S.lay[i].id].name)+' işaretlendi');return true;
 }
-let dokun=0,engelle=0;
-$('oyun').addEventListener('pointerdown',e=>{
- const b=e.target.closest('[data-r],[data-k]');if(!uzakOda()||!b)return;
- clearTimeout(dokun);dokun=setTimeout(()=>{if(isaretle(b.dataset.r,+b.dataset.k))engelle=Date.now()+550},620);
-});
-for(const t of ['pointerup','pointercancel','scroll'])addEventListener(t,()=>clearTimeout(dokun),true);
-$('oyun').addEventListener('click',e=>{if(engelle>Date.now()&&e.target.closest('[data-k],[data-r]'))e.stopPropagation()},true);
 $('bag').onclick=()=>$('ifadeler').showModal();
 $('ifadeler').onclick=e=>{
  if(!e.target.dataset.soz||!uzakOda())return;

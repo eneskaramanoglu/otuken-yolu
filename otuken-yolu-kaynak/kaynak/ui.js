@@ -17,7 +17,7 @@ function say(c){const n=c.eff;
  const k=x=>[...n].filter(y=>y===x).length,a=[];if(k('b'))a.push(`${k('b')} düşman birliği kaldır`);if(k('p'))a.push(`rakipten ${k('p')} yarmak eksilt`);if(k('h'))a.push(`${k('h')} hareket yap`);const t=a.join(', ');return t[0].toLocaleUpperCase('tr')+t.slice(1)+'.'}
 const lmSay=L=>{const m={race:'bir boyun 2 jetonundan birini al',coin5:'5 yarmak',grey:'rakibin 1 gri kartını attır',track1:'yolda 1 adım',track2:'yolda 2 adım',revive:'ıskartadan 1 kartı bedava oyna'},a=[`${RN[L.reg]}: kale${L.u?` ve ${L.u} birlik`:''}`];const h=L.eff.filter(e=>e==='move').length;for(const e of L.eff)if(m[e])a.push(m[e]);if(h)a.push(h+' hareket');return a.join(', ')};
 const sahneIzle=masaIzleyici();
-function izle(s,sec){if(!s)etkiTemizle();return sahneIzle(s,sec)}
+function izle(s,sec){if(!s){etkiTemizle();V?.sifirla()}return sahneIzle(s,sec)}
 let olay={};
 const rehber=masaRehberi({ic,ZN,say,lmSay});
 let plan=null;
@@ -133,6 +133,7 @@ function macSonu(){
  sonZaman=setTimeout(()=>{if(S===mac&&S.win&&!$('son').open)sonucGoster()},d3()?1800:950);
 }
 function draw(){if(!S)return;
+ if($('mercek').open)$('mercek').close();
  dostHaliniBildir();
  if($('onizleme').open)$('onizleme').close();
  plan=kararAni()?tahmin(S,sel):null;
@@ -208,7 +209,7 @@ $('gor').onclick=()=>{setG(!want3);sel=from=null;draw()};
 function drop3(){if(V)V.stop();V=null;cnv&&cnv.remove();if(S)draw()}
 async function boot3(){try{const t=document.createElement('canvas');if(!(t.getContext('webgl2')))return;if(!window.THREE)await new Promise((ok,no)=>{const s=document.createElement('script');s.src=WEB?'three.min.js':'https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.min.js';s.onload=ok;s.onerror=no;document.head.append(s)});
  cnv=document.createElement('canvas');const busy=()=>!S||S.q.length||S.win;$('sahne').prepend(cnv);
- const v=await make3D(window.THREE,cnv,{isaretle,none(){if(S&&(sel||from)){sel=from=null;draw()}},pickCard(i){if(busy()||!myTurn()||!uygun(i)||!S.lay[i].up)return;sel=sel&&sel.i===i?null:{i};draw()},pickLm(k){if(busy()||!myTurn()||!uygun(null,k))return;sel=sel&&sel.k===k?null:{k};draw()},region(r){if(S&&S.q.length)region(r);else if(sel){sel=null;draw()}},lost:drop3},{COL,RC,ART});
+ const v=await make3D(window.THREE,cnv,{isaretle,buyut,none(){if(S&&(sel||from)){sel=from=null;draw()}},pickCard(i){if(busy()||!myTurn()||!uygun(i)||!S.lay[i].up)return;sel=sel&&sel.i===i?null:{i};draw()},pickLm(k){if(busy()||!myTurn()||!uygun(null,k))return;sel=sel&&sel.k===k?null:{k};draw()},region(r){if(S&&S.q.length)region(r);else if(sel){sel=null;draw()}},lost:drop3},{COL,RC,ART});
  V=v;window.oyun3b=v;if(S)draw();else stage();let r3;const ob=new ResizeObserver(()=>{clearTimeout(r3);r3=setTimeout(()=>{if(V&&V.running)V.resize()},50)});ob.observe($('sahne'))}catch(e){console.error(e);cnv&&cnv.remove();V=null}}
 /* --- eylemler --- */
 const copy=o=>JSON.parse(JSON.stringify(o));
@@ -270,7 +271,7 @@ document.addEventListener('keydown',e=>{
  if(e.key==='Escape'&&odak()&&!document.querySelector('dialog[open]'))tamKapat();
 });
 tamDurum();
-$('cik').onclick=()=>{izle(null);gunluk=biten=null;bot=ders=null;clearTimeout(dusun);$('oyun').classList.remove('egitim');cihaz.durum(false);$('ezgi').dispatchEvent(new CustomEvent('masa',{detail:{ch:0,olay:{}}}));sohbet.oda(null);tamKapat();if(net&&net.off)net.off();net=null;S=null;$('oyun').hidden=true;$('giris').hidden=false;check();stage();filmKapat();dostHaliniBildir()};
+$('cik').onclick=()=>{panoKapat();izle(null);gunluk=biten=null;bot=ders=null;clearTimeout(dusun);$('oyun').classList.remove('egitim');cihaz.durum(false);$('ezgi').dispatchEvent(new CustomEvent('masa',{detail:{ch:0,olay:{}}}));sohbet.oda(null);tamKapat();if(net&&net.off)net.off();net=null;S=null;$('oyun').hidden=true;$('giris').hidden=false;check();stage();filmKapat();dostHaliniBildir()};
 $('basla').onclick=()=>local({G:$('nG').value.trim()||'Göktürk',T:$('nT').value.trim()||'Tabgaç'});
 const stored=(tek=false)=>{try{const x=JSON.parse(localStorage.getItem(cihazAnahtari(tek?'bot':'yerel')));return x&&(!tek||x.bot)&&x.S&&x.S.v===1&&!x.S.win?x:null}catch(e){return null}};
 const check=()=>{$('devam').hidden=!stored();$('tek-devam').hidden=!stored(true)};$('devam').onclick=()=>{const x=stored();x&&local(x.names,x.S,null,null,x.gunluk)};

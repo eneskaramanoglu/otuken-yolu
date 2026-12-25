@@ -1,14 +1,21 @@
-# Ötüken Yolu · Android 0.1.0
+# Ötüken Yolu · Android 0.2.0
 
 Bu paket telefonda denemek içindir. Android 8.0 veya üzerini ve güncel bir Android System WebView sürümünü kullan. Üç boyutlu masa için cihazın WebGL 2 desteği gerekir. Sade masa da uygulamada bulunur.
 
 ## Telefona kurulum
 
-1. `cikti/Otuken-Yolu-0.1.0-debug.apk` dosyasını telefona kopyala ve Dosyalar uygulamasında aç.
+1. `cikti/Otuken-Yolu-0.2.0-debug.apk` dosyasını telefona kopyala ve Dosyalar uygulamasında aç.
 2. Android izin isterse yalnız kurulumda kullandığın uygulamaya bu kaynaktan yükleme izni ver. Kurulumdan sonra izni kapatabilirsin.
 3. Ötüken Yolu'nu aç. Aynı ekranda veya bilgisayara karşı çevrimdışı oynayabilirsin. Çevrimiçi özellikler için internete bağlan ve hesabınla giriş yap. Mikrofon iznini sesli sohbeti açarken verebilirsin.
 
 Tarayıcıdaki yerel kayıtlar ve oturum telefondaki uygulamaya otomatik aktarılmaz. Aynı imzayla hazırlanan güncellemeleri eski APK'nın üzerine kurabilirsin. Uygulamayı kaldırdığında yalnız cihazda saklanan maçlar silinebilir.
+
+## Dokunmatik kontroller
+
+- Açık bir karta veya yapıya yarım saniye basılı tutarak görselini, etkisini ve sırası gelen oyuncunun maliyetini incele. **Seç** düğmesi hamle seçeneklerini açar. Çevrimiçi maçta bir kartı işaretlemek için **Rakibe göster** düğmesini kullan.
+- 3B masada iki parmağını açarak 3 kata kadar yakınlaştır. Yakınlaşınca tek parmakla kaydır. **Sıfırla** ile ilk görünüme dön.
+- Üstteki masa menüsünden kurallara, görünümlere ve cihaz ayarlarına ulaşabilirsin. Yatay ekranda hamleler sağda, dikey ekranda altta görünür.
+- Android geri tuşu önce açık paneli kapatır, ardından varsa yakınlaştırmayı, seçimi veya tam ekranı kaldırır. Masadayken başka bir işlem yoksa masa menüsünü açar.
 
 ## Derleme
 

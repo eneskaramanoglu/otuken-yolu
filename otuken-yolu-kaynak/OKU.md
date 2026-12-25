@@ -73,6 +73,9 @@ Yayın için tüm siteyi oluşturmak üzere aşağıdaki komutları çalıştır
     npm test
     npx playwright install chromium
     npm run test:oda
+    npm run test:dokunma
+
+`test:dokunma` dikey ve yatay ekranlarda kart incelemeyi, 3B masada yakınlaştırıp kaydırmayı ve geri dönüşü denetler.
 
 Kart listesini değiştirirsen `npm test` orijinal listeyle uyuşmadığını söyler. Değişiklik bilinçliyse `veri/kartlar.json` dosyasını da güncelle.
 

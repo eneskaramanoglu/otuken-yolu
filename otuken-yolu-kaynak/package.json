@@ -9,6 +9,7 @@
     "test:bildirim": "node test/bildirim.js",
     "test:kurtarma": "node test/kurtarma.js",
     "test:performans": "node test/performans.js",
+    "test:ekran": "node test/ekran.js",
     "test:dokunma": "node test/dokunmatik.js",
     "test:oda": "node test/iki-oyuncu.js",
     "test:ses": "node test/konus.js",

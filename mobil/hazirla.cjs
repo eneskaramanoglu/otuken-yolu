@@ -38,6 +38,7 @@ let sayfa = oku(path.join(site, 'index.html'));
 const sw = "if('serviceWorker'in navigator&&/^https?:$/.test(location.protocol))";
 assert(sayfa.includes(sw), 'Web önbellek başlangıcı değişti');
 sayfa = sayfa.replace(/<link rel="stylesheet" href="https:\/\/fonts.googleapis.com\/[^"]+">/, '<link rel="stylesheet" href="font/yerel.css">')
+  .replace('viewport-fit=cover', 'viewport-fit=contain') // Android kenarlarını MainActivity ayırır.
   .replace('<link rel="manifest" href="oyun.webmanifest">', '')
   .replace(sw, "if(!window.Capacitor?.isNativePlatform?.() && 'serviceWorker' in navigator)"); // Yerel dosyalar APK ile güncellenir.
 assert(!sayfa.includes('fonts.googleapis.com'));

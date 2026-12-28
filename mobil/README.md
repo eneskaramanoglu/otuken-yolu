@@ -1,14 +1,20 @@
-# Ötüken Yolu · Android 0.5.0
+# Ötüken Yolu · Android 0.6.0
 
 Bu paket telefonda denemek içindir. Android 8.0 veya üzerini ve güncel bir Android System WebView sürümünü kullan. Üç boyutlu masa için cihazın WebGL 2 desteği gerekir. Sade masa da uygulamada bulunur.
 
 ## Telefona kurulum
 
-1. `cikti/Otuken-Yolu-0.5.0-debug.apk` dosyasını telefona kopyala ve Dosyalar uygulamasında aç.
+1. `cikti/Otuken-Yolu-0.6.0-debug.apk` dosyasını telefona kopyala ve Dosyalar uygulamasında aç.
 2. Android izin isterse yalnız kurulumda kullandığın uygulamaya bu kaynaktan yükleme izni ver. Kurulumdan sonra izni kapatabilirsin.
 3. Ötüken Yolu'nu aç. Aynı ekranda veya bilgisayara karşı çevrimdışı oynayabilirsin. Çevrimiçi özellikler için internete bağlan ve hesabınla giriş yap. Mikrofon iznini sesli sohbeti açarken verebilirsin.
 
 Tarayıcıdaki yerel kayıtlar ve oturum telefondaki uygulamaya otomatik aktarılmaz. Aynı imzayla hazırlanan güncellemeleri eski APK'nın üzerine kurabilirsin. Uygulamayı kaldırdığında yalnız cihazda saklanan maçlar silinebilir.
+
+## Ekran yönü ve güvenli alan
+
+Ana menüden veya maçtaki masa menüsünden **Cihaz ayarları → Ekran yönü** bölümüne gir. Otomatik seçeneği Android’in döndürme ayarını izler. Dikey veya Yatay seçimi bu cihazda saklanır. Bölünmüş ekranda sistem yönü değiştirmeyebilir. Masa her durumda pencereye göre yeniden yerleşir.
+
+Android’de çentik, sistem çubukları, hareket alanı ve açık klavye paylarını MainActivity tek seferde ayırır. Web sürümünde aynı işi tarayıcının bildirdiği güvenli kenarlar yapar. Destekleyen mobil tarayıcılarda yön kilidi tam ekran süresince geçerlidir.
 
 ## Dokunmatik kontroller
 

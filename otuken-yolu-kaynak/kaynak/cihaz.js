@@ -2,6 +2,54 @@ const cihaz=(()=>{
  const el=id=>document.getElementById(id),mesaj=el('cevrim');
  let acik=false,kilit=null,istek=null;
  const yerel=window.Capacitor?.Plugins?.OtukenCihaz;
+ const yon=el('yon'),bilgi=el('yon-bilgi'),ekran=window.screen.orientation;
+ const yonler={dikey:'portrait',yatay:'landscape'};
+ let secili='oto';
+ function yonGoster(){
+  yon.value=secili;
+  if(secili==='oto'){
+   bilgi.textContent=yerel?'Android’in döndürme ayarını kullanır.':'Yön kilidi için tam ekran açılır.';
+  }else if(!matchMedia('(orientation: '+yonler[secili]+')').matches){
+   bilgi.textContent='Bu pencere seçilen yöne dönmedi. Bölünmüş ekranı kapatmayı deneyebilirsin.';
+  }else{
+   bilgi.textContent=yerel?'Bu tercih cihazında saklanır.':'Tam ekrandan çıkınca kilit kaldırılır.';
+  }
+ }
+ function yonHazir(mod){
+  secili=mod;
+  el('yon-ayar').hidden=false;
+  yonGoster();
+  matchMedia('(orientation: portrait)').addEventListener('change',yonGoster);
+ }
+ if(yerel?.yon){
+  yerel.yon().then(({mod})=>yonHazir(mod)).catch(()=>{});
+ }else if(ekran?.lock&&ekran.unlock&&document.fullscreenEnabled&&matchMedia('(pointer: coarse)').matches){
+  yonHazir('oto');
+  document.addEventListener('fullscreenchange',()=>{
+   if(!document.fullscreenElement&&secili!=='oto'){
+    ekran.unlock();secili='oto';yonGoster();
+   }
+  });
+ }
+ yon.onchange=async()=>{
+  const mod=yon.value;
+  let acildi=false;
+  yon.disabled=true;
+  try{
+   if(yerel)secili=(await yerel.yon({mod})).mod;
+   else if(mod==='oto'){ekran.unlock();secili=mod}
+   else{
+    if(!document.fullscreenElement){await document.documentElement.requestFullscreen();acildi=true}
+    await ekran.lock(yonler[mod]);
+    secili=document.fullscreenElement?mod:'oto';
+   }
+   yonGoster();
+  }catch{
+   if(acildi&&document.fullscreenElement)await document.exitFullscreen().catch(()=>{});
+   yon.value=secili;
+   bilgi.textContent='Bu cihazda yön kilidi uygulanamadı.';
+  }finally{yon.disabled=false}
+ };
  const ad={dusuk:'Pil tasarrufu',orta:'Dengeli',yuksek:'Yüksek'};
  let koruma='',ayar={kalite:'oto',uyan:true,titresim:false,'secim-titresim':false};
  try{Object.assign(ayar,JSON.parse(localStorage.getItem('otuken-cihaz')))}catch{}

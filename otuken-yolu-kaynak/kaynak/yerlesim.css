@@ -1,0 +1,70 @@
+/* Web'de dört kenar birbirinden bağımsız. APK'da pencere zaten güvenli alana sığar. */
+:root{
+ --ust-pay:env(safe-area-inset-top,0px);
+ --alt-pay:env(safe-area-inset-bottom,0px);
+ --sol-pay:env(safe-area-inset-left,0px);
+ --sag-pay:env(safe-area-inset-right,0px);
+ --alan-y:calc(100dvh - var(--ust-pay) - var(--alt-pay));
+ --alan-x:calc(100vw - var(--sol-pay) - var(--sag-pay));
+}
+body{padding:var(--ust-pay) var(--sag-pay) var(--alt-pay) var(--sol-pay)}
+#giris,#oyun.lobide{min-height:var(--alan-y)}
+#oyun.d3:not(.lobide){height:var(--alan-y)}
+#oyun:not(.d3) .ust{top:var(--ust-pay)}
+#oyun:not(.d3) #cub{bottom:var(--alt-pay)}
+@media(min-width:761px) and (aspect-ratio > 11/10),(max-height:520px) and (orientation:landscape) and (min-width:530px){
+ #giris .gk{min-height:var(--alan-y)}
+}
+@media(max-height:550px) and (orientation:landscape){
+ #oyun.lobide{height:var(--alan-y)}
+}
+/* Modal pencereler belge akışının dışında, doğrudan ekranı referans alır. */
+dialog:modal{
+ inset:var(--ust-pay) var(--sag-pay) var(--alt-pay) var(--sol-pay);
+ max-inline-size:calc(var(--alan-x) - 16px)!important;
+ max-block-size:min(94dvh,var(--alan-y) - 16px)!important;
+ overscroll-behavior:contain;
+}
+#yon-ayar{display:grid;grid-template-columns:1fr 55%;gap:5px 8px;align-items:center}
+#yon-ayar select{width:100%;min-height:44px}
+#yon-bilgi{grid-column:1/-1;font-size:15px;color:#cbe3e0;line-height:1.3}
+@media(pointer:coarse){
+ #oyun.d3:not(.lobide){padding-bottom:6px}
+ #oyun.d3 #cub{border-radius:12px}
+ #oyun.d3 .mini{border-radius:10px}
+}
+/* Dikey tablette oyuncular üstte, hamleler sabit yükseklikte altta. */
+@media(min-width:600px) and (orientation:portrait){
+ #oyun.d3:not(.lobide){
+  grid-template:auto auto minmax(0,1fr) clamp(166px,18dvh,202px)/repeat(2,minmax(0,1fr));
+  grid-template-areas:"u u" "g t" "s s" "c c";
+  padding-inline:clamp(8px,1.5vw,20px);gap:8px;
+ }
+ #oyun.d3 .mini{grid-template-rows:34px 25px 22px auto;padding:8px 12px;gap:4px}
+ #oyun.d3 .mini .m1{font-size:18px}
+ #oyun.d3 .mini .arma{width:32px}
+ #oyun.d3 .mini .m2{font-size:14px;line-height:23px}
+ #oyun.d3 #cub>.hamle-plan{width:min(100%,760px);margin:auto}
+ #giris .gt,#giris .manzara{height:clamp(260px,39dvh,550px)}
+}
+/* Yatay tablette orta sütunu hamle düğmeleri için koru. */
+@media(min-width:820px) and (min-height:521px) and (orientation:landscape) and (max-width:1366px){
+ #oyun.d3:not(.lobide){
+  grid-template:auto minmax(0,1fr) clamp(164px,21dvh,190px)/minmax(0,1fr) minmax(0,1.56fr) minmax(0,1fr);
+  grid-template-areas:"u u u" "s s s" "g c t";gap:7px;
+ }
+ #oyun.d3 .mini{align-content:center;padding-inline:9px}
+ #oyun.d3 .mini .m2{font-size:clamp(12px,1.25vw,14px)}
+ #oyun.d3 #cub .dg{gap:5px}
+ #oyun.d3 #cub .dg button{padding-inline:8px}
+}
+@media(min-width:600px) and (min-height:521px) and (max-width:1366px){
+ #oyun.d3:not(.lobide) #cub{height:100%;min-height:0;max-height:100%;overflow-y:auto;align-content:safe center}
+ #oyun.d3 #cub .hamle-plan .dg button{flex:1 0 auto}
+ #oyun.d3 #cub .hamle-plan .dg .gold{flex-grow:2}
+ #oyun.d3 #cub button,#oyun.d3 #cub .hamle-plan .dg button{min-height:44px}
+}
+@media(min-width:600px) and (min-height:521px) and (pointer:coarse){
+ #oyun.d3 .ust .gz button{min-height:44px;font-size:16px}
+ #oyun.d3 .ust :is(#geri,#masa-menu-ac,.ses-ac){min-height:46px;width:46px}
+}

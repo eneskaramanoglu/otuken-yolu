@@ -1,6 +1,9 @@
 package com.eneskaramanoglu.otukenyolu;
 
+import android.app.Activity;
 import android.content.BroadcastReceiver;
+import android.content.SharedPreferences;
+import android.content.pm.ActivityInfo;
 import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
@@ -19,6 +22,48 @@ import com.getcapacitor.annotation.CapacitorPlugin;
 
 @CapacitorPlugin(name = "OtukenCihaz")
 public class OtukenCihaz extends Plugin {
+    private static SharedPreferences display(Activity activity) {
+        return activity.getSharedPreferences("ekran", Context.MODE_PRIVATE);
+    }
+
+    private static int orientation(String mode) {
+        switch (mode) {
+            case "dikey": return ActivityInfo.SCREEN_ORIENTATION_SENSOR_PORTRAIT;
+            case "yatay": return ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE;
+            default: return ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED;
+        }
+    }
+
+    static void restoreOrientation(Activity activity) {
+        String saved = display(activity).getString("yon", "oto");
+        if (!"oto".equals(saved)) activity.setRequestedOrientation(orientation(saved));
+    }
+
+    @PluginMethod
+    public void yon(PluginCall call) {
+        Activity activity = getActivity();
+        String mode = call.getString("mod");
+        activity.runOnUiThread(() -> {
+            SharedPreferences prefs = display(activity);
+            if (mode != null) {
+                if (!"oto".equals(mode) && !"dikey".equals(mode) && !"yatay".equals(mode)) {
+                    call.reject("Geçersiz ekran yönü");
+                    return;
+                }
+                try {
+                    activity.setRequestedOrientation(orientation(mode));
+                } catch (IllegalStateException e) {
+                    call.reject("Bu pencerede ekran yönü değiştirilemiyor");
+                    return;
+                }
+                prefs.edit().putString("yon", mode).apply();
+            }
+            JSObject result = new JSObject();
+            result.put("mod", prefs.getString("yon", "oto"));
+            call.resolve(result);
+        });
+    }
+
     private PowerManager power;
     private boolean listening;
     private Runnable stopThermal;

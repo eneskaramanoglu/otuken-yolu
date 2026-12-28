@@ -1,6 +1,10 @@
 package com.eneskaramanoglu.otukenyolu;
 
 import android.os.Bundle;
+import android.view.View;
+import androidx.core.graphics.Insets;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowInsetsCompat;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebResourceResponse;
 import android.webkit.WebView;
@@ -18,6 +22,22 @@ public class MainActivity extends BridgeActivity {
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
         if (bridge == null) return;
+        OtukenCihaz.restoreOrientation(this);
+        View content = findViewById(android.R.id.content);
+        ViewCompat.setOnApplyWindowInsetsListener(content, (view, insets) -> {
+            // Her kenarda en büyük payı al. Klavye ve hareket çubuğu üst üste gelebilir.
+            int bars = WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout();
+            Insets safe = insets.getInsets(bars | WindowInsetsCompat.Type.mandatorySystemGestures()
+                    | WindowInsetsCompat.Type.ime());
+            int bottom = Math.max(safe.bottom, insets.getInsets(WindowInsetsCompat.Type.systemGestures()).bottom);
+            view.setPadding(safe.left, safe.top, safe.right, bottom);
+            // WebView aynı boşlukları CSS ve klavye için ikinci defa uygulamasın.
+            return new WindowInsetsCompat.Builder(insets)
+                    .setInsets(bars | WindowInsetsCompat.Type.ime(), Insets.NONE)
+                    .setVisible(WindowInsetsCompat.Type.ime(), false)
+                    .setDisplayCutout(null).build();
+        });
+        ViewCompat.requestApplyInsets(content);
         getWindow().setBackgroundDrawableResource(R.color.ic_launcher_background);
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
             @Override

@@ -101,7 +101,7 @@
  #giris #basla,#giris #devam,#giris #tek-basla{min-height:46px}
  #giris #yerel,#giris #tek{gap:9px}
  #giris .gt p{font-size:14px}
- #masa-menu{margin:auto auto max(8px,env(safe-area-inset-bottom))}
+ #masa-menu{margin:auto auto 8px}
 }
 @media(max-height:520px) and (orientation:landscape){
  #oyun.d3{grid-template-columns:minmax(0,1fr) clamp(191px,31vw,295px)}

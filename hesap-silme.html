@@ -1,0 +1,177 @@
+<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hesap silme · Ötüken Yolu</title><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#092833">
+<style>#haklar{--zer:#ffda8d;--kagit:#fff1d8;--cizgi:#a88049;box-sizing:border-box;padding:0;color:var(--kagit);background:linear-gradient(135deg,#123e44,#061c25 60%);font:16px/1.52 system-ui,sans-serif;width:min(740px,95vw);border:1px solid var(--cizgi);border-radius:17px;overflow-wrap:anywhere;overscroll-behavior:contain;box-shadow:0 15px 60px #02101777}
+#haklar *{box-sizing:border-box}
+#haklar header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:18px 5% 12px}
+#haklar h1,#haklar h2{font-family:Georgia,serif;line-height:1.17;color:var(--zer);margin:4px 0;font-size:clamp(23px,5vw,34px);font-weight:bold}
+#haklar h1:focus,#haklar [role=status]:focus{outline:none}
+#haklar h2{font-size:21px;margin-top:22px}
+#haklar small{font-size:12px;letter-spacing:2px;color:#9bdfd6}
+#haklar nav,.hak-yollar{display:flex;gap:4px 10px;justify-content:center;flex-wrap:wrap;align-items:center}
+#haklar nav{background:#001c22a1;padding:6px 3%;border-block:1px solid #bd9b605c}
+#haklar a,#defter [data-hak],#giris .hak-yollar a{color:var(--zer,#ffdc9c);text-underline-offset:3px}
+#haklar nav a,#giris .hak-yollar a{display:flex;align-items:center;justify-content:center;padding:5px;min-height:40px;font-size:14px;font-weight:600}
+#haklar nav a[aria-current]{background:#ffe2a0;color:#231806;border-radius:6px;padding-inline:10px;text-decoration:none}
+#haklar article{padding:6px 5% 22px}
+#haklar p,#haklar ul{margin:12px 0}
+#haklar ul{padding-left:21px}
+#haklar li+li{margin-top:6px}
+#haklar form{display:grid;gap:14px}
+#haklar .hak-tarih{font-size:14px;color:#9bdfd6}
+#haklar .hak-uyari{color:#ffd0bc;background:#6925237a;border-left:3px solid #eb866a;border-radius:4px;padding:12px;font-weight:bold}
+#haklar label{display:grid;gap:5px;font-weight:600}
+#haklar input,#haklar textarea{width:100%;min-width:0;border:1px solid var(--cizgi);border-radius:8px;padding:10px;font:16px system-ui;background:#fff4da;color:#17272b;min-height:46px}
+#haklar textarea{resize:vertical}
+#haklar label.hak-onay,#defter #oturum-form .hak-onay{display:flex;gap:10px;align-items:flex-start;min-height:44px;font-size:15px}
+#haklar .hak-onay input,#defter #oturum-form .hak-onay input{flex:none;width:22px;height:22px;min-height:22px;accent-color:#157c76;margin:2px 0}
+#haklar button{border:1px solid #ceae74;border-radius:8px;min-height:44px;cursor:pointer;font:600 16px system-ui;padding:8px 14px;background:transparent;color:var(--kagit)}
+#haklar [type=submit]{background:#ffd681;color:#22190c}
+#haklar [data-islem=sil] button{background:#852f29;color:#fff4e3;border-color:#ed896e}
+#haklar [role=status]{font-weight:bold;color:var(--zer);white-space:pre-line}
+#haklar [hidden]{display:none!important}
+#haklar button:disabled{opacity:.65;cursor:wait}
+#haklar:modal{overflow:auto}
+#haklar::backdrop{background:#03151cc9}
+#haklar .hak-kapat{flex:none}
+#defter .hak-sil{display:block;color:#ffd0bc;margin:10px 0;text-underline-offset:3px}
+@media(max-width:500px){
+ #haklar nav{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+ #haklar nav a{font-size:13px}
+ #giris .hak-yollar{gap:2px}
+ #giris .hak-yollar a{font-size:13px}
+}
+
+body{background:radial-gradient(ellipse at 50% 0,#164d53,#051921 75%) fixed;margin:0;padding:clamp(12px,4vw,40px) 0}
+#haklar{margin:auto}.hak-kapat{display:none}footer{text-align:center;padding:22px}footer a{font:600 16px system-ui;color:#ffdf9c}
+</style></head><body><main id="haklar" data-ilk="hesap-silme"><header><div><small>ÖTÜKEN YOLU</small><h1 id="haklar-baslik" tabindex="-1">Hesap silme</h1></div><button class="hak-kapat" type="button" data-kapat>Kapat</button></header>
+<nav aria-label="Gizlilik ve hesap">
+<a href="gizlilik.html" data-hak="gizlilik">Gizlilik</a>
+<a href="kullanim-kosullari.html" data-hak="kullanim-kosullari">Kullanım koşulları</a>
+<a href="hesap-silme.html" data-hak="hesap-silme">Hesap silme</a>
+<a href="gizlilik.html#talep" data-hak="talep">İletişim</a>
+</nav>
+<article data-sayfa="gizlilik" hidden>
+<p class="hak-tarih">Ötüken Yolu · 28 Aralık 2026 · Sürüm 1</p>
+<p>Bu politika Ötüken Yolu’nun web ve Android sürümlerini kapsar. Oyunla ilgili kişisel verilerin için Ötüken Yolu ekibine <a data-hak="talep" href="gizlilik.html#talep">gizlilik talep formundan</a> ulaşabilirsin.</p>
+<h2>Hesap açmadan oynama</h2>
+<p>Aynı cihazda veya bilgisayara karşı oynamak için hesap gerekmez. Misafir profili, cihaz tercihleri, yarım kalan oyunlar ve yerel maç geçmişi cihazında saklanır. Bunları uygulama veya site verilerini temizleyerek kaldırabilirsin. Bu işlem çevrimiçi hesabını silmez. Yerel maçlarını hesabına aktarırsan oyuncu adları ve maç kayıtları sunucuya da gönderilir.</p>
+<h2>Çevrimiçi oyun ve hesabın</h2>
+<p>Girdiğin bilgiler, oyun hareketleri ve bağlantı istekleri üzerinden otomatik olarak veri alırız. Hesabı ve çevrimiçi özellikleri sağlamak için kullanıcı adını, parolanın doğrulama özetini, koşul kabul kaydını, profilini, oturumlarını, arkadaşlıkları, davetleri, maç sonuçlarını, tekrarları, sıralamayı ve turnuvaları işleriz. Parolanı düz metin olarak saklamayız. Hesap için e-posta istemeyiz.</p>
+<p>Çevrimiçi adın, müsaitlik durumun ve sonuçların kullandığın özelliğe göre arkadaşların, rakiplerin, sıralamayı görüntüleyenler veya turnuva katılımcıları tarafından görülebilir. Diğer katılımcılar turnuva maçını canlı izleyebilir. Görünen adlarda kişisel iletişim bilgisi kullanma.</p>
+<h2>Mikrofon ve bildirimler</h2>
+<p>İzin verdiğinde mikrofon sesi WebRTC ile sohbete bağlı oyuncu ve izleyicilere iletilir. Oyun sunucusu konuşma sesini kaydetmez. Bas konuş düğmesini bıraktığında ses gönderimi durur. Tek dokunuş modunda tekrar dokunarak kapatabilirsin. Bağlantı kurulurken ağ adresin diğer katılımcılara ve Cloudflare STUN hizmetine görünebilir.</p>
+<p>Android bildirimlerini açtığında Google Firebase Cloud Messaging ve Firebase Installations kurulum tanımlayıcılarını, uygulama ve cihaz bilgilerini işler. Sunucu bildirim adresini, tercihlerini ve oturumunu eşleştirir. Davet veya oyuncu bilgileri bildirimde görünebilir. Cihaz ayarlarında tüm bildirim türlerini kaldırıp kaydedebilir, Android ayarlarından mikrofon ve bildirim izinlerini kapatabilirsin.</p>
+<h2>Hizmet sağlayıcılar ve güvenlik</h2>
+<p>Vercel barındırma, özel dosya depolama ve geçici önbellek hizmetlerini sağlar. Sunucuya HTTPS ile bağlanılır. Bağlantı adresi ve teknik istek bilgileri altyapıda işlenebilir. Kötüye kullanımı sınırlamak için adresin özetini kullanırız. Bu hizmetler nedeniyle veriler Türkiye dışında işlenebilir. Oyun, verilerini reklam amaçlı satmaz.</p>
+<h2>Saklama ve silme</h2>
+<p>Oturumların geçerliliği en fazla 30 gündür. Geçici oda önbelleği her yazımdan sonra en fazla 14 gün, ses bağlantısı sinyalleri kısa süreyle tutulur. Hesap ve hesaba bağlı kalıcı maç kayıtları hesap silinene kadar saklanır. Hizmet sağlayıcıların teknik günlükleri ve yedekleri kendi saklama döngülerine tabidir.</p>
+<p><a data-hak="hesap-silme" href="hesap-silme.html">Hesabını ve ilişkili verileri sil</a> bölümünde kalıcı silmeyi başlatabilirsin. Diğer oyuncuların sonuçları ayrılan oyuncunun adı kaldırılarak korunur. Eski kayıtların başka birine bağlanmasını önlemek için kullanıcı adının tek yönlü özeti kalıcı olarak ayrılır.</p>
+<h2>Hakların ve taleplerin</h2>
+<p>Verilerin hakkında bilgi alma, düzeltme, silme ve aktarımları öğrenme taleplerin veya itirazların için <a data-hak="talep" href="gizlilik.html#talep">iletişim formunu</a> kullanabilirsin. Yanıt adresi ve mesaj özel depoda, talebin takibi ve yanıtlanması için tutulur. Talep tamamlanınca yasal saklama gereklilikleri dışında kaldırılır. Bu kayıt oyun hesabından ayrıdır.</p>
+</article>
+<article data-sayfa="kullanim-kosullari" hidden>
+<p class="hak-tarih">Ötüken Yolu · 28 Aralık 2026 · Sürüm 1</p>
+<p>Bu koşullar Ötüken Yolu’nun web ve Android sürümlerindeki hizmetleri kapsar. Çevrimiçi hesap açmadan önce koşulları oku. Kişisel verilerin nasıl işlendiğini <a data-hak="gizlilik" href="gizlilik.html">gizlilik politikasında</a> bulabilirsin.</p>
+<h2>Hesap ve erişim</h2>
+<p>Kendi hesabını kullan, parolanı koru ve başkalarıyla paylaşma. Başka bir kişiyi taklit etme. Kayıt sırasında e-posta alınmadığı için e-posta ile parola sıfırlama yoktur. Hesap erişimini kaybedersen gizlilik formunu kullanabilirsin. Güvenli şekilde sahipliği doğrulanamayan hesaplarda işlem yapılamayabilir.</p>
+<h2>Oyuncu davranışı</h2>
+<p>Oyuncu ve turnuva adları, davetler, sesli sohbet ve izleyici katılımı dahil tüm etkileşimlerde saygılı ol. Hakaret, taciz, tehdit, nefret söylemi, cinsel istismar, müstehcen içerik, zorbalık, spam, dolandırıcılık ve izinsiz kişisel bilgi paylaşımı yasaktır. Başkalarının sesini veya özel bilgilerini izinsiz kaydetme ya da yayımlama.</p>
+<p>Hile, otomatik kötüye kullanım, başkalarının hesaplarına erişme, sonuçlara müdahale ve hizmeti aksatma yasaktır. İhlal durumunda içerik kaldırılabilir, iletişim veya hesap erişimi sınırlandırılabilir. Bir ihlali bildirmek veya itiraz etmek için <a data-hak="talep" href="gizlilik.html#talep">ekibe ulaş</a>.</p>
+<h2>Oyun ve içerikler</h2>
+<p>Oyunu kişisel kullanımın için oynayabilirsin. Görseller, müzik, yazılım ve diğer içerikler üzerindeki haklar ilgili hak sahiplerine aittir. Başkalarının haklarını ihlal eden içerikler paylaşma. Çevrimiçi hizmetler bağlantı ve bakım koşullarına bağlıdır. Güncellemeler yayımlandığında güncel koşullar ve tarihi burada gösterilir. Yasal hakların saklıdır.</p>
+<h2>Hesabı kapatma</h2>
+<p><a data-hak="hesap-silme" href="hesap-silme.html">Hesabını silme</a> işlemi geri alınamaz. Tamamlanan ortak sonuçlar korunur. Devam eden masalar kapanır ve katılamayacağın karşılaşmalardan puan doğmaz.</p>
+</article>
+<article data-sayfa="hesap-silme">
+<p class="hak-uyari">Bu işlem kalıcıdır. Aynı kullanıcı adıyla yeniden kayıt olamazsın.</p>
+<p>Ötüken Yolu hesabını uygulamayı yüklemeden de silebilirsin. Hesap sahibi olduğunu doğrulamak için kullanıcı adını ve mevcut parolanı gir.</p>
+<ul><li>Profilin, oturumların, arkadaşlıkların, davetlerin, bildirim adreslerin, genel sıralama kaydın, kişisel arşivin ve tekrarların kaldırılır.</li>
+<li>Ortak maç sonuçlarında ve başlamış turnuvalarda adın kaldırılır. Açık masaların kapanır. Oynanmamış eşleşmelerin puan verilmeden iptal edilir.</li>
+<li>Adının tekrar kullanılmasını önleyen tek yönlü özet saklanır. Misafir kayıtları, başka cihazlardaki yerel kopyalar ve ayrı destek talepleri bu işlemin dışındadır.</li></ul>
+<p>Silme doğrulamanın ardından başlar. Tamamlandığında burada onay görürsün. Kesinti olursa aynı bilgilerle yeniden dene. Parolana erişemiyorsan <a data-hak="talep" href="gizlilik.html#talep">gizlilik talebi gönder</a>.</p>
+<form data-islem="sil" method="post">
+<label>Kullanıcı adı<input name="id" required autocomplete="username" autocapitalize="none" spellcheck="false" minlength="3" maxlength="16" pattern="[a-zA-Z][a-zA-Z0-9_]{2,15}"></label>
+<label>Mevcut parola<input name="parola" type="password" required autocomplete="current-password" minlength="12" maxlength="128"></label>
+<label class="hak-onay"><input name="onay" type="checkbox" value="SİL" required> Hesabımın ve ilişkili verilerin kalıcı olarak silinmesini istiyorum.</label>
+<button type="submit">Hesabımı kalıcı olarak sil</button></form>
+<p role="status" tabindex="-1"></p>
+</article>
+<article data-sayfa="talep" hidden>
+<p>Ötüken Yolu ekibine hesap açmadan ulaşabilirsin. Bu form kendiliğinden hesap silmez. Parolanı, kimlik numaranı veya doğrulama kodlarını yazma.</p>
+<form data-islem="talep" method="post">
+<label>Yanıt için e-posta<input type="email" name="eposta" required maxlength="254" autocomplete="email"></label>
+<label>Talebin<textarea name="metin" required minlength="10" maxlength="1600" rows="5"></textarea></label>
+<p>Adresin yalnızca talebinle ilgili iletişim için kullanılır. <a href="gizlilik.html" data-hak="gizlilik">Gizlilik politikası</a></p>
+<button type="submit">Talebimi gönder</button></form><p role="status" tabindex="-1"></p>
+</article>
+</main>
+<footer><a href="/">Ötüken Yolu’na dön</a></footer>
+<script>function haklariBagla(pano,uygulama){
+ const basliklar={'gizlilik':'Gizlilik politikası','kullanim-kosullari':'Kullanım koşulları','hesap-silme':'Hesap silme',talep:'Gizlilik talebi'};
+ const baslik=pano.querySelector('h1');
+ let mesgul=false;
+ function goster(sayfa){
+  if(mesgul||!Object.hasOwn(basliklar,sayfa))return;
+  baslik.textContent=basliklar[sayfa];
+  for(const b of pano.querySelectorAll('article'))b.hidden=b.dataset.sayfa!==sayfa;
+  for(const a of pano.querySelectorAll('nav a')){
+   if(a.dataset.hak===sayfa)a.setAttribute('aria-current','page');
+   else a.removeAttribute('aria-current');
+  }
+  if(uygulama){
+   const alan=pano.querySelector('[name=id]'),kim=uygulama.id();
+   alan.readOnly=!!kim;
+   if(kim)alan.value=kim;
+   if(!pano.open)pano.showModal();
+   pano.scrollTop=0;baslik.focus({preventScroll:true});
+  }
+ }
+ if(uygulama){
+  document.addEventListener('click',e=>{
+   const a=e.target.closest('[data-hak]');
+   if(a){e.preventDefault();goster(a.dataset.hak)}
+  });
+  pano.addEventListener('cancel',e=>{if(mesgul)e.preventDefault()});
+  pano.addEventListener('close',()=>{
+   for(const f of pano.querySelectorAll('form')){f.reset();f.hidden=false}
+   for(const msg of pano.querySelectorAll('[role=status]'))msg.textContent='';
+  });
+ }else{
+  const ac=()=>goster(location.hash==='#talep'?'talep':pano.dataset.ilk);
+  ac();addEventListener('hashchange',ac);
+ }
+ pano.addEventListener('submit',async e=>{
+  e.preventDefault();
+  if(mesgul)return;
+  const f=e.target,a=f.dataset.islem,veri=Object.fromEntries(new FormData(f));
+  const msg=f.nextElementSibling,tus=f.querySelector('button'),kapat=pano.querySelector('.hak-kapat');
+  if(location.protocol==='file:'){msg.textContent='Bu işlem için çevrimiçi sürümü aç.';return}
+  if(a==='sil'&&!confirm('@'+veri.id+' hesabı kalıcı olarak silinsin mi? Bu işlem geri alınamaz.'))return;
+  mesgul=true;tus.disabled=true;if(kapat)kapat.disabled=true;
+  msg.textContent=a==='sil'?'Hesap doğrulanıyor ve kayıtlar kaldırılıyor…':'Talep kaydediliyor…';
+  try{
+   const r=await fetch('/api/oda',{method:'POST',headers:{'Content-Type':'application/json','X-Otuken':'1'},
+    body:JSON.stringify({is:'hesap',a,...veri,sahip:a==='sil'?uygulama?.id():undefined}),signal:AbortSignal.timeout(100000)});
+   const sonuc=await r.json();
+   if(!r.ok)throw new Error(sonuc.hata||'İşlem tamamlanamadı.');
+   if(a==='sil'?!sonuc.silindi:!sonuc.no)throw new Error('İşlem doğrulanamadı.');
+   f.reset();f.hidden=true;
+   if(a==='sil'){
+    msg.textContent='Hesabın silindi. Tüm oturumların kapatıldı.';
+    const id=veri.id.trim().toLowerCase();
+    try{
+     for(const key of Object.keys(localStorage))if(key.startsWith('otuken-'+id+':'))localStorage.removeItem(key);
+     await uygulama?.silindi(id);
+    }catch{msg.textContent+=' Bu cihazdaki yerel kopyaları uygulama ayarlarından temizleyebilirsin.'}
+   }else msg.textContent='Talebin kaydedildi. Başvuru numaranı sakla.\n'+sonuc.no;
+  }catch(err){
+   msg.textContent=err.name==='Error'?err.message:'Bağlantı kesildi. Sonucu doğrulamak için bağlantını kontrol edip yeniden dene.';
+  }finally{
+   if(f.elements.parola)f.elements.parola.value='';
+   mesgul=false;tus.disabled=false;if(kapat)kapat.disabled=false;
+   msg.focus();
+  }
+ });
+}
+
+haklariBagla(document.getElementById('haklar'));</script></body></html>

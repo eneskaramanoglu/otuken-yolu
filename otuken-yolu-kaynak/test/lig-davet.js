@@ -6,7 +6,7 @@ const sosyal=(x,islem,hedef,no,kod,durum)=>x.api('sosyal',{islem,hedef:hedef.id,
 const liste=async x=>(await x.api('sosyal',{islem:'yokla',hal:'menu',sayfa:'a'.repeat(24),yenile:true})).satirlar;
 async function test(){
  const [a,b,c,d]=['bilge','ayla','ayaz','ayla'].map(cihaz);
- for(const x of [a,b,c])await x.api('kayit',{id:x.id,parola});
+ for(const x of [a,b,c])await x.api('kayit',{kosul:'1',id:x.id,parola});
  await d.api('giris',{id:d.id,parola});
  const kur=async ad=>(await a.api('ligKur',{ad})).kod;
  const kod=await kur('Bozkır'),iki=await kur('Bahar');

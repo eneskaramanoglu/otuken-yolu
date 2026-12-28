@@ -4,9 +4,11 @@ const EK=`<meta name="description" content="682 Göktürk ayaklanmasında geçen
 <meta property="og:title" content="Ötüken Yolu"><meta property="og:description" content="Kurt başlı tuğu Ötüken’e ulaştır ya da peşine düş. İki kişilik 3B masa oyunu."><meta property="og:type" content="website"><meta property="og:url" content="https://otuken-yolu.vercel.app/"><meta property="og:locale" content="tr_TR"><meta property="og:image" content="https://otuken-yolu.vercel.app/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
 <meta name="robots" content="noindex"><meta name="theme-color" content="#0d4756"><link rel="icon" href="favicon.svg"><link rel="manifest" href="oyun.webmanifest"><link rel="apple-touch-icon" href="masa/tug-192.png"><link rel="preload" href="three.min.js" as="script"><script>window.OTUKEN_WEB=1</script>
 </head>`;
-let s=['head.html','sprites.html','body.html'].map(f=>oku('kaynak/'+f)).join('')+'<script>\n'+['engine.js','ders.js','rakip.js','gunluk.js','arsiv.js','tema.js','sahne.js','bozkir.js','savas.js','sesler.js','strateji.js','rehber.js','models.js','art.js','harita.js','yol.js','susleme.js','hamle.js','isaret.js','jest.js','view3d.js','konus.js','cihaz.js','ui.js','muzik.js'].map(f=>oku('kaynak/'+f)).join('')+'</script></body></html>\n';
+let s=['head.html','sprites.html','body.html'].map(f=>oku('kaynak/'+f)).join('')+'<script>\n'+['engine.js','ders.js','rakip.js','gunluk.js','arsiv.js','tema.js','sahne.js','bozkir.js','savas.js','sesler.js','strateji.js','rehber.js','models.js','art.js','harita.js','yol.js','susleme.js','hamle.js','isaret.js','jest.js','view3d.js','konus.js','haklar.js','cihaz.js','ui.js','muzik.js'].map(f=>oku('kaynak/'+f)).join('')+'</script></body></html>\n';
+const haklar=oku('kaynak/haklar.html'),hakStil=oku('kaynak/haklar.css');
+s=s.replace('<!-- HAKLAR -->',()=>haklar);
 s=s.replace('/* MASA EKLERİ */',()=>oku('kaynak/egitim.js')+'\n'+oku('kaynak/lobi.js')+'\n'+['defter','kupa','tekrar','hesap','arkadas','merkez','kilavuz','ittifak','dokunmatik','kurtarma','bildirim'].map(k=>oku('kaynak/'+k+'.js')).join('\n'));
-s=s.replace('<main id="oyun"',()=>'<style>'+oku('kaynak/paneller.css')+oku('kaynak/ekran.css')+oku('kaynak/konus.css')+oku('kaynak/rehber.css')+oku('kaynak/modlar.css')+oku('kaynak/defter.css')+oku('kaynak/hesap.css')+oku('kaynak/arkadas.css')+oku('kaynak/kilavuz.css')+oku('kaynak/ittifak.css')+oku('kaynak/dokunmatik.css')+oku('kaynak/yerlesim.css')+'</style><main id="oyun"');
+s=s.replace('<main id="oyun"',()=>'<style>'+oku('kaynak/paneller.css')+oku('kaynak/ekran.css')+oku('kaynak/konus.css')+oku('kaynak/rehber.css')+oku('kaynak/modlar.css')+oku('kaynak/defter.css')+oku('kaynak/hesap.css')+oku('kaynak/arkadas.css')+oku('kaynak/kilavuz.css')+oku('kaynak/ittifak.css')+oku('kaynak/dokunmatik.css')+oku('kaynak/yerlesim.css')+hakStil+'</style><main id="oyun"');
 s=s.replace('<main id="giris"',()=>'<style>'+oku('kaynak/menu.css')+oku('kaynak/muzik.css')+'</style><main id="giris"');
 const i=s.indexOf('<meta name="claude:search"');if(i>=0)s=s.slice(0,i)+s.slice(s.indexOf('>',i)+2);
 if(s.split('</head>').length!==2)throw Error('</head> bir kez geçmeli');s=s.replace('</head>',()=>EK);
@@ -45,6 +47,18 @@ The above copyright notice and this permission notice shall be included in all c
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE. */
 `;
 yaz('masa/qr.js',lisans+require('esbuild').transformSync(qr,{minify:true,legalComments:'none'}).code);
+const sayfalar={'gizlilik':'Gizlilik politikası','kullanim-kosullari':'Kullanım koşulları','hesap-silme':'Hesap silme'};
+for(const [ad,baslik] of Object.entries(sayfalar)){
+ const icerik=haklar.replace('Gizlilik politikası</h1>',baslik+'</h1>').replace(/<article data-sayfa="([^"]+)">/g,(m,k)=>k===ad?m:m.slice(0,-1)+' hidden>');
+ yaz(ad+'.html',`<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>${baslik} · Ötüken Yolu</title><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#092833">
+<style>${hakStil}
+body{background:radial-gradient(ellipse at 50% 0,#164d53,#051921 75%) fixed;margin:0;padding:clamp(12px,4vw,40px) 0}
+#haklar{margin:auto}.hak-kapat{display:none}footer{text-align:center;padding:22px}footer a{font:600 16px system-ui;color:#ffdf9c}
+</style></head><body><main id="haklar" data-ilk="${ad}">${icerik}</main>
+<footer><a href="/">Ötüken Yolu’na dön</a></footer>
+<script>${oku('kaynak/haklar.js')}\nhaklariBagla(document.getElementById('haklar'));</script></body></html>\n`);
+}
 const liste=['/','/oyun.webmanifest','/favicon.svg','/three.min.js',...fs.readdirSync(path.join(hedef,'masa')).sort().map(f=>'/masa/'+f)];
 const hash=require('node:crypto').createHash('sha256').update(s);
 for(const ad of liste.slice(1))hash.update(fs.readFileSync(ad==='/three.min.js'?K('node_modules/three/build/three.min.js'):ad==='/favicon.svg'?K('yayin/favicon.svg'):path.join(hedef,ad)));
@@ -53,5 +67,5 @@ if(yerel){console.log('Yerel oyun hazır');return}
 fs.mkdirSync(K('site/api'),{recursive:true});
 for(const f of fs.readdirSync(K('yayin')))fs.copyFileSync(K('yayin/'+f),K('site/'+f));
 fs.copyFileSync(K('node_modules/three/build/three.min.js'),K('site/three.min.js'));
-require('esbuild').buildSync({stdin:{contents:oku('kaynak/engine.js')+'\n'+oku('kaynak/rakip.js')+'\n'+oku('kaynak/gunluk.js')+'\n'+oku('sunucu/bildirim.js')+'\n'+oku('sunucu/hesap.js')+'\n'+oku('sunucu/arkadas.js')+'\n'+oku('sunucu/oda.js'),resolveDir:K('sunucu'),sourcefile:'oda.js'},bundle:true,minifyWhitespace:true,legalComments:'eof',platform:'node',target:'node20',format:'cjs',outfile:K('site/api/oda.js'),logLevel:'warning',alias:{'@vercel/functions':K('node_modules/@vercel/functions/cache/index.js')}});
+require('esbuild').buildSync({stdin:{contents:oku('kaynak/engine.js')+'\n'+oku('kaynak/rakip.js')+'\n'+oku('kaynak/gunluk.js')+'\n'+oku('sunucu/bildirim.js')+'\n'+oku('sunucu/hesap.js')+'\n'+oku('sunucu/gizlilik.js')+'\n'+oku('sunucu/arkadas.js')+'\n'+oku('sunucu/oda.js'),resolveDir:K('sunucu'),sourcefile:'oda.js'},bundle:true,minifyWhitespace:true,legalComments:'eof',platform:'node',target:'node20',format:'cjs',outfile:K('site/api/oda.js'),logLevel:'warning',alias:{'@vercel/functions':K('node_modules/@vercel/functions/cache/index.js')}});
 console.log('Hazır: site klasörü');

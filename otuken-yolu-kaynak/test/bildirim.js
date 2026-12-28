@@ -16,7 +16,7 @@ global.fetch=async(url,opts)=>{
 (async()=>{
  const a=cihaz('alp'),b=cihaz('bilge'),b2=cihaz('bilge'),c=cihaz('aysu');
  const parola='deneme-uzun-parola';
- for(const x of [a,b,c])await x.api('kayit',{id:x.id,parola});
+ for(const x of [a,b,c])await x.api('kayit',{kosul:'1',id:x.id,parola});
  await b2.api('giris',{id:'bilge',parola});
  const adres='z'.repeat(145),adres2='f'.repeat(148);
  const kayit={adres,istek:true,davet:true,lig:true};

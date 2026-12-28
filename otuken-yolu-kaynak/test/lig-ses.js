@@ -17,7 +17,7 @@ async function test(){
  const hesaplar=['tugra','bilge','ayaz','suna','konuk'].map(cihaz);
  const [a,b,c,d,yabanci]=hesaplar;
  const parola=randomBytes(16).toString('hex');
- for(const x of hesaplar)await x.api('kayit',{id:x.id,parola});
+ for(const x of hesaplar)await x.api('kayit',{kosul:'1',id:x.id,parola});
  const {kod}=await a.api('ligKur',{ad:'Ses'});
  for(const x of [b,c,d])await x.api('katil',{kod});
  await a.api('basla',{kod});

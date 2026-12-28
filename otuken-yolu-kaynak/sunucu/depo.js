@@ -1,5 +1,5 @@
 // Kalıcı dosyalar sadece sunucuya açıktır. Koşullu yazma başka bir cihazın değişikliklerini korur.
-const {get,put,head,BlobPreconditionFailedError}=require('@vercel/blob');
+const {get,put,head,list,del,BlobPreconditionFailedError}=require('@vercel/blob');
 const bolum=process.env.VERCEL_ENV==='production'?'oyun-v1':'deneme-v1';
 const yol=id=>bolum+'/'+id+'.json';
 async function al(id){
@@ -33,4 +33,27 @@ async function yaz(id,veri,tag){
  if(kontrol?.tag.metin!==tag.metin)return false;
  return kaydet(metadata.etag);
 }
-module.exports={al,yaz,aktif:!!(process.env.BLOB_READ_WRITE_TOKEN||process.env.BLOB_STORE_ID)};
+// Listeleme yalnızca geçerli dağıtımın özel alanında, sabit sunucu önekleriyle yapılır.
+async function liste(oneki){
+ const kok=bolum+'/',prefix=kok+oneki,ids=[];
+ let cursor;
+ do{
+  const sayfa=await list({prefix,cursor,limit:500});
+  for(const {pathname} of sayfa.blobs){
+   if(pathname.startsWith(prefix)&&pathname.endsWith('.json'))ids.push(pathname.slice(kok.length,-5));
+  }
+  cursor=sayfa.hasMore?sayfa.cursor:undefined;
+ }while(cursor);
+ return ids;
+}
+async function sil(id,tag){
+ if(!tag)return;
+ const path=yol(id),metadata=await head(path);
+ if(!metadata.etag)throw Error('Dosya sürümü okunamadı.');
+ if(metadata.etag!==tag.etag){
+  const kontrol=await al(id);
+  if(kontrol?.tag.metin!==tag.metin)throw Error('Dosya değişti.');
+ }
+ await del(path,{ifMatch:metadata.etag});
+}
+module.exports={al,yaz,liste,sil,aktif:!!(process.env.BLOB_READ_WRITE_TOKEN||process.env.BLOB_STORE_ID)};

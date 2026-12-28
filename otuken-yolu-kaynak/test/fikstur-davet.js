@@ -6,7 +6,7 @@ const yokla=(x,hal='menu')=>x.api('sosyal',{islem:'yokla',sayfa:'b'.repeat(24),h
 async function test(){
  const [a,b,c,d]=['kagan','alp','bilge','alp'].map(cihaz);
  const parola=randomBytes(18).toString('hex');
- for(const x of [a,b,c])await x.api('kayit',{id:x.id,parola});
+ for(const x of [a,b,c])await x.api('kayit',{kosul:'1',id:x.id,parola});
  await d.api('giris',{id:d.id,parola});
  const {kod}=await a.api('ligKur',{ad:'Bozkır'});
  await b.api('katil',{kod});

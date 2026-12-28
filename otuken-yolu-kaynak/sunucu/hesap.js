@@ -18,7 +18,9 @@ const profilAl=x=>({
 async function getir(id){return (await depo.al(id))?.veri}
 async function guncelle(id,degistir){
  for(let i=0;i<6;i++){
-  const x=await depo.al(id),v=degistir(x?.veri);
+  const x=await depo.al(id);
+  if(id.startsWith('uyeler/')&&(!x||x.veri.siliniyor))girisGerek();
+  const v=degistir(x?.veri);
   if(v===undefined)return x?.veri;
   if(await depo.yaz(id,v,x?.tag))return v;
  }
@@ -39,7 +41,7 @@ async function oturum(q,hafif=false){
  const [,id,bilet]=parca,h=ozetle(bilet);
  if(hafif&&await c().get('oturum:'+h)===id)return {id,h};
  const u=await getir(anahtar(id));
- if(!u?.izin.some(x=>x.h===h&&x.son>Date.now()))return null;
+ if(u?.siliniyor||!u?.izin.some(x=>x.h===h&&x.son>Date.now()))return null;
  if(hafif)await c().set('oturum:'+h,id,{ttl:30,name:'oturum'});
  return {id,h,u};
 }
@@ -61,11 +63,13 @@ async function giris(b,q,s){
  const mevcut=yeni?null:await getir(anahtar(id)),tuz=mevcut?.tuz||rastgele(16);
  const hash=await parola(b.parola,tuz),v=rastgele(32),izin={h:ozetle(v),son:Date.now()+sureSn*1000};
  if(yeni){
+  gerekli(b.kosul==='1','Kayıt için güncel kullanım koşullarını kabul et. Eski bir sürüm kullanıyorsan oyunu güncelle.');
+  gerekli(!await getir('ayrilan/'+ozetle(id)),'Bu kullanıcı adı kullanılamıyor.',409);
   const profil=profilAl(b.profil);if(!profil.ad)profil.ad=id;
-  const u={id,tuz,ozet:hash.toString('hex'),izin:[izin],profil,surum:1,ligler:[],odalar:[]};
+  const u={id,tuz,kosul:{surum:b.kosul,t:Date.now()},ozet:hash.toString('hex'),izin:[izin],profil,surum:1,ligler:[],odalar:[]};
   gerekli(await depo.yaz(anahtar(id),u),'Bu kullanıcı adı alınmış. Başka bir ad seç.',409);
  }else{
-  gerekli(mevcut&&timingSafeEqual(hash,Buffer.from(mevcut.ozet,'hex')),'Kullanıcı adı veya parola hatalı.',403);
+  gerekli(mevcut&&!mevcut.siliniyor&&timingSafeEqual(hash,Buffer.from(mevcut.ozet,'hex')),'Kullanıcı adı veya parola hatalı.',403);
   await guncelle(anahtar(id),u=>{
    gerekli(u.ozet===mevcut.ozet,'Tekrar giriş yap.',403);
    u.izin=[izin,...u.izin.filter(x=>x.son>Date.now())].slice(0,12);return u;
@@ -236,7 +240,7 @@ async function aktar(id,b){
 }
 const ligKodu=()=>Array.from({length:10},()=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[randomInt(32)]).join('');
 function fiksturTarafi(f,id,rakip){
- gerekli(f&&!f.win&&(f.G===id||f.T===id),'Bu karşılaşma sana ait değil veya tamamlandı.',403);
+ gerekli(f&&!f.iptal&&!f.win&&(f.G===id||f.T===id),'Bu karşılaşma sana ait değil veya tamamlandı.',403);
  const p=f.G===id?'G':'T';
  if(rakip)gerekli(f[opp(p)]===rakip,'Bu oyuncu seçilen maçtaki rakibin değil.',403);
  return p;
@@ -293,6 +297,8 @@ async function hesap(b,q,s){
  if(b.a==='bildirimHazir')return fcmKontrol(q);
  if(b.a==='durum'&&!q.headers.cookie)return {id:null};
  gerekli(depo.aktif,'Çevrimiçi depolama hazır değil.',503);
+ if(b.a==='sil')return hesapSil(b,q,s);
+ if(b.a==='talep')return gizlilikTalebi(b,q);
  if(b.a==='kayit'||b.a==='giris')return giris(b,q,s);
  const kim=await oturum(q,b.a==='ligSes'||b.a==='seyir'||b.a==='sosyal'&&b.islem==='yokla');
  if(b.a==='sosyal'){

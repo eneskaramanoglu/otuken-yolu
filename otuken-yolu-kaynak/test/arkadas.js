@@ -13,7 +13,7 @@ function oyuncu(id){
 async function test(){
  const a=oyuncu('bilge'),b=oyuncu('ayla'),c=oyuncu('ayaz'),d=oyuncu('ayla');
  const parola=gizli();
- for(const x of [a,b,c])await x.api('kayit',{id:x.id,parola});
+ for(const x of [a,b,c])await x.api('kayit',{kosul:'1',id:x.id,parola});
  await d.api('giris',{id:d.id,parola});
  await a.yokla();await b.yokla();
  await c.sosyal('yokla',{sahip:a.id,hal:'menu',sayfa:c.sayfa},401);

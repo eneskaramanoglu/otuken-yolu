@@ -4,7 +4,7 @@ const {cihaz,db,on,hamleler}=require('./hesap');
 async function test(){
  const [a,b,c,d]=['kagan','alp','bilge','ayaz'].map(cihaz);
  const parola=randomBytes(18).toString('hex');
- for(const x of [a,b,c,d])await x.api('kayit',{id:x.id,parola});
+ for(const x of [a,b,c,d])await x.api('kayit',{kosul:'1',id:x.id,parola});
  const {kod}=await a.api('ligKur',{ad:'Kupa'});
  for(const x of [b,c])await x.api('katil',{kod});
  await a.api('basla',{kod});

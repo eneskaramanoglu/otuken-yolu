@@ -87,6 +87,7 @@ function hesapPaneli(){
   const adet=aktarilacak().length,n=bekleyen(uye.id).length;
   return '<div class="ag-satir"><div><small>Çevrimiçi hesap</small><strong>@'+esc(uye.id)+'</strong></div>'+agTus('yenile','Yenile')+agTus('cikis','Çıkış yap')+'</div>'+
    (telefon?'<button type="button" class="line" data-telefon>Telefon bildirimleri</button>':'')+
+   '<a href="hesap-silme.html" class="hak-sil" data-hak="hesap-silme">Hesabımı sil</a>'+
    (n?'<p class="soluk">Eşitlenmeyi bekleyen maç işlemi · '+n+'. Tekrar denemek için Yenile düğmesine bas.</p>':'')+
    (adet?'<details class="ag-aktar"><summary>Bu cihazdan maç aktar · '+adet+'</summary><p>“'+esc(misafir.profil.ad)+'” profiline ait maçlar ve rakip adları özel geçmişine kopyalanır. Cihaz kayıtları korunur, genel puan değişmez.</p>'+agTus('aktar','Maçları hesabıma aktar')+'</details>':'');
  }
@@ -97,6 +98,7 @@ function hesapPaneli(){
   '<label>Kullanıcı adı<input name="kullanici" autocomplete="username" autocapitalize="none" minlength="3" maxlength="16" required placeholder="Ör. bilge_682"></label>'+
   '<label>Parola<input type="password" name="parola" minlength="12" maxlength="128" required autocomplete="'+(kayit?'new':'current')+'-password" placeholder="En az 12 karakter"></label>'+
   (kayit?'<p class="soluk">Kullanıcı adın çevrimiçi masada ve sıralamada görünür. a–z, 0–9 ve alt çizgi kullan. E-posta ile parola sıfırlama yok. Parolanı sakla.</p>':'')+
+  (kayit?'<label class="hak-onay"><input type="checkbox" name="kosul" value="1" required><span><a href="kullanim-kosullari.html" data-hak="kullanim-kosullari">Kullanım koşullarını</a> kabul ediyorum. <a href="gizlilik.html" data-hak="gizlilik">Gizlilik politikasını</a> okudum.</span></label>':'')+
   '<button class="gold">'+(kayit?'Hesap oluştur':'Giriş yap')+'</button></form>');
 }
 function genelPuan(){
@@ -126,9 +128,9 @@ function internetLigi(){
    '<div id="mac-davet-not" role="status">'+esc(macDavetNotu)+'</div>'+
    x.f.map((f,i)=>{
     const benim=f.G===uye.id||f.T===uye.id;
-    const y=f.win?(f.win.p?esc(f[f.win.p])+' kazandı':'Berabere'):f.canli?'<em class="yayin-isik">Canlı</em>':f.oda?(benim?'Masa açık':'Hazırlık'):'Bekliyor';
+    const y=f.iptal?'Oyuncu ayrıldı · İptal':f.win?(f.win.p?esc(f[f.win.p])+' kazandı':'Berabere'):f.canli?'<em class="yayin-isik">Canlı</em>':f.oda?(benim?'Masa açık':'Hazırlık'):'Bekliyor';
     return '<div class="an fikstur-mac"><span><b>'+(i+1)+'. '+esc(f.G)+' · '+esc(f.T)+'</b><small>'+y+'</small></span>'+
-     (benim?(f.win?tus('ozet-'+f.id,'Özet'):'<div data-fikstur="'+i+'">'+fiksturIslemleri(x,i)+'</div>'):f.canli?agTus('seyir-'+i,'Canlı izle','line seyir-ac'):'')+'</div>';
+     (f.iptal?'':benim?(f.win?tus('ozet-'+f.id,'Özet'):'<div data-fikstur="'+i+'">'+fiksturIslemleri(x,i)+'</div>'):f.canli?agTus('seyir-'+i,'Canlı izle','line seyir-ac'):'')+'</div>';
    }).join(''));
 }
 async function calis(fn){
@@ -146,7 +148,7 @@ defter.addEventListener('submit',e=>{
  calis(async()=>{
   const veri=Object.fromEntries(new FormData(f));
   if(f.id==='oturum-form'){
-   await istek(girisTuru,{id:veri.kullanici,parola:veri.parola,profil});
+   await istek(girisTuru,{id:veri.kullanici,parola:veri.parola,kosul:veri.kosul,profil});
    f.reset();return tazele('profil');
   }
   const x=await istek(f.id==='katilim-form'?'katil':'ligKur',veri);
@@ -195,6 +197,17 @@ async function ligeDon(){
  $('son').close();$('cik').click();sayfa('lig');
  if(uye)await calis(()=>tazele('lig'));
 }
+haklariBagla($('haklar'),{
+ id:()=>uye?.id,
+ async silindi(id){
+  if(uye?.id===id){
+   bagla({});girisTuru='';uyari='';
+   if(defter.open)sayfa('profil');
+  }
+  await kuyruk.hazir;
+  await Promise.all(bekleyen(id).map(k=>kuyruk.degistir(k.id,null)));
+ }
+});
 const hesapHazir=agAcik&&navigator.onLine?hesapYenile().catch(agHatasi):Promise.resolve();
 addEventListener('online',()=>{
  if(!agAcik)return;

@@ -1,0 +1,40 @@
+#haklar{--zer:#ffda8d;--kagit:#fff1d8;--cizgi:#a88049;box-sizing:border-box;padding:0;color:var(--kagit);background:linear-gradient(135deg,#123e44,#061c25 60%);font:16px/1.52 system-ui,sans-serif;width:min(740px,95vw);border:1px solid var(--cizgi);border-radius:17px;overflow-wrap:anywhere;overscroll-behavior:contain;box-shadow:0 15px 60px #02101777}
+#haklar *{box-sizing:border-box}
+#haklar header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:18px 5% 12px}
+#haklar h1,#haklar h2{font-family:Georgia,serif;line-height:1.17;color:var(--zer);margin:4px 0;font-size:clamp(23px,5vw,34px);font-weight:bold}
+#haklar h1:focus,#haklar [role=status]:focus{outline:none}
+#haklar h2{font-size:21px;margin-top:22px}
+#haklar small{font-size:12px;letter-spacing:2px;color:#9bdfd6}
+#haklar nav,.hak-yollar{display:flex;gap:4px 10px;justify-content:center;flex-wrap:wrap;align-items:center}
+#haklar nav{background:#001c22a1;padding:6px 3%;border-block:1px solid #bd9b605c}
+#haklar a,#defter [data-hak],#giris .hak-yollar a{color:var(--zer,#ffdc9c);text-underline-offset:3px}
+#haklar nav a,#giris .hak-yollar a{display:flex;align-items:center;justify-content:center;padding:5px;min-height:40px;font-size:14px;font-weight:600}
+#haklar nav a[aria-current]{background:#ffe2a0;color:#231806;border-radius:6px;padding-inline:10px;text-decoration:none}
+#haklar article{padding:6px 5% 22px}
+#haklar p,#haklar ul{margin:12px 0}
+#haklar ul{padding-left:21px}
+#haklar li+li{margin-top:6px}
+#haklar form{display:grid;gap:14px}
+#haklar .hak-tarih{font-size:14px;color:#9bdfd6}
+#haklar .hak-uyari{color:#ffd0bc;background:#6925237a;border-left:3px solid #eb866a;border-radius:4px;padding:12px;font-weight:bold}
+#haklar label{display:grid;gap:5px;font-weight:600}
+#haklar input,#haklar textarea{width:100%;min-width:0;border:1px solid var(--cizgi);border-radius:8px;padding:10px;font:16px system-ui;background:#fff4da;color:#17272b;min-height:46px}
+#haklar textarea{resize:vertical}
+#haklar label.hak-onay,#defter #oturum-form .hak-onay{display:flex;gap:10px;align-items:flex-start;min-height:44px;font-size:15px}
+#haklar .hak-onay input,#defter #oturum-form .hak-onay input{flex:none;width:22px;height:22px;min-height:22px;accent-color:#157c76;margin:2px 0}
+#haklar button{border:1px solid #ceae74;border-radius:8px;min-height:44px;cursor:pointer;font:600 16px system-ui;padding:8px 14px;background:transparent;color:var(--kagit)}
+#haklar [type=submit]{background:#ffd681;color:#22190c}
+#haklar [data-islem=sil] button{background:#852f29;color:#fff4e3;border-color:#ed896e}
+#haklar [role=status]{font-weight:bold;color:var(--zer);white-space:pre-line}
+#haklar [hidden]{display:none!important}
+#haklar button:disabled{opacity:.65;cursor:wait}
+#haklar:modal{overflow:auto}
+#haklar::backdrop{background:#03151cc9}
+#haklar .hak-kapat{flex:none}
+#defter .hak-sil{display:block;color:#ffd0bc;margin:10px 0;text-underline-offset:3px}
+@media(max-width:500px){
+ #haklar nav{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+ #haklar nav a{font-size:13px}
+ #giris .hak-yollar{gap:2px}
+ #giris .hak-yollar a{font-size:13px}
+}

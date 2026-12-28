@@ -207,7 +207,8 @@ async function sosyal(b,q,kim){
  if(a==='masa')return masaAc(b,id,ad);
  if(a==='istek'){
   await sinir(q,'istek',24);
-  gerekli(await getir(anahtar(ad)),'Bu kullanıcı adıyla bir hesap bulunamadı.',404);
+  const aday=await getir(anahtar(ad));
+  gerekli(aday&&!aday.siliniyor,'Bu kullanıcı adıyla bir hesap bulunamadı.',404);
  }
  const oyunDaveti=a==='davet'||a==='macDavet';
  let p=b.p,lig;

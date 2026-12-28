@@ -2,12 +2,13 @@
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
 const {randomBytes}=require('node:crypto');
 const db=new Map(),on=new Map();
-const depo={aktif:true,al:async k=>structuredClone(db.get(k)),yaz:async(k,v,t)=>{
+const depo={aktif:true,liste:async p=>[...db.keys()].filter(k=>k.startsWith(p)),
+ sil:async(k,t)=>{assert.equal(db.get(k).tag,t);db.delete(k)},al:async k=>structuredClone(db.get(k)),yaz:async(k,v,t)=>{
  if(db.get(k)?.tag!==t)return false;
  const tag=randomBytes(12).toString('hex');db.set(k,{veri:structuredClone(v),tag});return tag;
 }};
 const cache={get:async k=>structuredClone(on.get(k)),set:async(k,v)=>on.set(k,structuredClone(v))};
-const gun=['kaynak/engine','kaynak/rakip','kaynak/gunluk','sunucu/bildirim','sunucu/hesap','sunucu/arkadas','sunucu/oda'].map(k=>fs.readFileSync(path.join(__dirname,'../'+k+'.js'),'utf8')).join('\n');
+const gun=['kaynak/engine','kaynak/rakip','kaynak/gunluk','sunucu/bildirim','sunucu/hesap','sunucu/gizlilik','sunucu/arkadas','sunucu/oda'].map(k=>fs.readFileSync(path.join(__dirname,'../'+k+'.js'),'utf8')).join('\n');
 const [oda,hamleler,coz]=new Function('module','require',gun+'\nreturn [module.exports,yasalHamleler,macCoz]')({},k=>k==='./depo.js'?depo:k==='@vercel/functions'?{getCache:()=>cache}:k==='./ses.js'?{}:require(k));
 function cihaz(id){
  const x={id,cookie:''};
@@ -22,8 +23,8 @@ function cihaz(id){
 }
 async function test(){
  const a=cihaz('koray'),b=cihaz('aysu'),c=cihaz('koray'),d=cihaz('konuk'),parola=randomBytes(20).toString('hex');
- for(const x of [a,b,d])await x.api('kayit',{id:x.id,parola});
- await c.api('kayit',{id:c.id,parola},409);
+ for(const x of [a,b,d])await x.api('kayit',{kosul:'1',id:x.id,parola});
+ await c.api('kayit',{kosul:'1',id:c.id,parola},409);
  await c.api('giris',{id:c.id,parola:parola+'x'},403);
  await c.api('giris',{id:c.id,parola});
  await a.api('profil',{profil:{ad:'Bilge',tema:4},surum:1});
@@ -69,4 +70,4 @@ async function test(){
  console.log('İki cihaz, giriş, oturum kapatma, profil çakışması, yetkiler, lig, tekrar ve genel puan geçti.');
 }
 if(require.main===module)test().catch(e=>{console.error(e);process.exitCode=1});
-module.exports={oda,db,on,cihaz,hamleler};
+module.exports={oda,db,on,cihaz,hamleler,depo};

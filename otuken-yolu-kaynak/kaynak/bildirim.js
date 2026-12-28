@@ -79,6 +79,7 @@ const telefon=(()=>{
   }else sayfa('dost');
  }
  api.addListener('ac',ac);
+ api.addListener('adresDegisti',()=>{son=0;yenile().catch(()=>{})});
  $('cik').addEventListener('click',()=>{if(bekleyen&&!S)ac(bekleyen)});
  document.addEventListener('visibilitychange',()=>{
   if(!document.hidden){yenile();if($('cihaz-pano').open)goster()}

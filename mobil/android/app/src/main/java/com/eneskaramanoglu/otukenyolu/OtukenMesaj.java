@@ -27,6 +27,11 @@ public class OtukenMesaj extends FirebaseMessagingService {
         n.createNotificationChannel(new NotificationChannel("lig", "Turnuva eşleşmeleri ve davetleri", NotificationManager.IMPORTANCE_DEFAULT));
     }
     @Override
+    public void onNewToken(String token) {
+        // Yeni adresi diske yazma. Oturum açıksa köprü güncel adresi FCM'den alır.
+        ayar(this).edit().putLong("adresDegisimi", System.currentTimeMillis()).apply();
+    }
+    @Override
     public void onMessageReceived(RemoteMessage message) {
         Map<String,String> m = message.getData();
         String tur = m.get("tur"), hedef = m.get("hedef"), no = m.get("no");

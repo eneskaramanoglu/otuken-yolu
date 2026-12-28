@@ -5,6 +5,8 @@ import android.view.View;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
+import androidx.core.view.WindowCompat;
+import androidx.core.view.WindowInsetsControllerCompat;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebResourceResponse;
 import android.webkit.WebView;
@@ -24,6 +26,10 @@ public class MainActivity extends BridgeActivity {
         if (bridge == null) return;
         OtukenCihaz.restoreOrientation(this);
         View content = findViewById(android.R.id.content);
+        content.setBackgroundResource(R.color.ic_launcher_background);
+        WindowInsetsControllerCompat controller = WindowCompat.getInsetsController(getWindow(), content);
+        controller.setAppearanceLightStatusBars(false);
+        controller.setAppearanceLightNavigationBars(false);
         ViewCompat.setOnApplyWindowInsetsListener(content, (view, insets) -> {
             // Her kenarda en büyük payı al. Klavye ve hareket çubuğu üst üste gelebilir.
             int bars = WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout();

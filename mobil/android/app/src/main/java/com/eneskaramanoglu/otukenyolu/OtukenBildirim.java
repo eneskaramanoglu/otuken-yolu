@@ -80,6 +80,17 @@ public class OtukenBildirim extends Plugin {
         intent.setAction(null);
         notifyListeners("ac",r,true);
     }
-    @Override public void load() { yonlendir(getActivity().getIntent()); }
+    private final SharedPreferences.OnSharedPreferenceChangeListener tokenListener = (prefs, key) -> {
+        if ("adresDegisimi".equals(key) && !prefs.getString("hesap","").isEmpty())
+            notifyListeners("adresDegisti", new JSObject());
+    };
+    @Override public void load() {
+        OtukenMesaj.ayar(getContext()).registerOnSharedPreferenceChangeListener(tokenListener);
+        yonlendir(getActivity().getIntent());
+    }
+    @Override protected void handleOnDestroy() {
+        OtukenMesaj.ayar(getContext()).unregisterOnSharedPreferenceChangeListener(tokenListener);
+        super.handleOnDestroy();
+    }
     @Override protected void handleOnNewIntent(Intent intent) { yonlendir(intent); }
 }

@@ -10,6 +10,12 @@ google-services.json
 *-firebase-adminsdk-*.json
 *.keystore
 *.jks
+*.p12
+*.pfx
+*.dpapi
+*.apks
+key.properties
+keystore.properties
 .env
 .env.*
 *.log

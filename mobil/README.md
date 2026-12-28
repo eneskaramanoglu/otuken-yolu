@@ -1,10 +1,10 @@
-# Ötüken Yolu · Android 0.6.0
+# Ötüken Yolu · Android 0.7.0
 
 Bu paket telefonda denemek içindir. Android 8.0 veya üzerini ve güncel bir Android System WebView sürümünü kullan. Üç boyutlu masa için cihazın WebGL 2 desteği gerekir. Sade masa da uygulamada bulunur.
 
 ## Telefona kurulum
 
-1. `cikti/Otuken-Yolu-0.6.0-debug.apk` dosyasını telefona kopyala ve Dosyalar uygulamasında aç.
+1. `cikti/Otuken-Yolu-0.7.0-debug.apk` dosyasını telefona kopyala ve Dosyalar uygulamasında aç.
 2. Android izin isterse yalnız kurulumda kullandığın uygulamaya bu kaynaktan yükleme izni ver. Kurulumdan sonra izni kapatabilirsin.
 3. Ötüken Yolu'nu aç. Aynı ekranda veya bilgisayara karşı çevrimdışı oynayabilirsin. Çevrimiçi özellikler için internete bağlan ve hesabınla giriş yap. Mikrofon iznini sesli sohbeti açarken verebilirsin.
 
@@ -66,7 +66,7 @@ npm --prefix mobil run apk
 npm --prefix mobil test
 ```
 
-Sonraki derlemelerde son iki komut yeterlidir. Android Studio ile çalışırken oyun dosyalarını güncellemek için `npm --prefix mobil run sync` kullan. APK ile SHA-256 özeti `mobil/cikti/` altında oluşturulur. Derleme çıktıları ve imza anahtarları Git'e eklenmez. Bu sürüm yerel Android debug anahtarıyla imzalanır. Mağaza dağıtımı için ayrıca yayın anahtarı ve imzalı AAB hazırlanmalıdır.
+Sonraki derlemelerde son iki komut yeterlidir. Android Studio ile çalışırken oyun dosyalarını güncellemek için `npm --prefix mobil run sync` kullan. APK ile SHA-256 özeti `mobil/cikti/` altında oluşturulur. Derleme çıktıları ve imza anahtarları Git'e eklenmez. Bu sürüm yerel Android debug anahtarıyla imzalanır. Google Play için ayrı bir yükleme anahtarı ve imzalı AAB kullanılır. [Yayın hazırlığı ve yedekleme](play/README.md) adımlarını izle.
 
 ## Web ile ortak kod
 

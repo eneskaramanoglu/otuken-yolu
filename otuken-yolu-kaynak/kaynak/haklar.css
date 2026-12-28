@@ -29,6 +29,8 @@
 #haklar [hidden]{display:none!important}
 #haklar button:disabled{opacity:.65;cursor:wait}
 #haklar:modal{overflow:auto}
+#haklar:modal header{position:sticky;top:0;z-index:1;background:linear-gradient(118deg,#123e44,#09252d);border-bottom:1px solid #bd9b605c}
+@media(max-height:480px){#haklar:modal header{padding-block:5px}#haklar:modal header small{display:none}#haklar:modal h1{font-size:20px}}
 #haklar::backdrop{background:#03151cc9}
 #haklar .hak-kapat{flex:none}
 #defter .hak-sil{display:block;color:#ffd0bc;margin:10px 0;text-underline-offset:3px}

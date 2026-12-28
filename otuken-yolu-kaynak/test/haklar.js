@@ -7,7 +7,7 @@ const sunucu=http.createServer(async(q,s)=>{
   let body='';for await(const veri of q)body+=veri;
   q.body=body;return oda(q,s);
  }
- const ad=q.url==='/'?'index.html':q.url.slice(1);
+ const ad=q.url.split('?')[0].slice(1)||'index.html';
  if(!/^(?:[a-z0-9.-]+|masa\/[a-z0-9.-]+)$/.test(ad)||!fs.existsSync(path.join(__dirname,'../site',ad))){s.writeHead(404);return s.end()}
  s.setHeader('Content-Type',ad.endsWith('.html')?'text/html; charset=utf-8':ad.endsWith('.js')?'text/javascript':'application/octet-stream');
  s.end(fs.readFileSync(path.join(__dirname,'../site',ad)));
@@ -20,7 +20,8 @@ const sunucu=http.createServer(async(q,s)=>{
   const p=await b.newPage({baseURL,viewport:{width:360,height:740},hasTouch:true,isMobile:true,serviceWorkers:'block'});
   const errors=[];p.on('pageerror',e=>errors.push(e.message));p.setDefaultTimeout(9000);
   await p.route(/fonts\.googleapis/,r=>r.fulfill({body:'',contentType:'text/css'}));
-  await p.goto('/');
+  await p.goto('/?oda=ABCDE');
+  assert.equal(await p.inputValue('#kod'),'ABCDE');await p.click('#s1');
   const pw=randomBytes(16).toString('hex');
   await p.click('#defter-ac');await p.click('[data-ag=kayit]');
   await p.fill('#oturum-form [name=kullanici]','testkisi');
@@ -33,10 +34,11 @@ const sunucu=http.createServer(async(q,s)=>{
   await p.click('.hak-sil');
   const form=p.locator('[data-islem=sil]');
   assert.equal(await form.locator('[name=id]').inputValue(),'testkisi');
-  await form.locator('[name=parola]').fill(pw);
+  await form.locator('[name=silmeParolasi]').fill(pw);
   await form.locator('[name=onay]').check();
   p.once('dialog',d=>d.dismiss());await form.locator('button').click();
   assert(db.has('uyeler/testkisi'));
+  await form.locator('[name=silmeParolasi]').fill(pw);
   p.once('dialog',d=>d.accept());await form.locator('button').click();
   await p.waitForSelector('[role=status]:has-text("Hesabın silindi")');
   assert(!db.has('uyeler/testkisi'));

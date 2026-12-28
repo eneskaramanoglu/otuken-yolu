@@ -348,8 +348,10 @@ async function wJoin(code){await hesapHazir;code=code.trim().toUpperCase();if(!/
 function wResume(code){const r=wList()[code];if(uye||r?.d?.v3)return odaKurtar({kod:code},t=>msg(t,1));if(r&&okD(r.d)&&(r.p==='G'||r.p==='T')){wEnter(copy(r.d),r.p,false);if(uzakOda()&&doc.bas)net.ozet=true}}
 function wPush(){doc={...doc,t:Date.now(),rev:doc.rev+1,S:copy(S)};net.kir=true;wSave();wTick()}
 function davet(){const u=location.origin+location.pathname+'?oda='+net.code,o=$('dvt');if(navigator.share&&matchMedia('(pointer:coarse)').matches)navigator.share({title:'Ötüken Yolu',text:'Ötüken Yolu oynayalım. Oda: '+net.code,url:u}).catch(()=>{});else if(navigator.clipboard)navigator.clipboard.writeText(u).then(()=>{o.textContent='Bağlantı kopyalandı: '+u},()=>{o.textContent=u});else o.textContent=u}
-if(WEB){$('katil').hidden=false;$('katilB').onclick=()=>wJoin($('kod').value);$('kod').onkeydown=e=>{if(e.key==='Enter')wJoin($('kod').value)};const k=new URLSearchParams(location.search).get('oda');if(k){tab(true);$('kod').value=k.slice(0,5).toUpperCase()}}
+if(WEB){$('katil').hidden=false;$('katilB').onclick=()=>wJoin($('kod').value);$('kod').onkeydown=e=>{if(e.key==='Enter')wJoin($('kod').value)};}
 /* MASA EKLERİ */
+// Oda bağlantısı üyelik ve misafir kayıtları hazır olduktan sonra açılır.
+if(WEB){const k=new URLSearchParams(location.search).get('oda');if(k){tab(true);$('kod').value=k.slice(0,5).toUpperCase()}}
 /* --- açılış --- */
 $('kyt').innerHTML=Object.keys(SK).map(s=>`<span>${yt(s)} ${SK[s]}, ${SKN[s]}</span>`).join('');
 let rz;const ro=new ResizeObserver(()=>{clearTimeout(rz);rz=setTimeout(()=>{if(S&&!d3())drawCards()},60)});ro.observe($('diz'));setTimeout(boot3,30);

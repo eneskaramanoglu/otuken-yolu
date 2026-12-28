@@ -57,7 +57,7 @@ body{background:radial-gradient(ellipse at 50% 0,#164d53,#051921 75%) fixed;marg
 #haklar{margin:auto}.hak-kapat{display:none}footer{text-align:center;padding:22px}footer a{font:600 16px system-ui;color:#ffdf9c}
 </style></head><body><main id="haklar" data-ilk="${ad}">${icerik}</main>
 <footer><a href="/">Ötüken Yolu’na dön</a></footer>
-<script>${oku('kaynak/haklar.js')}\nhaklariBagla(document.getElementById('haklar'));</script></body></html>\n`);
+<script>${oku('kaynak/arsiv.js')}\n${oku('kaynak/haklar.js')}\nhaklariBagla(document.getElementById('haklar'));</script></body></html>\n`);
 }
 const liste=['/','/oyun.webmanifest','/favicon.svg','/three.min.js',...fs.readdirSync(path.join(hedef,'masa')).sort().map(f=>'/masa/'+f)];
 const hash=require('node:crypto').createHash('sha256').update(s);

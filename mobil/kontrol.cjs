@@ -8,6 +8,8 @@ const config = JSON.parse(fs.readFileSync(path.join(assets, 'capacitor.config.js
 assert.equal(config.plugins.SystemBars.insetsHandling,'disable');
 assert(sayfa.includes('viewport-fit=contain') && !sayfa.includes('viewport-fit=cover'));
 assert(sayfa.includes('id="yon"') && sayfa.includes('id="yon-bilgi"'));
+for (const ad of ['gizlilik','kullanim-kosullari','hesap-silme','talep']) assert(sayfa.includes('data-sayfa="'+ad+'"'));
+assert(sayfa.includes('data-islem="sil"') && sayfa.includes('data-islem="talep"'));
 assert(!config.server.url && config.server.hostname === 'otuken-yolu.vercel.app');
 assert(sayfa.includes(fs.readFileSync(path.join(__dirname,'../otuken-yolu-kaynak/kaynak/engine.js'),'utf8')), 'Kural motoru kaynakla eşleşmiyor');
 assert(!fs.existsSync(path.join(site,'api')));

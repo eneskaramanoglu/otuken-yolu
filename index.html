@@ -273,7 +273,7 @@ input{font:500 16px var(--body);min-height:44px;padding:8px 12px;border-radius:6
 <p>Silme doğrulamanın ardından başlar. Tamamlandığında burada onay görürsün. Kesinti olursa aynı bilgilerle yeniden dene. Parolana erişemiyorsan <a data-hak="talep" href="gizlilik.html#talep">gizlilik talebi gönder</a>.</p>
 <form data-islem="sil" method="post">
 <label>Kullanıcı adı<input name="id" required autocomplete="username" autocapitalize="none" spellcheck="false" minlength="3" maxlength="16" pattern="[a-zA-Z][a-zA-Z0-9_]{2,15}"></label>
-<label>Mevcut parola<input name="parola" type="password" required autocomplete="current-password" minlength="12" maxlength="128"></label>
+<label>Mevcut parola<input name="silmeParolasi" type="password" required autocomplete="current-password" minlength="12" maxlength="128"></label>
 <label class="hak-onay"><input name="onay" type="checkbox" value="SİL" required> Hesabımın ve ilişkili verilerin kalıcı olarak silinmesini istiyorum.</label>
 <button type="submit">Hesabımı kalıcı olarak sil</button></form>
 <p role="status" tabindex="-1"></p>
@@ -1538,6 +1538,8 @@ dialog:modal{
 #haklar [hidden]{display:none!important}
 #haklar button:disabled{opacity:.65;cursor:wait}
 #haklar:modal{overflow:auto}
+#haklar:modal header{position:sticky;top:0;z-index:1;background:linear-gradient(118deg,#123e44,#09252d);border-bottom:1px solid #bd9b605c}
+@media(max-height:480px){#haklar:modal header{padding-block:5px}#haklar:modal header small{display:none}#haklar:modal h1{font-size:20px}}
 #haklar::backdrop{background:#03151cc9}
 #haklar .hak-kapat{flex:none}
 #defter .hak-sil{display:block;color:#ffd0bc;margin:10px 0;text-underline-offset:3px}
@@ -4579,6 +4581,7 @@ function haklariBagla(pano,uygulama){
  let mesgul=false;
  function goster(sayfa){
   if(mesgul||!Object.hasOwn(basliklar,sayfa))return;
+  if(sayfa!=='hesap-silme')pano.querySelector('[data-islem=sil]').reset();
   baslik.textContent=basliklar[sayfa];
   for(const b of pano.querySelectorAll('article'))b.hidden=b.dataset.sayfa!==sayfa;
   for(const a of pano.querySelectorAll('nav a')){
@@ -4598,6 +4601,7 @@ function haklariBagla(pano,uygulama){
    const a=e.target.closest('[data-hak]');
    if(a){e.preventDefault();goster(a.dataset.hak)}
   });
+  pano.addEventListener('click',e=>{if(mesgul&&e.target===pano)e.stopPropagation()});
   pano.addEventListener('cancel',e=>{if(mesgul)e.preventDefault()});
   pano.addEventListener('close',()=>{
    for(const f of pano.querySelectorAll('form')){f.reset();f.hidden=false}
@@ -4613,6 +4617,10 @@ function haklariBagla(pano,uygulama){
   const f=e.target,a=f.dataset.islem,veri=Object.fromEntries(new FormData(f));
   const msg=f.nextElementSibling,tus=f.querySelector('button'),kapat=pano.querySelector('.hak-kapat');
   if(location.protocol==='file:'){msg.textContent='Bu işlem için çevrimiçi sürümü aç.';return}
+  if(a==='sil'){
+   veri.parola=veri.silmeParolasi;delete veri.silmeParolasi;
+   f.elements.silmeParolasi.value='';
+  }
   if(a==='sil'&&!confirm('@'+veri.id+' hesabı kalıcı olarak silinsin mi? Bu işlem geri alınamaz.'))return;
   mesgul=true;tus.disabled=true;if(kapat)kapat.disabled=true;
   msg.textContent=a==='sil'?'Hesap doğrulanıyor ve kayıtlar kaldırılıyor…':'Talep kaydediliyor…';
@@ -4628,13 +4636,17 @@ function haklariBagla(pano,uygulama){
     const id=veri.id.trim().toLowerCase();
     try{
      for(const key of Object.keys(localStorage))if(key.startsWith('otuken-'+id+':'))localStorage.removeItem(key);
-     await uygulama?.silindi(id);
+     if(uygulama)await uygulama.silindi(id);
+     else{
+      const sira=macArsivi('otuken-bekleyen');
+      await sira.hazir;
+      for(const k of sira.liste())if(k.sahip===id)await sira.degistir(k.id,null);
+     }
     }catch{msg.textContent+=' Bu cihazdaki yerel kopyaları uygulama ayarlarından temizleyebilirsin.'}
    }else msg.textContent='Talebin kaydedildi. Başvuru numaranı sakla.\n'+sonuc.no;
   }catch(err){
    msg.textContent=err.name==='Error'?err.message:'Bağlantı kesildi. Sonucu doğrulamak için bağlantını kontrol edip yeniden dene.';
   }finally{
-   if(f.elements.parola)f.elements.parola.value='';
    mesgul=false;tus.disabled=false;if(kapat)kapat.disabled=false;
    msg.focus();
   }
@@ -5129,7 +5141,7 @@ async function wJoin(code){await hesapHazir;code=code.trim().toUpperCase();if(!/
 function wResume(code){const r=wList()[code];if(uye||r?.d?.v3)return odaKurtar({kod:code},t=>msg(t,1));if(r&&okD(r.d)&&(r.p==='G'||r.p==='T')){wEnter(copy(r.d),r.p,false);if(uzakOda()&&doc.bas)net.ozet=true}}
 function wPush(){doc={...doc,t:Date.now(),rev:doc.rev+1,S:copy(S)};net.kir=true;wSave();wTick()}
 function davet(){const u=location.origin+location.pathname+'?oda='+net.code,o=$('dvt');if(navigator.share&&matchMedia('(pointer:coarse)').matches)navigator.share({title:'Ötüken Yolu',text:'Ötüken Yolu oynayalım. Oda: '+net.code,url:u}).catch(()=>{});else if(navigator.clipboard)navigator.clipboard.writeText(u).then(()=>{o.textContent='Bağlantı kopyalandı: '+u},()=>{o.textContent=u});else o.textContent=u}
-if(WEB){$('katil').hidden=false;$('katilB').onclick=()=>wJoin($('kod').value);$('kod').onkeydown=e=>{if(e.key==='Enter')wJoin($('kod').value)};const k=new URLSearchParams(location.search).get('oda');if(k){tab(true);$('kod').value=k.slice(0,5).toUpperCase()}}
+if(WEB){$('katil').hidden=false;$('katilB').onclick=()=>wJoin($('kod').value);$('kod').onkeydown=e=>{if(e.key==='Enter')wJoin($('kod').value)};}
 // Bu dosya derlemede masa arayüzünün kapsamına eklenir.
 let bot=null,ders=null,dusun=0;
 function bilgisayar(){
@@ -6706,6 +6718,8 @@ const telefon=(()=>{
  return {oturum};
 })();
 
+// Oda bağlantısı üyelik ve misafir kayıtları hazır olduktan sonra açılır.
+if(WEB){const k=new URLSearchParams(location.search).get('oda');if(k){tab(true);$('kod').value=k.slice(0,5).toUpperCase()}}
 /* --- açılış --- */
 $('kyt').innerHTML=Object.keys(SK).map(s=>`<span>${yt(s)} ${SK[s]}, ${SKN[s]}</span>`).join('');
 let rz;const ro=new ResizeObserver(()=>{clearTimeout(rz);rz=setTimeout(()=>{if(S&&!d3())drawCards()},60)});ro.observe($('diz'));setTimeout(boot3,30);

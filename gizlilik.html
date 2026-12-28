@@ -31,6 +31,8 @@
 #haklar [hidden]{display:none!important}
 #haklar button:disabled{opacity:.65;cursor:wait}
 #haklar:modal{overflow:auto}
+#haklar:modal header{position:sticky;top:0;z-index:1;background:linear-gradient(118deg,#123e44,#09252d);border-bottom:1px solid #bd9b605c}
+@media(max-height:480px){#haklar:modal header{padding-block:5px}#haklar:modal header small{display:none}#haklar:modal h1{font-size:20px}}
 #haklar::backdrop{background:#03151cc9}
 #haklar .hak-kapat{flex:none}
 #defter .hak-sil{display:block;color:#ffd0bc;margin:10px 0;text-underline-offset:3px}
@@ -91,7 +93,7 @@ body{background:radial-gradient(ellipse at 50% 0,#164d53,#051921 75%) fixed;marg
 <p>Silme doğrulamanın ardından başlar. Tamamlandığında burada onay görürsün. Kesinti olursa aynı bilgilerle yeniden dene. Parolana erişemiyorsan <a data-hak="talep" href="gizlilik.html#talep">gizlilik talebi gönder</a>.</p>
 <form data-islem="sil" method="post">
 <label>Kullanıcı adı<input name="id" required autocomplete="username" autocapitalize="none" spellcheck="false" minlength="3" maxlength="16" pattern="[a-zA-Z][a-zA-Z0-9_]{2,15}"></label>
-<label>Mevcut parola<input name="parola" type="password" required autocomplete="current-password" minlength="12" maxlength="128"></label>
+<label>Mevcut parola<input name="silmeParolasi" type="password" required autocomplete="current-password" minlength="12" maxlength="128"></label>
 <label class="hak-onay"><input name="onay" type="checkbox" value="SİL" required> Hesabımın ve ilişkili verilerin kalıcı olarak silinmesini istiyorum.</label>
 <button type="submit">Hesabımı kalıcı olarak sil</button></form>
 <p role="status" tabindex="-1"></p>
@@ -106,12 +108,49 @@ body{background:radial-gradient(ellipse at 50% 0,#164d53,#051921 75%) fixed;marg
 </article>
 </main>
 <footer><a href="/">Ötüken Yolu’na dön</a></footer>
-<script>function haklariBagla(pano,uygulama){
+<script>// Maç başına tek kayıt. Oda anahtarı, mikrofon ve bağlantı bilgileri burada tutulmaz.
+function macArsivi(ad='otuken-maclar'){
+ const tum=new Map(),silinen=new Set();
+ let db=null,bekliyor=true;
+ const hazir=new Promise(resolve=>{
+  function bitir(){bekliyor=false;resolve()}
+  try{
+   const a=indexedDB.open(ad,1);
+   a.onupgradeneeded=()=>a.result.createObjectStore('mac',{keyPath:'id'});
+   a.onerror=a.onblocked=bitir;
+   a.onsuccess=()=>{
+    db=a.result;
+    const t=db.transaction('mac').objectStore('mac').getAll();
+    t.onerror=bitir;
+    t.onsuccess=()=>{
+     for(const m of t.result)if(!tum.has(m.id)&&!silinen.has(m.id))tum.set(m.id,m);
+     bitir();
+    };
+   };
+  }catch{bitir()}
+ });
+ const liste=()=>[...tum.values()].sort((a,b)=>b.son-a.son);
+ function degistir(id,m){
+  if(m){tum.set(id,m);silinen.delete(id)}else{tum.delete(id);silinen.add(id)}
+  return hazir.then(()=>new Promise(resolve=>{
+   try{
+    if(!db)return resolve(false);
+    const is=db.transaction('mac','readwrite'),d=is.objectStore('mac');
+    if(m)d.put(m);else d.delete(id);
+    is.oncomplete=()=>resolve(true);is.onabort=is.onerror=()=>resolve(false);
+   }catch{resolve(false)}
+  }));
+ }
+ return {tum,hazir,liste,degistir,get kalici(){return !!db&&!bekliyor}};
+}
+
+function haklariBagla(pano,uygulama){
  const basliklar={'gizlilik':'Gizlilik politikası','kullanim-kosullari':'Kullanım koşulları','hesap-silme':'Hesap silme',talep:'Gizlilik talebi'};
  const baslik=pano.querySelector('h1');
  let mesgul=false;
  function goster(sayfa){
   if(mesgul||!Object.hasOwn(basliklar,sayfa))return;
+  if(sayfa!=='hesap-silme')pano.querySelector('[data-islem=sil]').reset();
   baslik.textContent=basliklar[sayfa];
   for(const b of pano.querySelectorAll('article'))b.hidden=b.dataset.sayfa!==sayfa;
   for(const a of pano.querySelectorAll('nav a')){
@@ -131,6 +170,7 @@ body{background:radial-gradient(ellipse at 50% 0,#164d53,#051921 75%) fixed;marg
    const a=e.target.closest('[data-hak]');
    if(a){e.preventDefault();goster(a.dataset.hak)}
   });
+  pano.addEventListener('click',e=>{if(mesgul&&e.target===pano)e.stopPropagation()});
   pano.addEventListener('cancel',e=>{if(mesgul)e.preventDefault()});
   pano.addEventListener('close',()=>{
    for(const f of pano.querySelectorAll('form')){f.reset();f.hidden=false}
@@ -146,6 +186,10 @@ body{background:radial-gradient(ellipse at 50% 0,#164d53,#051921 75%) fixed;marg
   const f=e.target,a=f.dataset.islem,veri=Object.fromEntries(new FormData(f));
   const msg=f.nextElementSibling,tus=f.querySelector('button'),kapat=pano.querySelector('.hak-kapat');
   if(location.protocol==='file:'){msg.textContent='Bu işlem için çevrimiçi sürümü aç.';return}
+  if(a==='sil'){
+   veri.parola=veri.silmeParolasi;delete veri.silmeParolasi;
+   f.elements.silmeParolasi.value='';
+  }
   if(a==='sil'&&!confirm('@'+veri.id+' hesabı kalıcı olarak silinsin mi? Bu işlem geri alınamaz.'))return;
   mesgul=true;tus.disabled=true;if(kapat)kapat.disabled=true;
   msg.textContent=a==='sil'?'Hesap doğrulanıyor ve kayıtlar kaldırılıyor…':'Talep kaydediliyor…';
@@ -161,13 +205,17 @@ body{background:radial-gradient(ellipse at 50% 0,#164d53,#051921 75%) fixed;marg
     const id=veri.id.trim().toLowerCase();
     try{
      for(const key of Object.keys(localStorage))if(key.startsWith('otuken-'+id+':'))localStorage.removeItem(key);
-     await uygulama?.silindi(id);
+     if(uygulama)await uygulama.silindi(id);
+     else{
+      const sira=macArsivi('otuken-bekleyen');
+      await sira.hazir;
+      for(const k of sira.liste())if(k.sahip===id)await sira.degistir(k.id,null);
+     }
     }catch{msg.textContent+=' Bu cihazdaki yerel kopyaları uygulama ayarlarından temizleyebilirsin.'}
    }else msg.textContent='Talebin kaydedildi. Başvuru numaranı sakla.\n'+sonuc.no;
   }catch(err){
    msg.textContent=err.name==='Error'?err.message:'Bağlantı kesildi. Sonucu doğrulamak için bağlantını kontrol edip yeniden dene.';
   }finally{
-   if(f.elements.parola)f.elements.parola.value='';
    mesgul=false;tus.disabled=false;if(kapat)kapat.disabled=false;
    msg.focus();
   }

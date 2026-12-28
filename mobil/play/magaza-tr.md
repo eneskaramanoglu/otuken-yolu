@@ -23,6 +23,6 @@ Yıl 682. On yedi er, kurt başlı altın tuğu kaçırdı. Kara Atlılar peşle
 
 Çevrimiçi özellikler için internet bağlantısı gerekir. Hesap özellikleri için kullanıcı adı ve parolayla kayıt olabilirsin. Oyun Türkçedir.
 
-## Sürüm notları · 0.7.0
+## Sürüm notları · 0.8.0
 
-İlk Android iç test sürümü. Dikey ve yatay masa düzenlerini, çevrimdışı oyunu, maç kurtarmayı, arkadaş davetlerini ve turnuvaları deneyebilirsin. Sesli sohbet ve bildirimler isteğe bağlıdır.
+Gizlilik politikasına, kullanım koşullarına ve hesap silme ekranına ana menüden ulaşabilirsin. Gizlilik taleplerini oyun içinden veya internet sitesinden iletebilirsin.

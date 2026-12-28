@@ -1,44 +1,27 @@
-# Ötüken Yolu için gizlilik politikası taslağı
+# Ötüken Yolu · Gizlilik ve hesap işlemleri
 
-**Yayımlanmamış taslak.** Köşeli parantezli alanlar, destek süreci, saklama süreleri, hizmet sağlayıcıların koşulları ve uygulanacak mevzuat yayıncı tarafından teyit edilmelidir. 0.7.0 sürümünde hesap silme akışı henüz yoktur.
+## Play Console adresleri
 
-## Ötüken Yolu gizlilik politikası
+- [Gizlilik politikası](https://otuken-yolu.vercel.app/gizlilik.html)
+- [Hesap ve ilişkili verileri silme](https://otuken-yolu.vercel.app/hesap-silme.html)
+- [Kullanım koşulları](https://otuken-yolu.vercel.app/kullanim-kosullari.html)
+- [Gizlilik talep formu](https://otuken-yolu.vercel.app/gizlilik.html#talep)
 
-[Geliştiricinin adı ve iletişim bilgileri] · [Yürürlük tarihi]
+Metinlerin ana kaynağı `otuken-yolu-kaynak/kaynak/haklar.html`. Web ve Android aynı kaynaktan derlenir. İnternet olmadan uygulama içinden metinler okunur. Form gönderimi ve hesap silme bağlantı gerektirir. Kayıt olurken koşulların 1. sürümüne verilen onay ve tarih kaydedilir. Önceki üyeler adına geriye dönük onay kaydı oluşturulmaz.
 
-Ötüken Yolu’nu hesap açmadan aynı cihazda veya bilgisayara karşı oynayabilirsiniz. Çevrimdışı maçlar, misafir profili, maç geçmişi ve cihaz tercihleri bu cihazda tutulur. Cihazınızın uygulama verilerini temizlemek yerel kayıtları kaldırır. Bu işlem çevrimiçi hesabınızı silmez.
+## Gelen talepleri takip etme
 
-### Çevrimiçi oyun
+1. Vercel’de Ötüken Yolu projesinin bağlı özel Blob deposunu aç. Canlı talepler `oyun-v1/gizlilik/` altında, önizleme talepleri `deneme-v1/gizlilik/` altında yer alır. Yalnız yetkili destek görevlileri erişmelidir. Form bildirim e-postası göndermez. Gelen kayıtları düzenli kontrol et.
+2. Dosya adı başvuru numarasıdır. Kayıtta başvuru tarihi, yanıt e-postası ve mesaj bulunur. Talep sahibine yazarken başvuru numarasını kullan. Özel dosyaların bağlantılarını herkese açık paylaşma.
+3. E-posta tek başına kullanıcı adıyla açılmış hesapta sahiplik kanıtı değildir. Parola isteme. Hesap silme için kişiyi güvenli hesap silme sayfasına yönlendir. Erişim kaybında sahiplik doğrulanmadan hesap verisi paylaşma veya hesap üzerinde işlem yapma.
+4. Gerekli yanıt verildikten sonra saklama zorunluluğu yoksa talep dosyasını özel depodan kaldır. Talep yönetimi ve yanıtlar manueldir.
 
-Hesap açtığınızda kullanıcı adınızı, parolanızı doğrulamaya yarayan tek yönlü özeti ve oturum bilgilerini saklarız. Profilinizi, maç sonuçlarını, hamleleri, tekrarları, arkadaşlık ilişkilerini, davetleri ve turnuva kayıtlarını hesabınızla ilişkilendiririz. Bir yerel maçı hesabınıza aktarırsanız oyuncu adları da aktarılabilir. Hesap açmak için e-posta adresi istemeyiz.
+## Silmenin kapsamı
 
-Kullanıcı adınız, profil adınız, çevrimiçi durumunuz ve oyun sonuçlarınız kullandığınız özelliğe göre arkadaşlarınıza, rakiplerinize, turnuva katılımcılarına ve sıralamayı görüntüleyen oyunculara görünebilir. Turnuvada katılımcılar devam eden maçları izleyebilir. Herkese açık ad alanlarına kişisel iletişim bilgilerinizi yazmayın.
+Parola doğrulanır ve hesap yeni girişlere kapatılır. Oturumlar, bildirim hedefleri, sosyal bağlantılar, hesaplı odalar, genel sıralama satırı, kişisel arşiv ve tekrarlar temizlenir. Tamamlanan ortak karşılaşmalarda rakibin sonucu korunur. Oyuncunun kullanıcı adı yerine ayrıldığını belirten bir etiket görünür. Devam eden eşleşmeler puan verilmeden kapatılır. Geçici bağlantı ve ses sinyalleri önbellek süreleri sonunda düşer. Kullanıcı adının tek yönlü özeti, eski kayıtlara başka bir hesabın bağlanmaması için ayrılır.
 
-Vercel, oyunun çevrimiçi hizmetleri, barındırma, geçici önbellek ve özel veri depolama için kullanılır. Ağ isteklerinde IP adresi ve teknik istek bilgileri işlenebilir. Kötüye kullanımı sınırlamak için bağlantı adresinden oluşturulan bir özet kullanılır. Uygulama ile oyun sunucusu arasındaki trafik HTTPS ile iletilir.
+Sunucu temizliği kesilirse giriş kapalı kalır. Doğrulama özeti ve oturum iptal bilgileri işlemi yeniden başlatmak için geçici olarak tutulur. Kullanıcı aynı ad ve parola ile silme sayfasını yeniden kullanabilir. Kalıcı hesap dosyasını elle kaldırmak kalan verilerin temizliğini engeller. İşlem başarısızlıklarını ve yarım kalan silmeleri takip et.
 
-### Mikrofon ve bildirimler
+## Yayın öncesi doğrulama
 
-Sesli sohbet isteğe bağlıdır. Mikrofonu etkinleştirdiğinizde sesiniz WebRTC ile sohbetteki diğer oyunculara ve katılan izleyicilere iletilir. Bağlantı kurmak için oyun sunucusu ve Cloudflare STUN hizmeti kullanılır. Bağlantı sırasında ağ adresiniz diğer katılımcılarla ve bağlantı hizmetleriyle paylaşılabilir. Ötüken Yolu sunucusu konuşma sesini kaydetmez. Tek dokunuş modunda yeniden dokunana kadar mikrofon açık kalabilir. Cihaz ayarlarından mikrofon iznini kaldırabilirsiniz.
-
-Telefon bildirimi açarsanız Google Firebase Cloud Messaging ve Firebase Installations cihazınıza bildirim ulaştırmak için uygulama kurulumu ve cihazla ilişkili tanımlayıcıları işler. Sunucu, gönderim adresini, oturumunuzu ve seçtiğiniz bildirim türlerini eşleştirir. Bildirimde davet veya oyuncu bilgileri yer alabilir. Cihaz ayarlarında tüm bildirim seçeneklerini kaldırıp kaydederek bildirimleri kapatabilirsiniz.
-
-### Saklama, silme ve iletişim
-
-Uygulamadaki çevrimiçi oturum için 30 günlük bir geçerlilik süresi kullanılır. Geçici oda önbelleğinin süresi her yazımda 14 gün olarak ayarlanır. Hesaplı maçlar, profil, arkadaşlık, turnuva ve sıralama kayıtları ayrı saklanır. [Bu kayıtların, destek taleplerinin, yedeklerin ve teknik günlüklerin saklama sürelerini belirtin.]
-
-Hesabınızı ve ilişkili verileri silme talebinizi [hesap silme bağlantısı] üzerinden iletebilirsiniz. [Doğrulama yöntemi, tamamlanma süresi, diğer oyunculara ait ortak kayıtların anonimleştirilmesi ve varsa saklanması gereken verilerin gerekçesi ile süresi.] Sorularınız için [destek e-postası] adresine başvurabilirsiniz.
-
----
-
-## Ayrı web sayfası taslağı · Ötüken Yolu hesap silme
-
-[Geliştirici adı] tarafından sunulan Ötüken Yolu’ndaki hesabınızı silmek için [talep formu veya destek e-postası] üzerinden kullanıcı adınızı belirtin. Uygulamayı tekrar yüklemeniz gerekmez. Parolanızı, oturum kodunuzu veya cihaz bildirim adresinizi e-posta ile göndermeyin.
-
-[Hesap sahipliğinin nasıl kontrol edileceğini ve yanıt süresini açıklayın.] Talep doğrulandıktan sonra [silinecek veriler], [anonimleştirilecek ortak kayıtlar] ve [varsa gerekçe ve süreyle saklanacak veriler] için işlem yapılır. Telefonunuzdaki bağımsız misafir kayıtlarını silmek için cihazınızın uygulama verilerini temizleyebilirsiniz.
-
-### Yayıncı için kabul testi
-
-- Uygulama içinden ve uygulama yüklü olmayan bir tarayıcıdan aynı talep yoluna ulaşılabiliyor.
-- Hesap açarken e-posta toplanmadığı için yalnızca kullanıcı adı ve bir e-posta göndermek hesap sahipliğini kanıtlamıyor. Oturumdan doğrulanan istek ve web üzerinden yeniden kimlik doğrulama tasarlanmış.
-- Test hesabıyla bütün oturumlar ve bildirim hedefleri iptal edilmiş. Profil, arkadaşlıklar, davetler, sıralama, tekrarlar ve kalıcı oda kayıtları kontrol edilmiş. Ortak maçlar ve fikstürler kişiye tekrar bağlanamıyor.
-- Aynı kullanıcı adıyla tekrar kayıt olunduğunda eski kayıtlara erişilemiyor. Destek ekibi işlemi doğrulayıp talep sahibine bildirebiliyor.
+Ötüken Yolu adı ve iletişim formu kullanıldı. Gerçek veri sorumlusunun kimliği, veri işleme hukuki sebepleri, yurt dışı aktarım şartları, hizmet sağlayıcı saklama süreleri ve destek süreci kesinleştirildiğinde aydınlatma metnini doğrula. [KVKK aydınlatma yükümlülüğü](https://www.kvkk.gov.tr/Icerik/2033/Aydinlatma-Yukumlulugu-) ve [Google Play kullanıcı verileri politikası](https://support.google.com/googleplay/android-developer/answer/10144311?hl=tr) geçerlidir. Bu sürüm bağımsız bir hukuki uygunluk incelemesinden geçmedi.

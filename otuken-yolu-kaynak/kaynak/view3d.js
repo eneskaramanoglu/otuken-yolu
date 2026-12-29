@@ -76,7 +76,7 @@ table.rotation.x=-Math.PI/2;table.receiveShadow=true;S3.add(table);
 
 
 /* gruplar */
-const gC=new T.Group,gM=new T.Group,gT=new T.Group,gY=new T.Group;S3.add(gC,gM,gT,gY);
+const gC=new T.Group,gM=new T.Group,gT=new T.Group,gY=new T.Group,kartlar3=new T.Group;S3.add(gC,gM,gT,gY,kartlar3);
 /* --- harita --- */
 
 const {reg,ringM,ringS,label,terrain,height}=makeSteppe({T,gM,RC,cv,tex,icon,loadImage,wake:()=>wake()});
@@ -173,7 +173,7 @@ function layout(){
  land=stil.getPropertyValue('--yatay').trim()==='1';
  const genis=alan.clientWidth||size.w,h=size.h,ara=parseFloat(stil.getPropertyValue('--ara'))||7;
  const w=land?(genis-ara)/2:genis;
- const panel=land?document.getElementById('cub').offsetHeight+ara:0;
+ const panel=land&&view==='genel'?document.getElementById('cub').offsetHeight+ara:0;
  const baslik=h<290?21:26;
  const kartH=land?h:Math.round(h*.54);
  const sagH=land?h-panel:h-kartH-ara;
@@ -196,6 +196,8 @@ function layout(){
  gC.scale.set(1.01,1,(kartH-baslik+7)*oran/9.1);
  gM.position.set(x(haritaX+w/2),0,z(mapH/2)+.10);
  gM.scale.set(1.002,Math.min(1,mapH/w*1.83),(mapH+2)*oran/8.5);
+ // Yakın görünümde harita kendi en-boy oranını kullanır.
+ if(view==='harita')gM.scale.setScalar(1);
  for(const r of REG)reg[r].lb.scale.set(1.32,Math.min(2.65,1.41/gM.scale.z),1);
  gY.position.set(gM.position.x,0,z(sagH-yapiH/2));
  gY.scale.set(.99,1,yapiH*oran/2.33);
@@ -212,10 +214,12 @@ function fit(v){
   return {p:V(0,Math.sin(duzen.aci)*d,Math.cos(duzen.aci)*d),l:V(0,0,0)};
  }
  const[x0,x1,z0,z1]=cfg[v],pt=[];for(const x of[x0,x1])for(const z of[z0,z1])pt.push(V(x,0,z),V(x,v==='genel'?(z===z0?2:.6):1.1,z));const a=(v==='yol'?37:v==='harita'?68:land?67:73)*Math.PI/180,dir=V(0,Math.sin(a),Math.cos(a)),l=V((x0+x1)/2,0,(z0+z1)/2);let d=46;const c=cam.clone();for(let i=0;i<14;i++){c.position.copy(l).addScaledVector(dir,d);c.lookAt(l);c.updateMatrixWorld();let a0=9,a1=-9,b0=9,b1=-9;for(const p of pt){const q=p.clone().project(c);a0=Math.min(a0,q.x);a1=Math.max(a1,q.x);b0=Math.min(b0,q.y);b1=Math.max(b1,q.y)}const hh=Math.tan(cam.fov*Math.PI/360)*d;l.x+=(a0+a1)/2*hh*cam.aspect;l.z-=(b0+b1)/2*hh/Math.sin(a);d*=Math.max((a1-a0)/2,(b1-b0)/2)/.975}
- // Dar ekranda yolu üstte tutarken 3B modellerin ölçeğini koru.
- if(v==='yol'&&!land)l.addScaledVector(V(0,-Math.cos(a),Math.sin(a)),d*Math.tan(cam.fov*Math.PI/360)*.61);
  return{p:l.clone().addScaledVector(dir,d),l}}
-function setView(v,now){gecisleriKapat();jest.iptal();jest.sifirla();if(view!==v)savas.bitir();view=v;table.visible=v!=='genel';S3.background.set(v==='genel'?'#f6ebd4':'#0a3844');gT.visible=v==='yol';const f=fit(v);camT.p.copy(f.p);camT.l.copy(f.l);if(now||calm){
+function setView(v,now){gecisleriKapat();jest.iptal();jest.sifirla();if(view!==v){savas.bitir();view=v;layout()}
+ gM.visible=v==='genel'||v==='harita';
+ gY.visible=v==='genel';
+ gC.visible=kartlar3.visible=v==='genel'||v==='kartlar';
+ table.visible=v!=='genel';S3.background.set(v==='genel'?'#f6ebd4':'#0a3844');gT.visible=v==='yol';const f=fit(v);camT.p.copy(f.p);camT.l.copy(f.l);if(now||calm){
  // Anında görünüm değişiminde tıklama hesabı da aynı kamerayı kullanmalı.
  camS.p.copy(f.p);camS.l.copy(f.l);
  cam.position.copy(f.p);cam.lookAt(f.l);cam.updateMatrixWorld();
@@ -288,7 +292,7 @@ function slot(i,n){
 }
 const mkU=p=>{const m=M.get('U'+p,()=>M.suvari(p));m.rotation.y=p==='G'?-.67:Math.PI+.67;m.scale.setScalar(.001);gM.add(m);return m};
 function sync(S,o){if(o.sel||o.olay?.sira||o.olay?.kart||S.win)jest.sifirla();if(last&&o!==last.o)savas.bitir();const first=!last;let origin=null;last={S,o};const s2=o.masa||S.lay.map(c=>c.id).join();
- if(s2!==sig){gecisleriKapat();for(const c of cards)if(c&&c.g){tw.delete(c.g);S3.remove(c.g);c.g.userData.f.material.dispose();c.g.userData.b.material.dispose()}for(const id in faces)if(!S.lay.some(c=>c.id===id)){faces[id].t.dispose();delete faces[id]}artQ=artQ.filter(i=>faces[i]);sig=s2;cards=S.lay.map((L,i)=>{if(L.gone)return{gone:true};const g=mkCard(L.id,L.up),P=pose(i,S,{});S3.add(g);// Üstten başlayarak desteden sırayla dağıt.
+ if(s2!==sig){gecisleriKapat();for(const c of cards)if(c&&c.g){tw.delete(c.g);kartlar3.remove(c.g);c.g.userData.f.material.dispose();c.g.userData.b.material.dispose()}for(const id in faces)if(!S.lay.some(c=>c.id===id)){faces[id].t.dispose();delete faces[id]}artQ=artQ.filter(i=>faces[i]);sig=s2;cards=S.lay.map((L,i)=>{if(L.gone)return{gone:true};const g=mkCard(L.id,L.up),P=pose(i,S,{});kartlar3.add(g);// Üstten başlayarak desteden sırayla dağıt.
  g.position.set(gC.position.x-.2,1.64-i*.052,gC.position.z-.86);
  g.quaternion.setFromEuler(eul.set(-Math.PI/2,Math.PI,.075));
  g.scale.setScalar(P.s*.91);
@@ -309,12 +313,12 @@ function sync(S,o){if(o.sel||o.olay?.sira||o.olay?.kart||S.win)jest.sifirla();if
     const end=panel?V(x,y,.9).unproject(cam):origin.clone().lerp(camT.l,.16);
     const turn=g.quaternion.clone().multiply(new T.Quaternion().setFromAxisAngle(V(0,1,0),panel?.52:Math.PI));
     to(g,{p:end,q:turn,s:.001},panel?.59:.47,{arc:panel?.94:.58,tilt:side==='G'?.24:-.24,done:()=>{
-     S3.remove(g);g.userData.f.material.dispose();g.userData.b.material.dispose();
+     kartlar3.remove(g);g.userData.f.material.dispose();g.userData.b.material.dispose();
     }});
    }
    return
   }
-  if(!c||c.gone){const g=mkCard(L.id,L.up);S3.add(g);for(const m of[g.userData.f,g.userData.b])m.userData.card=i;c=cards[i]={g,up:L.up};rest(i,0)}
+  if(!c||c.gone){const g=mkCard(L.id,L.up);kartlar3.add(g);for(const m of[g.userData.f,g.userData.b])m.userData.card=i;c=cards[i]={g,up:L.up};rest(i,0)}
   const fr=isFree(S,i),on=fr&&L.up&&o.my&&!S.q.length&&!S.win,sel=!!(o.sel&&o.sel.i===i);c.on=on;if(L.up&&!c.up){c.up=true;c.g.userData.f.material.map=face(L.id).t;rest(i,.57,{arc:1.26,delay:.16,tilt:L.x<0?-.12:.12})}else if(!L.up&&c.up){c.up=false;rest(i,.4)}else if(sel!==!!c.sel)kartSecimi(i,sel);c.sel=sel;c.g.userData.e.castShadow=!sel;c.g.userData.f.material.color.set(fr||sel?'#ffffff':'#efe9e1');const aday=o.ders?.i===i||o.plan?.acilacak.includes(i);
   isaret.kart(c.g,on&&(!sel||view==='genel')?bedel(S,S.turn,L.id):null,aday||o.ortulu===i,o.engeller?.includes(i)||o.plan?.i===i,L.up);
  });
@@ -416,9 +420,9 @@ function hitAt(e){if(view==='yol')return null;const b=canvas.getBoundingClientRe
  // Geri alma ve yeniden dizmeden sonraki ilk kareden önce de güncel yerleri kullan.
  // Yalnızca dokunulabilir yüzeyleri tara. Arazi ve süs modellerini atla.
  const hedefler=[];
- for(const r of REG)hedefler.push(reg[r].hit,reg[r].lb);
- for(const c of cards)if(c&&!c.gone)hedefler.push(c.g.userData.f,c.g.userData.b);
- for(const g of Object.values(tiles))hedefler.push(g.userData.bs,g.children[1]);
+ if(gM.visible)for(const r of REG)hedefler.push(reg[r].hit,reg[r].lb);
+ if(kartlar3.visible)for(const c of cards)if(c&&!c.gone)hedefler.push(c.g.userData.f,c.g.userData.b);
+ if(gY.visible)for(const g of Object.values(tiles))hedefler.push(g.userData.bs,g.children[1]);
  for(const m of hedefler)m.updateWorldMatrix(true,false);
  const l=ray.intersectObjects(hedefler,false);for(const h of l){const u=h.object.userData;if(u.card!=null&&!cards[u.card].gone)return{c:u.card};if(u.lm)return{l:u.lm};if(u.reg)return{r:u.reg}}return null}
 const jest=masaDokunusu(canvas,cam,api,hitAt,()=>!!last,()=>{gecisleriKapat();uyandir()});
@@ -514,7 +518,7 @@ function reset(){
  for(const w of tw.values())w.done?.();
  tw.clear();motion.clear();
  for(const c of cards)if(c?.g){
-  S3.remove(c.g);c.g.userData.f.material.dispose();c.g.userData.b.material.dispose();
+  kartlar3.remove(c.g);c.g.userData.f.material.dispose();c.g.userData.b.material.dispose();
  }
  cards=[];
  for(const r of REG){

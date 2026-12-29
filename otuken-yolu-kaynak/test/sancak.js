@@ -40,6 +40,12 @@ const assert=require('node:assert/strict'),path=require('node:path'),{pathToFile
   }
   await p.tap('#bakis-ac');await p.tap('[data-g=harita]');
   await p.waitForSelector('#tahta3[data-bakis=harita]');
+  await p.waitForTimeout(500);
+  const yukseklik=await p.evaluate(()=>{
+   const y=r=>oyun3b.screen(oyun3b.where.reg(r))[1];
+   return (y('KAN')-y('ALT'))/document.querySelector('#sahne').clientHeight;
+  });
+  assert(yukseklik>.3,'Harita yakın görünümde dikey sıkıştı');
   await p.tap('#bakis-ac');await p.tap('[data-g=genel]');
   await p.waitForSelector('#tahta3[data-bakis=genel]');await p.waitForTimeout(450);
   const i=s.lay.findIndex(c=>!c.up);

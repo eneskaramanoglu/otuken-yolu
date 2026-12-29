@@ -11,7 +11,7 @@
     "test:performans": "node test/performans.js",
     "test:haklar": "node test/haklar.js",
     "test:sancak": "node test/sancak.js",
-    "test:ekran": "node test/ekran.js",
+    "test:ekran": "node test/ekran.js && node test/ekran-web.js",
     "test:dokunma": "node test/dokunmatik.js",
     "test:oda": "node test/iki-oyuncu.js",
     "test:ses": "node test/konus.js",

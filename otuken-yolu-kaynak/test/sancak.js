@@ -9,7 +9,7 @@ const assert=require('node:assert/strict'),path=require('node:path'),{pathToFile
   p.on('pageerror',e=>hatalar.push(e.message));
   p.setDefaultTimeout(12000);
   await p.route(/fonts\.googleapis/,r=>r.fulfill({body:'',contentType:'text/css'}));
-  await p.goto(pathToFileURL(path.resolve(__dirname,'../site/index.html')).href);
+  await p.goto(pathToFileURL(path.resolve(__dirname,'../site/android.html')).href);
   await p.waitForFunction(()=>!!window.oyun3b);
   await p.tap('#secenek-ac');
   await p.tap('#basla');

@@ -20,7 +20,7 @@ const assert=require('node:assert/strict'),path=require('node:path'),{pathToFile
    };
   }
   const telefon=[390,844,47,0,34,0],kontrol=await boyut(telefon);
-  await p.goto(pathToFileURL(path.resolve(__dirname,'../site/index.html')).href);
+  await p.goto(pathToFileURL(path.resolve(__dirname,'../site/android.html')).href);
   await p.waitForFunction(()=>!!window.oyun3b);
   await kontrol('#giris .gt');
   await p.tap('#cihaz');await kontrol('#cihaz-pano');

@@ -8,13 +8,14 @@ const root = path.resolve(__dirname, '../..');
 const site = path.join(root,'otuken-yolu-kaynak/site');
 const port = 42917;
 const host = '127.0.0.1';
-const surumler = new Map([['/eski','aa951cc'],['/yeni','38e7eb2'],['/birlesik',null]]);
+const surumler = new Map([['/eski','index.html'],['/yeni','38e7eb2'],['/birlesik','android.html']]);
 const tip = {'.js':'application/javascript','.html':'text/html','.webp':'image/webp','.png':'image/png','.svg':'image/svg+xml','.css':'text/css','.woff2':'font/woff2','.mp3':'audio/mpeg'};
-function sayfa(sha){
- const metin = sha ? execFileSync('git',['show',sha+':index.html'],{cwd:root,encoding:'utf8',maxBuffer:3000000}) :
-   fs.readFileSync(path.join(site,'index.html'),'utf8');
+function sayfa(kaynak){
+ const metin = kaynak.endsWith('.html') ? fs.readFileSync(path.join(site,kaynak),'utf8') :
+   execFileSync('git',['show',kaynak+':index.html'],{cwd:root,encoding:'utf8',maxBuffer:3000000});
  const yerelFont = fs.existsSync(path.join(root,'mobil/www/font/yerel.css')) ? '<link rel="stylesheet" href="/font/yerel.css">' : '';
  return metin.replace(/<link rel="stylesheet" href="https:\/\/fonts.googleapis.com[^>]*>/,yerelFont)
+  .replaceAll('src="favicon.svg"', 'src="/sancak.svg"')
   .replace(/<link rel="manifest"[^>]*>/,'')
   .replace("if('serviceWorker'in navigator","if(false")
   .replace('const agAcik=WEB&&','const agAcik=false&&')
@@ -40,6 +41,7 @@ http.createServer((req,res)=>{
  const ad=req.url.split('?')[0];
  let dosya;
  if(ad==='/')dosya=path.join(__dirname,'telefon.html');
+ else if(ad==='/sancak.svg')dosya=path.join(root,'otuken-yolu-kaynak/yayin/favicon.svg');
  else if(/^\/masa\/[a-z0-9.-]+\.(js|webp|png|mp3)$/.test(ad)||ad==='/three.min.js'||ad==='/favicon.svg')dosya=path.join(site,ad);
  else if(/^\/font\/[a-z0-9.-]+\.(css|woff2)$/.test(ad))dosya=path.join(root,'mobil/www',ad);
  else if(!surumler.has(ad))return yok();

@@ -12,6 +12,8 @@ Tarayıcıdaki yerel kayıtlar ve oturum telefondaki uygulamaya otomatik aktarı
 
 ## Ekran yönü ve güvenli alan
 
+Maçta **Masa menüsü → Tam ekran** seçeneği Android’in durum ve gezinme çubuklarını gizler. Kamera yuvası ile alt hareket alanının payı korunur. Aynı menüden ya da Android geri düğmesiyle tam ekrandan çıkabilirsin.
+
 Ana menüden veya maçtaki masa menüsünden **Cihaz ayarları → Ekran yönü** bölümüne gir. Otomatik seçeneği Android’in döndürme ayarını izler. Dikey veya Yatay seçimi bu cihazda saklanır. Bölünmüş ekranda sistem yönü değiştirmeyebilir. Masa her durumda pencereye göre yeniden yerleşir.
 
 Android’de çentik, sistem çubukları, hareket alanı ve açık klavye paylarını MainActivity tek seferde ayırır. Web sürümünde aynı işi tarayıcının bildirdiği güvenli kenarlar yapar. Destekleyen mobil tarayıcılarda yön kilidi tam ekran süresince geçerlidir.

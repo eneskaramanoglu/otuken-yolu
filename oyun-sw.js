@@ -1,5 +1,5 @@
 // API, oda katılımı ve mikrofon verileri çevrimdışı önbelleğe girmez.
-const ad='otuken-masa-2e30e6cb83707817',dosyalar=["/","/oyun.webmanifest","/favicon.svg","/three.min.js","/masa/armalar.webp","/masa/bolum-1.js","/masa/bolum-2.js","/masa/bolum-3.js","/masa/harita.js","/masa/qr.js","/masa/sonuc.webp","/masa/susleme.js","/masa/tug-192.png","/masa/tug-512.png","/masa/tugun-pesinde.mp3","/masa/ulak.webp","/masa/yol.js","/masa/yol.webp"];
+const ad='otuken-masa-74a239bd7691ae70',dosyalar=["/","/oyun.webmanifest","/favicon.svg","/three.min.js","/masa/armalar.webp","/masa/bolum-1.js","/masa/bolum-2.js","/masa/bolum-3.js","/masa/harita.js","/masa/qr.js","/masa/sonuc.webp","/masa/susleme.js","/masa/tug-192.png","/masa/tug-512.png","/masa/tugun-pesinde.mp3","/masa/ulak.webp","/masa/yol.js"];
 self.addEventListener('install',e=>e.waitUntil((async()=>{
  const depo=await caches.open(ad);
  await depo.addAll(dosyalar.map(f=>new Request(f,{cache:'reload'})));

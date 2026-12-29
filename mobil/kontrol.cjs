@@ -8,6 +8,8 @@ const config = JSON.parse(fs.readFileSync(path.join(assets, 'capacitor.config.js
 assert.equal(config.plugins.SystemBars.insetsHandling,'disable');
 assert(sayfa.includes('viewport-fit=contain') && !sayfa.includes('viewport-fit=cover'));
 assert(sayfa.includes('id="yon"') && sayfa.includes('id="yon-bilgi"'));
+assert(sayfa.includes('id="kart-gezi"') && sayfa.includes('yapi-sirasi') && sayfa.includes('yerelEkran.tamEkran'),
+  'Android masası veya yerel tam ekran bağlantısı eksik');
 for (const ad of ['gizlilik','kullanim-kosullari','hesap-silme','talep']) assert(sayfa.includes('data-sayfa="'+ad+'"'));
 assert(sayfa.includes('data-islem="sil"') && sayfa.includes('data-islem="talep"'));
 assert(!config.server.url && config.server.hostname === 'otuken-yolu.vercel.app');

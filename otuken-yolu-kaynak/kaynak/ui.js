@@ -245,7 +245,7 @@ async function boot3(){try{const t=document.createElement('canvas');if(!(t.getCo
    return;
   }
   if(!uygun(i))return;sel=sel&&sel.i===i?null:{i};draw()},pickLm(k){if(busy()||!myTurn()||!uygun(null,k))return;sel=sel&&sel.k===k?null:{k};draw()},region(r){if(S&&S.q.length)region(r);else if(sel){sel=null;draw()}},lost:drop3},{COL,RC,ART});
- V=v;window.oyun3b=v;if(S)draw();else stage();let r3;const ob=new ResizeObserver(()=>{clearTimeout(r3);r3=setTimeout(()=>{if(V&&V.running)V.resize()},50)});ob.observe($('sahne'))}catch(e){console.error(e);cnv&&cnv.remove();V=null}}
+ V=v;window.oyun3b=v;if(S)draw();else stage();const ob=new ResizeObserver(()=>{if(V&&V.running)V.resize()});ob.observe($('sahne'))}catch(e){console.error(e);cnv&&cnv.remove();V=null}}
 /* --- eylemler --- */
 const copy=o=>JSON.parse(JSON.stringify(o));
 function go(a,otomatik=false){
@@ -280,9 +280,11 @@ document.addEventListener('click',e=>{const q=s=>e.target.closest(s);let b;
 document.addEventListener('keydown',e=>{const g=e.target.closest&&e.target.closest('g[data-r]');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();region(g.dataset.r)}if(e.key==='Escape'&&S&&(sel||from)&&!document.querySelector('dialog[open]')){sel=from=null;draw()}});
 $('geri').onclick=()=>{if(!hist.length)return;izle(null);do{kaydiGeriAl();S=hist.pop()}while(bot&&hist.length&&S.turn!==bot.insan);sel=from=null;draw();save()};
 const tam=$('tam'),kok=document.documentElement;
-const tamAcik=()=>document.fullscreenElement||document.webkitFullscreenElement;
+const yerelEkran=window.Capacitor?.Plugins?.OtukenCihaz;
+let androidTam=false;
+const tamAcik=()=>androidTam||document.fullscreenElement||document.webkitFullscreenElement;
 const odak=()=>kok.classList.contains('odak');
-const destek=()=>document.fullscreenEnabled||document.webkitFullscreenEnabled;
+const destek=()=>yerelEkran?.tamEkran||document.fullscreenEnabled||document.webkitFullscreenEnabled;
 function tamDurum(){
  const acik=!!tamAcik()||odak();
  tam.title=odak()?'Odak modundan çık':acik?'Tam ekrandan çık':destek()?'Tam ekran':'Odak modu';
@@ -291,13 +293,19 @@ function tamDurum(){
 }
 async function tamKapat(){
  kok.classList.remove('odak');
- if(tamAcik())await (document.exitFullscreen||document.webkitExitFullscreen).call(document);
+ if(androidTam){
+  await yerelEkran.tamEkran({acik:false});
+  androidTam=false;
+ }else if(tamAcik())await (document.exitFullscreen||document.webkitExitFullscreen).call(document);
  tamDurum();
 }
 tam.onclick=async()=>{
  if(tamAcik()||odak())return tamKapat();
  try{
-  if(destek())await (kok.requestFullscreen||kok.webkitRequestFullscreen).call(kok);
+  if(yerelEkran?.tamEkran){
+   await yerelEkran.tamEkran({acik:true});
+   androidTam=true;
+  }else if(destek())await (kok.requestFullscreen||kok.webkitRequestFullscreen).call(kok);
   else kok.classList.add('odak');
  }catch{kok.classList.add('odak')}
  tamDurum();

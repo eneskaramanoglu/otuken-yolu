@@ -26,15 +26,16 @@ public class MainActivity extends BridgeActivity {
         if (bridge == null) return;
         OtukenCihaz.restoreOrientation(this);
         View content = findViewById(android.R.id.content);
-        content.setBackgroundResource(R.color.ic_launcher_background);
+        content.setBackgroundResource(R.color.masa_kenari);
         WindowInsetsControllerCompat controller = WindowCompat.getInsetsController(getWindow(), content);
         controller.setAppearanceLightStatusBars(false);
         controller.setAppearanceLightNavigationBars(false);
         ViewCompat.setOnApplyWindowInsetsListener(content, (view, insets) -> {
             // Her kenarda en büyük payı al. Klavye ve hareket çubuğu üst üste gelebilir.
             int bars = WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout();
-            Insets safe = insets.getInsets(bars | WindowInsetsCompat.Type.mandatorySystemGestures()
-                    | WindowInsetsCompat.Type.ime());
+            // Çubuklar gizlense de kamera yuvası için ayrılan alanı koru.
+            Insets safe = Insets.max(insets.getInsetsIgnoringVisibility(WindowInsetsCompat.Type.displayCutout()),
+                    insets.getInsets(bars | WindowInsetsCompat.Type.ime()));
             int bottom = Math.max(safe.bottom, insets.getInsets(WindowInsetsCompat.Type.systemGestures()).bottom);
             view.setPadding(safe.left, safe.top, safe.right, bottom);
             // WebView aynı boşlukları CSS ve klavye için ikinci defa uygulamasın.
@@ -44,7 +45,7 @@ public class MainActivity extends BridgeActivity {
                     .setDisplayCutout(null).build();
         });
         ViewCompat.requestApplyInsets(content);
-        getWindow().setBackgroundDrawableResource(R.color.ic_launcher_background);
+        getWindow().setBackgroundDrawableResource(R.color.masa_kenari);
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
             @Override
             public void handleOnBackPressed() {

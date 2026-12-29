@@ -14,6 +14,10 @@ import android.webkit.WebView;
 
 import androidx.annotation.RequiresApi;
 import androidx.core.content.ContextCompat;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowCompat;
+import androidx.core.view.WindowInsetsCompat;
+import androidx.core.view.WindowInsetsControllerCompat;
 import com.getcapacitor.JSObject;
 import com.getcapacitor.Plugin;
 import com.getcapacitor.PluginCall;
@@ -62,6 +66,37 @@ public class OtukenCihaz extends Plugin {
             result.put("mod", prefs.getString("yon", "oto"));
             call.resolve(result);
         });
+    }
+
+    private boolean immersive;
+
+    private void applyFullscreen() {
+        Activity activity = getActivity();
+        WebView view = getBridge().getWebView();
+        WindowInsetsControllerCompat bars = WindowCompat.getInsetsController(activity.getWindow(), view);
+        if (immersive) {
+            bars.setSystemBarsBehavior(WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
+            bars.hide(WindowInsetsCompat.Type.systemBars());
+        } else {
+            bars.setSystemBarsBehavior(WindowInsetsControllerCompat.BEHAVIOR_DEFAULT);
+            bars.show(WindowInsetsCompat.Type.systemBars());
+        }
+        ViewCompat.requestApplyInsets(view);
+    }
+
+    @PluginMethod
+    public void tamEkran(PluginCall call) {
+        boolean enabled = Boolean.TRUE.equals(call.getBoolean("acik"));
+        getActivity().runOnUiThread(() -> {
+            immersive = enabled;
+            applyFullscreen();
+            call.resolve();
+        });
+    }
+
+    @Override
+    protected void handleOnResume() {
+        if (immersive) applyFullscreen();
     }
 
     private PowerManager power;

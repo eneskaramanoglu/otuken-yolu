@@ -8,7 +8,7 @@ const assert=require('node:assert/strict'),path=require('node:path'),{pathToFile
    const p=await b.newPage({viewport:{width,height},hasTouch:true,isMobile:true,reducedMotion:'reduce'});
    const errors=[];p.on('pageerror',e=>errors.push(e.message));p.setDefaultTimeout(10000);
    await p.route(/fonts\.googleapis/,r=>r.fulfill({body:'',contentType:'text/css'}));
-   await p.goto(pathToFileURL(path.resolve(__dirname,'../site/index.html')).href);
+   await p.goto(pathToFileURL(path.resolve(__dirname,'../site/android.html')).href);
    await p.waitForFunction(()=>!!window.oyun3b);
    await p.tap('#basla');await p.waitForSelector('#oyun.d3');
    const c=await p.context().newCDPSession(p);

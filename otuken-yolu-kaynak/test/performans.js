@@ -12,7 +12,7 @@ const assert=require('node:assert/strict'),path=require('node:path'),{pathToFile
     window.titresimler=[];
     Object.defineProperty(navigator,'vibrate',{value:n=>{titresimler.push(n);return true}});
    });
-   await p.goto(pathToFileURL(path.resolve(__dirname,'../site/index.html')).href);
+   await p.goto(pathToFileURL(path.resolve(__dirname,'../site/android.html')).href);
    await p.waitForFunction(()=>!!window.oyun3b);
    await p.tap('#cihaz');
    assert.equal(await p.isChecked('#secim-titresim'),false);

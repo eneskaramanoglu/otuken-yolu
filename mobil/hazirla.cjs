@@ -11,8 +11,14 @@ if (fs.existsSync(hedef)) {
   fs.rmSync(hedef, {recursive: true});
 }
 fs.mkdirSync(path.join(hedef, 'font'), {recursive: true});
-for (const ad of ['masa', 'three.min.js', 'favicon.svg']) {
+for (const ad of ['masa', 'three.min.js']) {
   fs.cpSync(path.join(site, ad), path.join(hedef, ad), {recursive: true});
+}
+
+const kaynak = path.resolve(__dirname, '../otuken-yolu-kaynak');
+fs.copyFileSync(path.join(kaynak, 'yayin/favicon.svg'), path.join(hedef, 'favicon.svg'));
+for (const ad of ['tug-192.png','tug-512.png']) {
+  fs.copyFileSync(path.join(kaynak,'kaynak',ad),path.join(hedef,'masa',ad));
 }
 
 // Her dosyanın unicode-range tanımını koru. Türkçe ve eski Türkçe harfler çevrimdışı da çalışır.
@@ -34,7 +40,7 @@ for (const [ad, agirliklar] of Object.entries(fontlar)) {
 assert(css.includes('old-turkic') && css.includes('latin-ext'));
 fs.writeFileSync(path.join(hedef, 'font/yerel.css'), css);
 
-let sayfa = oku(path.join(site, 'index.html'));
+let sayfa = oku(path.join(site, 'android.html'));
 const sw = "if('serviceWorker'in navigator&&/^https?:$/.test(location.protocol))";
 assert(sayfa.includes(sw), 'Web önbellek başlangıcı değişti');
 sayfa = sayfa.replace(/<link rel="stylesheet" href="https:\/\/fonts.googleapis.com\/[^"]+">/, '<link rel="stylesheet" href="font/yerel.css">')

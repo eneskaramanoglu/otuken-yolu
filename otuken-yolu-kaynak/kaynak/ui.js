@@ -84,8 +84,11 @@ function drawBar0(){const B=$('cub'),p=S.turn,n=esc(names[p]);B.className=p;
  if(S.win){B.innerHTML=`<div class="ik"><h2>${winTitle()}</h2><div class="dg"><button class="line" data-a="sonuc">Sonucu gör</button><button class="gold" data-a="yeni">${gunluk?.eslesme||net&&doc?.turnuva?'Fikstüre dön':uzakOda()?'Rövanş iste':net?'Rövanş başlat':'Yeni oyun'}</button></div></div>`;return}
  if(net&&net.wait){B.innerHTML=`<h2>Rakip bekleniyor. Oda kodu: ${esc(net.code)}</h2><p>${WEB?'Davet bağlantısını arkadaşına gönder. Katılınca oyun kendiliğinden başlar.':'Arkadaşın bu sayfayı açıp “İki ayrı cihazda” bölümünden odana katılsın.'}</p>${WEB?'<div class="dg"><button class="gold" data-a="davet">Davet bağlantısını gönder</button></div><p id="dvt"></p>':''}`;return}
  if(net&&net.err){B.innerHTML=`<div class="ik"><div><h2>${net.son?'Oda kapandı':'Hamle gönderilemedi'}</h2><p>${esc(net.err)}</p></div><div class="dg">${net.son?'':'<button class="gold" data-a="gonder">Yeniden gönder</button>'}</div></div>`;return}
- if(bot&&!myTurn()){B.innerHTML='<h2>'+n+' düşünüyor…</h2><p>Bilgisayara karşı · '+SIDE[p]+'</p>';return}
- if(!myTurn()){B.innerHTML=`<h2>Sıra ${n} oyuncusunda</h2>`;return}
+ if(!myTurn()){
+  const bilgi=bot?'<h2>'+n+' düşünüyor…</h2><p>Bilgisayara karşı · '+SIDE[p]+'</p>':'<h2>Sıra '+n+' oyuncusunda</h2>';
+  B.innerHTML=d3()&&!ders?'<div class="sira-bilgi">'+bilgi+'</div>'+yapiSirasi(S):bilgi;
+  return;
+ }
  const t=S.q[0];
  if(t){const ch=choices(S),sk=canSkip(S)?`<button class="line" data-a="gec">Bu etkiyi geç</button>`:'',bt=(v,l)=>`<button class="line" data-c="${v}">${l}${rehber.karar(S,v)}</button>`,H=(h,s='')=>`<h2>${n}: ${h}${odulRozeti(t.odul)}${yapiRozeti(t.yapi)}${ittifakSecimi(t.boy)}</h2>${s?`<p>${s}</p>`:''}`,more=S.q.filter(q=>q.k===t.k).length;
   if(t.k==='put')B.innerHTML=H(`${Math.min(t.n,S.p[p].units)} birliği nereye koyuyorsun?`)+`<div class="dg">${ch.map(r=>bt(r,RN[r])).join('')}${sk}</div>`;
@@ -103,7 +106,15 @@ function drawBar0(){const B=$('cub'),p=S.turn,n=esc(names[p]);B.className=p;
   return;
  }
  if(plan){B.innerHTML=rehber.secili(S,plan);if(d3())hamleKumesi(B,plan);return}
- const l=S.log.filter(x=>x[0]===opp(p)&&/oynadı|sattı|kurdu/.test(x[1])).at(-1);B.innerHTML=`<h2>${n}, sıra sende. Açık bir kart ya da yapı seç.</h2>${l?`<p>Son hamle: ${esc(names[l[0]])} ${esc(l[1])}</p>`:''}`}
+ const l=S.log.filter(x=>x[0]===opp(p)&&/oynadı|sattı|kurdu/.test(x[1])).at(-1);
+ if(d3()&&!ders){
+  B.innerHTML='<div class="sira-bilgi"><h2>'+n+', sıra sende.</h2><button data-gez="kart" class="gezi-baslat">Kartlara göz at <span aria-hidden="true">›</span></button>'+
+   '<p'+(l?' class="son-hamle"':'')+'>'+(l?esc(names[l[0]])+' '+esc(l[1]):'Açık bir kart ya da yapı seç.')+'</p></div>'+
+   '<div class="bakislar" role="group" aria-label="Masa görünümü"><button data-g="genel">Tüm masa</button><button data-g="kartlar">Kartlar</button><button data-g="harita">Harita</button></div>'+
+   yapiSirasi(S);
+  return;
+ }
+ B.innerHTML=`<h2>${n}, sıra sende. Açık bir kart ya da yapı seç.</h2>${l?`<p>Son hamle: ${esc(names[l[0]])} ${esc(l[1])}</p>`:''}`}
 const WHY={yol:p=>p==='G'?'Tuğ Ötüken’e dikildi.':'Kara Atlılar ulağı yakaladı ve tuğu ele geçirdi.',boy:()=>'Altı boy tek tuğ altında toplandı.',fetih:()=>'Yedi bölgenin tamamına birlik yerleştirildi.',bolge:()=>`Bölgeler: ${SIDE.G} ${S.win.g}, ${SIDE.T} ${S.win.t}.`};
 const winTitle=()=>S.win.p?`${esc(names[S.win.p])} kazandı. ${WHY[S.win.by](S.win.p)}`:`Zafer paylaşıldı. ${WHY.bolge()}`;
 function sonucGoster(){
@@ -175,6 +186,7 @@ function stage(){const on=d3();$('oyun').classList.toggle('d3',on);$('sahne').hi
 }
 function gz(){
  $('tahta3').dataset.bakis=V.view;
+ geziCiz();
  $('bakis-ac').querySelector('span').textContent=V.view==='genel'?['','On Yedi Er','Yetmiş Er','Yedi Yüz Er'][S.ch]:({yol:'Ötüken Yolu',kartlar:'Kartlar',harita:'Harita'})[V.view];
  document.querySelectorAll('[data-g]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.g===V.view));
  $('takip-ac').setAttribute('aria-pressed',V.view==='yol');
@@ -194,11 +206,11 @@ function mini(p){
  const summary=g.length?'<span class="zTop" title="'+g.map(c=>ZN[c]).join(', ')+'"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="M9 14l6-6M8 10l-3 3a4 4 0 005.7 5.7l3-3M16 14l3-3a4 4 0 00-5.7-5.7l-3 3"/></svg>'+g.length+'</span>':'';
 
  e.className='mini'+(active?' sr':'')+((!me||me===p)&&isimAnahtari(names[p])===isimAnahtari(profil.ad)?' profilim':'');
- const benim=net&&me===p;
- e.setAttribute('aria-label',names[p]+(benim?' (sen)':'')+' ayrıntıları, '+P.coins+' yarmak'+(active?', sıra bu oyuncuda':''));
+ const hedef=hedefler(S,p),benim=net&&me===p;
+ e.setAttribute('aria-label',names[p]+(benim?' (sen)':'')+' ayrıntıları, '+P.coins+' yarmak, '+hedef.map(h=>h.ad+' '+h.deger+'/'+h.son).join(', ')+(active?', sıra bu oyuncuda':''));
  e.innerHTML='<span class="m1"><span class="arma'+(benim?' benim':'')+'" aria-hidden="true"></span><span class="ad">'+esc(names[p])+'<small>'+SIDE[p]+'</small></span>'+
   '<span class="pr" title="Yarmak">'+ic('i-yarmak')+P.coins+'</span></span>'+
-  '<span class="m2">'+hedefler(S,p).map(rehber.ilerleme).join('')+'</span>'+
+  '<span class="m2">'+hedef.slice(1).map(rehber.ilerleme).join('')+'</span>'+
   '<span class="m4">'+tribes+chain+summary+'</span><span class="m3">'+fixed+choices+'</span>';
 }
 function detay(){const d=$('detay');d.innerHTML=`<button class="line kp" data-kapat>Kapat</button><h2>Oyuncular</h2><p style="margin-bottom:12px">${$('bol').innerHTML} · Ulak ile Kara Atlılar arasındaki mesafe ${yolKonumlari(S).ara} adım.</p><div class="oy"><section class="op gok" style="--ob:#17707c">${$('oG').innerHTML}</section><section class="op" style="--ob:#7d1b21">${$('oT').innerHTML}</section></div><h2 style="margin-top:18px">Oyun günlüğü</h2><ol>${$('gl').innerHTML}</ol>`;d.showModal()}

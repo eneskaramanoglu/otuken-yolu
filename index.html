@@ -1768,11 +1768,11 @@ dialog:modal{
 #bakis-ac{display:none}
 #oyun.d3:not(.lobide){
  --panel:clamp(150px,18.5dvh,176px);--ara:7px;--yatay:0;
- display:grid;grid-template:"u u" 43px "g t" 46px "s s" minmax(0,1fr) "c c" var(--panel)/minmax(0,1fr) minmax(0,1fr);
+ display:grid;grid-template:"u u" 43px "g t" 59px "s s" minmax(0,1fr) "c c" var(--panel)/minmax(0,1fr) minmax(0,1fr);
  gap:var(--ara);padding:4px 9px 9px;
- background:linear-gradient(#09292c 0 145px,#f2e7cf 145px,#f9eed6)
+ background:linear-gradient(#09292c 0 153px,#f6ebd4 153px,#f9eed6)
 }
-#oyun.d3:not(.lobide) #tahta3{grid-template-rows:clamp(75px,11dvh,97px) minmax(0,1fr);gap:var(--ara)}
+#oyun.d3:not(.lobide) #tahta3{grid-template-rows:clamp(72px,9.9dvh,90px) minmax(0,1fr);gap:var(--ara)}
 #oyun.d3:not(.lobide) #tahta3.yol-yakin{grid-template-rows:44px minmax(0,1fr)}
 #oyun.d3:not(.lobide) .ust{
  position:relative;inset:auto;z-index:9;min-width:0;gap:3px;margin:0;padding:0;
@@ -1802,7 +1802,7 @@ dialog:modal{
 }
 #oyun.d3:not(.lobide) #mT{background:linear-gradient(120deg,#632025,#451418);border-color:#a06957}
 #oyun.d3:not(.lobide) .mini.sr{outline:2px solid #edc070;outline-offset:-2px}
-#oyun.d3:not(.lobide) .mini :is(.m2,.m3,.m4),#oyun.d3:not(.lobide) .mini::before,#oyun.d3:not(.lobide) .mini .ad:after{display:none}
+#oyun.d3:not(.lobide) .mini :is(.m3,.m4),#oyun.d3:not(.lobide) .mini::before,#oyun.d3:not(.lobide) .mini .ad:after{display:none}
 #oyun.d3:not(.lobide) .mini .m1{display:flex;gap:7px;align-items:center;line-height:1.05;font:700 16px/1.03 var(--body)}
 #oyun.d3:not(.lobide) .mini .ad{text-align:left;color:#fff7e4}
 #oyun.d3:not(.lobide) .mini .ad small{display:block;color:#eedbbb;font:600 12px/1.12 var(--body)}
@@ -1837,16 +1837,16 @@ dialog:modal{
 #deste-say .kart-adet b{margin-left:auto;color:#84ebdb}
 @media(min-width:660px) and (orientation:landscape), (min-width:660px) and (min-aspect-ratio:9/10){
  #oyun.d3:not(.lobide){--yatay:1;--panel:clamp(151px,25dvh,190px);--ara:9px;
-  grid-template:"u u g t" 48px "s s s s" minmax(0,1fr)/1fr 1fr 1fr 1fr;padding:7px 12px 10px;
-  background:linear-gradient(#09292c 0 103px,#f6ebd4 103px)}
- #oyun.d3:not(.lobide) #tahta3{grid-template-rows:clamp(78px,15dvh,100px) minmax(0,1fr)}
+  grid-template:"u u g t" 59px "s s s s" minmax(0,1fr)/1fr 1fr 1fr 1fr;padding:7px 12px 10px;
+  background:linear-gradient(#09292c 0 112px,#f6ebd4 112px)}
+ #oyun.d3:not(.lobide) #tahta3{grid-template-rows:clamp(74px,13.7dvh,93px) minmax(0,1fr)}
  #oyun.d3:not(.lobide) #cub{grid-area:s;align-self:end;justify-self:end;width:calc(50% - var(--ara)/2)}
  #oyun.d3:not(.lobide) #tahta3[data-bakis=genel] #sahne{clip-path:polygon(0 0,100% 0,100% calc(100% - var(--panel)),50% calc(100% - var(--panel)),50% 100%,0 100%)}
  #oyun.d3:not(.lobide) #tahta3:not([data-bakis=genel]) #sahne{width:calc(100% - min(38%,400px) - var(--ara))}
  #oyun.d3:not(.lobide):has(#tahta3:not([data-bakis=genel])) #cub{width:min(38%,400px);height:calc(100% - 110px);max-height:none}
 }
 @media(max-height:520px){
- #oyun.d3:not(.lobide){--panel:clamp(105px,29dvh,138px);--ara:5px;padding:3px 6px 6px;grid-template-rows:41px minmax(0,1fr)}
+ #oyun.d3:not(.lobide){--panel:clamp(105px,29dvh,138px);--ara:5px;padding:3px 6px 6px;grid-template-rows:48px minmax(0,1fr)}
  #oyun.d3:not(.lobide) #tahta3{grid-template-rows:64px minmax(0,1fr)}
  #oyun.d3:not(.lobide) #cub{padding:4px 9px}
  #oyun.d3:not(.lobide) #cub .hamle-plan{gap:2px}
@@ -1859,7 +1859,7 @@ dialog:modal{
  #oyun.d3:not(.lobide) #cub .hamle-plan .dg .gold:after{content:none}
 }
 @media(max-width:659px) and (orientation:landscape){
- #oyun.d3:not(.lobide){--yatay:1;--panel:clamp(105px,28dvh,133px);grid-template:"u u g t" 41px "s s s s" minmax(0,1fr)/1fr 1fr 1fr 1fr}
+ #oyun.d3:not(.lobide){--yatay:1;--panel:clamp(105px,28dvh,133px);grid-template:"u u g t" 48px "s s s s" minmax(0,1fr)/1fr 1fr 1fr 1fr}
  #oyun.d3:not(.lobide) #cub{grid-area:s;align-self:end;justify-self:end;width:calc(50% - 3px)}
  #oyun.d3:not(.lobide) #tahta3:not([data-bakis=genel]) #sahne{width:49%}
 }
@@ -1896,6 +1896,148 @@ dialog:modal{
 #oyun.d3:not(.lobide) #cub .hamle-plan .dg button{white-space:nowrap}
 @media(max-height:520px) and (orientation:portrait){
  #oyun.d3:not(.lobide){grid-template-rows:40px 38px minmax(0,1fr) var(--panel)}
+}
+/* İki hedef oyuncunun yanında, yol durumu ortak şeritte kalır. */
+#oyun.d3:not(.lobide) .mini{grid-template-rows:minmax(0,1fr) 19px;padding:3px 8px;border-radius:10px}
+#oyun.d3:not(.lobide) .mini .m2{
+ display:grid;grid-template-columns:1fr 1.15fr;align-self:end;gap:6px;
+ font:600 12px/17px var(--body);background:none;margin:0;padding:0;color:#ffe8b8
+}
+#oyun.d3:not(.lobide) .mini .m2 span{display:block;text-align:center;letter-spacing:0;border:0;padding:0 0 1px}
+#oyun.d3:not(.lobide) .mini .m2 span:after{height:2px;background:linear-gradient(90deg,#ffd67d var(--oran),#ffefca38 var(--oran))}
+#oyun.d3:not(.lobide) #cub .sira-bilgi h2{font-size:clamp(18px,2.8dvh,24px);line-height:1.08}
+#oyun.d3:not(.lobide) #cub .sira-bilgi p{margin:4px 0 2px;line-height:1.16;font-size:15px}
+#oyun.d3:not(.lobide) #cub .bakislar{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:3px;gap:3px;border-radius:12px;background:#e8dfc7}
+#oyun.d3:not(.lobide) #cub .bakislar button{color:#153c40;min-height:38px;padding:4px 1px;font:700 15px var(--body);border-radius:9px}
+#oyun.d3:not(.lobide) #cub .bakislar button[aria-pressed=true]{background:linear-gradient(#166062,#094e50);color:#fff9e6;box-shadow:0 1px 3px #1232}
+#oyun.d3:not(.lobide) #cub:has(.sira-bilgi){display:grid;align-content:space-evenly;gap:4px;grid-template-columns:minmax(0,1fr)}
+#oyun.d3:not(.lobide) #cub .hamle-plan{align-content:center}
+#oyun.d3:not(.lobide) #cub .hamle-plan .dg{margin-top:3px}
+#oyun.d3:not(.lobide) #cub .hamle-plan .dg:empty{display:none}
+#deste-say,#atlas-cerceve{clip-path:inset(-3px);box-shadow:inset 0 0 0 1px #ab844b,0 0 0 12px #f6ebd4}
+#oyun.d3 #tahta3[data-bakis=genel] #sahne:has(#olcek-sifirla:not([hidden])) :is(#deste-say,#atlas-cerceve){visibility:hidden}
+@media(max-height:520px),(max-width:360px){
+ #oyun.d3:not(.lobide) .mini .m2{font:600 11px/15px var(--body);gap:3px}
+ #oyun.d3:not(.lobide) .mini .m1{font-size:14px;gap:5px}
+ #oyun.d3:not(.lobide) .mini .arma{width:24px;height:24px}
+ #oyun.d3:not(.lobide) .mini{padding:2px 6px;grid-template-rows:minmax(0,1fr) 17px}
+ #oyun.d3:not(.lobide) .mini .ad small{font-size:11px}
+ #oyun.d3:not(.lobide) #cub .bakislar button{font-size:13px;min-height:32px}
+}
+@media(max-height:520px) and (orientation:landscape){
+ #oyun.d3:not(.lobide) #cub .sira-bilgi p{font-size:13px;margin-block:1px}
+ #oyun.d3:not(.lobide) #cub .sira-bilgi h2{font-size:16px}
+ #oyun.d3:not(.lobide) #cub .bakislar button{min-height:31px}
+ #oyun.d3:not(.lobide) #cub:has(.sira-bilgi){gap:2px}
+ #oyun.d3:not(.lobide) #cub .hamle-plan .dg{margin-top:0}
+}
+@media(max-height:345px) and (orientation:landscape){
+ #oyun.d3:not(.lobide) #tahta3:not(.yol-yakin){grid-template-rows:60px minmax(0,1fr)}
+ #oyun.d3:not(.lobide) #cub{padding-block:2px}
+ #oyun.d3:not(.lobide) #cub .hamle-plan{gap:1px}
+ #oyun.d3:not(.lobide) #cub .hamle-plan .plan-ad h2{font-size:17px}
+ #oyun.d3:not(.lobide) #cub .hamle-plan .bag-ipucu{font-size:12px}
+}
+/* Kızıl Sancak: seçili kart haritanın alanını ödünç alır. */
+#oyun.d3 #cub .yaris:not(:has(.tehlike)),#oyun.d3 #cub .yaris .fark,#cub .gezi-baslat,.yapi-sirasi{display:none}
+#kart-gezi:not([hidden]){
+ display:grid;position:absolute;z-index:2;isolation:isolate;container-type:size;
+ grid-template-columns:1fr auto 1fr;align-items:center;justify-items:center;
+ background:radial-gradient(ellipse at 50% 54%,#823f2b,#401e20 52%,#25151a);
+ border-radius:11px;box-shadow:inset 0 0 0 1px #ae7749;overflow:hidden;
+ touch-action:none;user-select:none
+}
+#kart-gezi:before,#kart-gezi:after{
+ content:"";position:absolute;inset:0;margin:auto;width:89cqh;height:89cqh;pointer-events:none;
+ border:1px solid #f4c68342;border-radius:50%;z-index:-1
+}
+#kart-gezi:after{width:97cqh;height:97cqh;border:1px dashed #eaba6b57}
+#kart-gezi button,#gezi-don{
+ color:#ffdfa2;font:600 14px var(--body);box-shadow:none;min-height:0;
+ background:none;border:0;padding:0;touch-action:manipulation
+}
+#kart-gezi .gezi-ok{
+ border-radius:50%;display:grid;place-items:center;background:#190f164f;
+ width:44px;height:44px;border:1px solid #f2bb647d
+}
+#kart-gezi .gezi-ok:disabled{visibility:hidden}
+#kart-gezi .gezi-ok svg{width:22px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+#kart-gezi #gezi-resim{
+ height:min(92cqh,68cqw);aspect-ratio:512/696;display:block;position:relative;
+ border-radius:7% / 5%;box-shadow:0 4px 12px #1102088c,0 0 0 1px #e0af6d
+}
+#kart-gezi #gezi-resim:has(.yapi){aspect-ratio:1;height:min(84cqh,48cqw)}
+#gezi-resim span{display:grid;place-items:center;position:absolute;inset:0;border-radius:inherit;background-size:100% 100%;pointer-events:none}
+#gezi-resim span.yapi{background-size:400% 200%}
+#kart-gezi #gezi-harita,#gezi-don{
+ position:absolute;top:5px;right:6px;min-height:35px;padding:0 10px;border-radius:9px;
+ background:#241418a6;box-shadow:inset 0 0 0 1px #e6ae5f55
+}
+#gezi-don{z-index:2;right:auto;background:#092f32f5;color:#ffefcb}
+#gezi-sira{position:absolute;left:13px;top:13px;font:600 13px var(--body);color:#f6d89e;font-variant-numeric:tabular-nums}
+#sahne:has(#olcek-sifirla:not([hidden])) :is(#kart-gezi,#gezi-don){display:none}
+@container (max-height:128px){
+ #kart-gezi #gezi-harita{top:1px;right:3px;font-size:12px;min-height:30px}
+ #kart-gezi .gezi-ok{width:40px;height:40px;margin-top:18px}
+ #kart-gezi #gezi-sira{top:8px}
+}
+@media(prefers-reduced-motion:no-preference){
+ #gezi-resim span{animation:kart-giris .16s ease-out}
+ @keyframes kart-giris{from{opacity:.6;transform:scale(.974)}}
+}
+@media(orientation:portrait) and (max-width:659px){
+ #oyun.d3:not(.egitim,.film) #tahta3{--yapi-ayri:1}
+ #oyun.d3:not(.lobide){grid-template-rows:40px 47px minmax(0,1fr) var(--panel);--panel:clamp(143px,18.8dvh,174px)}
+ #oyun.d3:not(.lobide) .mini{grid-template-rows:1fr;padding:4px 9px}
+ #oyun.d3:not(.lobide) .mini .m2{display:none}
+ #oyun.d3:not(.lobide) .mini .arma{height:31px;width:31px}
+ #oyun.d3:not(.lobide) #tahta3:not(.yol-yakin){grid-template-rows:clamp(78px,10.6dvh,96px) minmax(0,1fr)}
+ #tahta3 .u-rail .u-loc .u-party .u-tail{top:6px;height:7px}
+ #tahta3 .u-wrap .u-rail .u-party svg.u-tug{height:25px}
+ #oyun.d3:not(.lobide):has(#tahta3[data-bakis=genel]) #cub .bakislar{display:none}
+ #oyun.d3:not(.lobide):has(#tahta3[data-bakis=genel]) #cub:has(.sira-bilgi){
+  padding:6px 8px 8px;gap:5px;align-content:center;
+  &:has(.yapi-sirasi){grid-template-rows:auto minmax(0,1fr)}
+  .uyari-kapali & .yaris{display:none}
+  html:not(.uyari-kapali) &:has(.tehlike):has(.yapi-sirasi){
+   grid-template-rows:auto auto minmax(0,1fr);padding-block:4px;gap:3px;
+   & .sira-bilgi .son-hamle{display:none}
+   & .yapi-sirasi{min-height:52px}
+  }
+  & .yaris .tehlike{font-size:clamp(12px,3.6vw,14px);padding:2px 4px;line-height:1.16}
+  & .sira-bilgi{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:5px}
+  & .sira-bilgi h2{font-size:clamp(16px,4.8vw,21px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  & .sira-bilgi p{grid-column:1/-1;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;margin:2px 0 0}
+  &:has(.yapi-sirasi) .sira-bilgi p:not(.son-hamle){display:none}
+  & .gezi-baslat{display:flex;align-items:center;gap:6px;background:#105452;color:#fff6de;border-radius:9px;
+   font:700 clamp(13px,3.7vw,16px)/1 var(--body);min-height:38px;padding:0 11px;box-shadow:none}
+  & .gezi-baslat span{font:22px/1 Georgia}
+  & .yapi-sirasi{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px;min-height:56px}
+ }
+ #cub .yapi-sirasi button{
+  position:relative;isolation:isolate;display:flex;align-items:end;justify-content:center;min-width:0;
+  background:#273f3a;border:1px solid #98703e;border-radius:9px;overflow:hidden;
+  box-shadow:0 2px 3px #37210e22;color:#fff5db;padding:3px;min-height:0;touch-action:manipulation
+ }
+ #cub .yapi-sirasi .yapi-manzara{
+  position:absolute;width:100%;aspect-ratio:1;top:47%;left:0;transform:translateY(-50%);z-index:-2;
+  background-image:var(--yapi-resimleri);background-size:400% 200%
+ }
+ #cub .yapi-sirasi button:after{
+  content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;box-shadow:inset 0 0 0 1px #fed68a87;
+  background:linear-gradient(transparent 30%,#1a151453 55%,#1c1515f7 98%)
+ }
+ #cub .yapi-sirasi .fiyat{position:absolute;right:5px;top:5px;width:22px;font-size:14px}
+ #cub .yapi-sirasi strong{font:700 clamp(13px,3.75vw,17px)/1.02 var(--body);text-wrap:balance;text-shadow:0 1px 3px #100c00,0 0 6px #1e1408}
+ #cub .yapi-sirasi button:only-child{
+  align-items:center;justify-content:start;padding:4px 42px 4px 37%;
+  & .yapi-manzara{width:34%;top:50%}
+  &:after{background:linear-gradient(90deg,transparent 14%,#103739 34%)}
+  & .fiyat{top:50%;transform:translateY(-50%);right:10px;width:26px}
+  & strong{font-size:17px;text-align:left}
+ }
+ #oyun.d3 #cub:has(.hamle-plan) .plan-ad h2{line-height:1.05}
+ #oyun.d3:not(.lobide) #cub .sira-bilgi p{font-size:14px}
 }
 </style><main id="oyun" hidden>
 <div id="boy-duyuru" role="status" aria-live="polite" aria-atomic="true"></div>
@@ -1942,7 +2084,16 @@ dialog:modal{
  </button>
 
  </div>
-<section id="sahne" aria-label="3B oyun masası" hidden><div id="deste-say"></div><div id="atlas-cerceve"></div><button type="button" id="olcek-sifirla" hidden aria-label="Yakınlaştırmayı sıfırla"></button></section>
+<section id="sahne" aria-label="3B oyun masası" hidden><div id="deste-say"></div><div id="atlas-cerceve"></div>
+ <div id="kart-gezi" role="group" aria-label="Kart inceleme" hidden>
+  <button type="button" class="gezi-ok" data-yon="-1" aria-label="Önceki kart"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+  <button type="button" id="gezi-resim" aria-label="Kartı büyüt"><span aria-live="polite"></span></button>
+  <button type="button" class="gezi-ok" data-yon="1" aria-label="Sonraki kart"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+  <button type="button" id="gezi-harita">Harita</button>
+  <small id="gezi-sira"></small>
+ </div>
+ <button type="button" id="gezi-don" hidden>Karta dön</button>
+ <button type="button" id="olcek-sifirla" hidden aria-label="Yakınlaştırmayı sıfırla"></button></section>
 </div>
 <button class="mini" id="mG" data-detay></button><button class="mini" id="mT" data-detay></button>
 <section id="yol" aria-label="Tuğun yolu"><svg viewBox="0 0 1200 170" preserveAspectRatio="none" aria-hidden="true"><path fill="#7cc0c0" d="M0 0h1200v170H0z"/><circle cx="1090" cy="50" r="42" fill="#f7c14a"/><path d="M0 84L70 62 130 78 210 52 300 80 420 66 560 84 700 62 820 80 930 64 1200 90V170H0z" fill="#a3cdbf"/><path d="M930 108L1010 62 1050 48 1092 14 1136 50 1200 74V120H930z" fill="#3f8f97"/><path d="M1092 14L1058 45 1074 43 1086 56 1100 42 1114 54 1136 50z" fill="#f4f0e2"/><path d="M0 100V70h16v-8h12v8h16v-8h12v8h16v-8h12v8h16v-8h12v8h14v40z" fill="#8c6a43"/><path d="M0 104Q200 78 420 102T820 96 1200 100V170H0z" fill="#e3ab4e"/><path d="M180 112Q300 84 420 112 520 90 640 114 520 120 420 112 300 122 180 112z" fill="#f0c576"/><path d="M760 96Q800 118 740 134T770 170H830Q790 150 820 130T800 98z" fill="#4fa8b5"/><path d="M0 128Q300 110 620 130T1200 124V170H0z" fill="#b36f2a"/></svg><div class="hat" id="hat"></div><span class="yet" style="left:8px">Çogay</span><span class="yet o" style="left:37%">Gobi</span><span class="yet o" style="left:62%">Ongi Irmağı</span><span class="yet" style="right:8px">Ötüken</span></section>
@@ -3799,6 +3950,7 @@ function makeDecor({T,cv,tex,loadImage,wake,RC,icon,badge,rr,tileFx}){
  let sheet;
  get('yapilar').then(im=>{
   sheet=im;
+  document.getElementById('cub').style.setProperty('--yapi-resimleri','url('+im.src+')');
   const [coin,cx]=cv(96,96);
   cx.drawImage(im,1350,453,405,406,0,0,96,96);
   document.documentElement.style.setProperty('--yarmak','url('+coin.toDataURL()+')');
@@ -4243,6 +4395,7 @@ function mkTile(k){
  return g;
 }
 function tilePose(i,sel){
+ if(duzen.sutun&&view==='genel')return {p:V(0,sel?.28:0,(i-1)*2.47),s:sel?1.02:1,q:new T.Quaternion()};
  if(sel&&view==='genel')return {p:V((i-1)*(land?4.12:4.15),.38,-.045),s:1.015,q:new T.Quaternion()};
  if(!sel)return {p:V((i-1)*(land?4.12:4.15),0,0),s:1,q:new T.Quaternion()};
  const dist=camT.p.distanceTo(camT.l)*.61;
@@ -4285,32 +4438,44 @@ function layout(){
  const w=land?(genis-ara)/2:genis;
  const panel=land&&view==='genel'?document.getElementById('cub').offsetHeight+ara:0;
  const baslik=h<290?21:26;
- const kartH=land?h:Math.round(h*.54);
+ const sade=stil.getPropertyValue('--yapi-ayri').trim()==='1';
+ const kartH=land?h:Math.round(h*(sade?.565:.54));
  const sagH=land?h-panel:h-kartH-ara;
- const yapiH=Math.max(26,Math.min(w*.173,sagH*.24,82));
- const mapH=Math.max(36,sagH-yapiH-8);
+ const yapiH=Math.max(26,Math.min(w*.175,sagH*.26,95));
+ // Kısa yatay ekranda yapı kartları haritaya ayrılan yüksekliği daraltmasın.
+ const sutun=land&&view==='genel'&&sagH<w*.43;
+ const yapiW=sutun?Math.min(w*.28,Math.max(72,sagH*.74)):w;
+ const mapW=sutun?w-ara-yapiW:w;
+ const mapH=Math.max(36,sutun||sade?sagH:sagH-yapiH-ara);
  const kartY=h-kartH,haritaX=genis-w;
  const piksel=12.6/w,aci=80*Math.PI/180,sin=Math.sin(aci);
  const oran=piksel/sin;
  const x=px=>(px-genis/2)*piksel,z=py=>(py-h/2)*oran;
- function cerceve(id,left,top,height){
+ function cerceve(id,left,top,height,width=w){
   const el=document.getElementById(id);
-  Object.assign(el.style,{left:left+'px',top:top+'px',width:w+'px',height:height+'px'});
+  Object.assign(el.style,{left:left+'px',top:top+'px',width:width+'px',height:height+'px'});
   el.style.setProperty('--say-y',baslik+'px');
  }
  cerceve('deste-say',0,kartY,kartH);
- cerceve('atlas-cerceve',haritaX,0,mapH);
+ cerceve('atlas-cerceve',haritaX,0,mapH,mapW);
+ cerceve('kart-gezi',haritaX,0,sagH);
+ document.getElementById('gezi-don').style.left=haritaX+6+'px';
  const ic=kartH-baslik-9;
- duzen={aci,yuk:h*piksel,kartH:Math.max(2,ic*oran)};
+ duzen={aci,sutun,sade,yuk:h*piksel,kartH:Math.max(2,ic*oran)};
  gC.position.set(x(w/2),0,z(kartY+(kartH+baslik)/2));
  gC.scale.set(1.01,1,(kartH-baslik+7)*oran/9.1);
- gM.position.set(x(haritaX+w/2),0,z(mapH/2)+.10);
- gM.scale.set(1.002,Math.min(1,mapH/w*1.83),(mapH+2)*oran/8.5);
+ gM.position.set(x(haritaX+mapW/2),0,z(mapH/2)+.10);
+ gM.scale.set(1.002*mapW/w,Math.min(1,mapH/w*1.83),(mapH-1)*oran/8.5);
  // Yakın görünümde harita kendi en-boy oranını kullanır.
  if(view==='harita')gM.scale.setScalar(1);
- for(const r of REG)reg[r].lb.scale.set(1.32,Math.min(2.65,1.41/gM.scale.z),1);
- gY.position.set(gM.position.x,0,z(sagH-yapiH/2));
- gY.scale.set(.99,1,yapiH*oran/2.33);
+ for(const r of REG)reg[r].lb.scale.set(1.32,Math.min(3.85,1.41/gM.scale.z),1);
+ if(sutun){
+  gY.position.set(x(genis-yapiW/2-2),0,z(sagH/2)+.05);
+  gY.scale.set((yapiW-4)*piksel/3.95,.72,sagH*oran/7.34);
+ }else{
+  gY.position.set(gM.position.x,0,z(sagH-yapiH/2));
+  gY.scale.set(1,1,yapiH*oran/2.30);
+ }
  gT.position.set(0,0,Math.min(-16,gM.position.z-gM.scale.z*4.5-4));
  cfg={
   harita:[gM.position.x-6.6,gM.position.x+6.6,gM.position.z-4.4*gM.scale.z,gM.position.z+4.4*gM.scale.z],
@@ -4327,7 +4492,7 @@ function fit(v){
  return{p:l.clone().addScaledVector(dir,d),l}}
 function setView(v,now){gecisleriKapat();jest.iptal();jest.sifirla();if(view!==v){savas.bitir();view=v;layout()}
  gM.visible=v==='genel'||v==='harita';
- gY.visible=v==='genel';
+ gY.visible=v==='genel'&&!duzen.sade;
  gC.visible=kartlar3.visible=v==='genel'||v==='kartlar';
  table.visible=v!=='genel';S3.background.set(v==='genel'?'#f6ebd4':'#0a3844');gT.visible=v==='yol';const f=fit(v);camT.p.copy(f.p);camT.l.copy(f.l);if(now||calm){
  // Anında görünüm değişiminde tıklama hesabı da aynı kamerayı kullanmalı.
@@ -4335,7 +4500,7 @@ function setView(v,now){gecisleriKapat();jest.iptal();jest.sifirla();if(view!==v
  cam.position.copy(f.p);cam.lookAt(f.l);cam.updateMatrixWorld();
  }if(last){
   cards.forEach((c,i)=>{if(c&&c.sel&&!c.gone)rest(i,now?0:.42)});
-  last.S.lmFace.forEach((k,i)=>{const g=tiles[k];if(g&&(now||g.userData.sel))to(g,tilePose(i,g.userData.sel),now?0:.42)});
+  last.S.lmFace.forEach((k,i)=>{const g=tiles[k];if(g&&(now||g.userData.sel||v==='genel'))to(g,tilePose(i,g.userData.sel),now?0:.42)});
  }wake()}
 function resize(now){const b=canvas.parentElement.getBoundingClientRect(),w=Math.max(50,b.width),h=Math.max(50,b.height);if(Math.abs(w-size.w)<1&&Math.abs(h-size.h)<1&&!now)return;const ol=land;size={w,h};R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();layout();setView(view,true);if(cards.length)cards.forEach((c,i)=>c&&!c.gone&&rest(i,0));wake()}
 /* --- kart yerleri --- */
@@ -5313,8 +5478,11 @@ function drawBar0(){const B=$('cub'),p=S.turn,n=esc(names[p]);B.className=p;
  if(S.win){B.innerHTML=`<div class="ik"><h2>${winTitle()}</h2><div class="dg"><button class="line" data-a="sonuc">Sonucu gör</button><button class="gold" data-a="yeni">${gunluk?.eslesme||net&&doc?.turnuva?'Fikstüre dön':uzakOda()?'Rövanş iste':net?'Rövanş başlat':'Yeni oyun'}</button></div></div>`;return}
  if(net&&net.wait){B.innerHTML=`<h2>Rakip bekleniyor. Oda kodu: ${esc(net.code)}</h2><p>${WEB?'Davet bağlantısını arkadaşına gönder. Katılınca oyun kendiliğinden başlar.':'Arkadaşın bu sayfayı açıp “İki ayrı cihazda” bölümünden odana katılsın.'}</p>${WEB?'<div class="dg"><button class="gold" data-a="davet">Davet bağlantısını gönder</button></div><p id="dvt"></p>':''}`;return}
  if(net&&net.err){B.innerHTML=`<div class="ik"><div><h2>${net.son?'Oda kapandı':'Hamle gönderilemedi'}</h2><p>${esc(net.err)}</p></div><div class="dg">${net.son?'':'<button class="gold" data-a="gonder">Yeniden gönder</button>'}</div></div>`;return}
- if(bot&&!myTurn()){B.innerHTML='<h2>'+n+' düşünüyor…</h2><p>Bilgisayara karşı · '+SIDE[p]+'</p>';return}
- if(!myTurn()){B.innerHTML=`<h2>Sıra ${n} oyuncusunda</h2>`;return}
+ if(!myTurn()){
+  const bilgi=bot?'<h2>'+n+' düşünüyor…</h2><p>Bilgisayara karşı · '+SIDE[p]+'</p>':'<h2>Sıra '+n+' oyuncusunda</h2>';
+  B.innerHTML=d3()&&!ders?'<div class="sira-bilgi">'+bilgi+'</div>'+yapiSirasi(S):bilgi;
+  return;
+ }
  const t=S.q[0];
  if(t){const ch=choices(S),sk=canSkip(S)?`<button class="line" data-a="gec">Bu etkiyi geç</button>`:'',bt=(v,l)=>`<button class="line" data-c="${v}">${l}${rehber.karar(S,v)}</button>`,H=(h,s='')=>`<h2>${n}: ${h}${odulRozeti(t.odul)}${yapiRozeti(t.yapi)}${ittifakSecimi(t.boy)}</h2>${s?`<p>${s}</p>`:''}`,more=S.q.filter(q=>q.k===t.k).length;
   if(t.k==='put')B.innerHTML=H(`${Math.min(t.n,S.p[p].units)} birliği nereye koyuyorsun?`)+`<div class="dg">${ch.map(r=>bt(r,RN[r])).join('')}${sk}</div>`;
@@ -5332,7 +5500,15 @@ function drawBar0(){const B=$('cub'),p=S.turn,n=esc(names[p]);B.className=p;
   return;
  }
  if(plan){B.innerHTML=rehber.secili(S,plan);if(d3())hamleKumesi(B,plan);return}
- const l=S.log.filter(x=>x[0]===opp(p)&&/oynadı|sattı|kurdu/.test(x[1])).at(-1);B.innerHTML=`<h2>${n}, sıra sende. Açık bir kart ya da yapı seç.</h2>${l?`<p>Son hamle: ${esc(names[l[0]])} ${esc(l[1])}</p>`:''}`}
+ const l=S.log.filter(x=>x[0]===opp(p)&&/oynadı|sattı|kurdu/.test(x[1])).at(-1);
+ if(d3()&&!ders){
+  B.innerHTML='<div class="sira-bilgi"><h2>'+n+', sıra sende.</h2><button data-gez="kart" class="gezi-baslat">Kartlara göz at <span aria-hidden="true">›</span></button>'+
+   '<p'+(l?' class="son-hamle"':'')+'>'+(l?esc(names[l[0]])+' '+esc(l[1]):'Açık bir kart ya da yapı seç.')+'</p></div>'+
+   '<div class="bakislar" role="group" aria-label="Masa görünümü"><button data-g="genel">Tüm masa</button><button data-g="kartlar">Kartlar</button><button data-g="harita">Harita</button></div>'+
+   yapiSirasi(S);
+  return;
+ }
+ B.innerHTML=`<h2>${n}, sıra sende. Açık bir kart ya da yapı seç.</h2>${l?`<p>Son hamle: ${esc(names[l[0]])} ${esc(l[1])}</p>`:''}`}
 const WHY={yol:p=>p==='G'?'Tuğ Ötüken’e dikildi.':'Kara Atlılar ulağı yakaladı ve tuğu ele geçirdi.',boy:()=>'Altı boy tek tuğ altında toplandı.',fetih:()=>'Yedi bölgenin tamamına birlik yerleştirildi.',bolge:()=>`Bölgeler: ${SIDE.G} ${S.win.g}, ${SIDE.T} ${S.win.t}.`};
 const winTitle=()=>S.win.p?`${esc(names[S.win.p])} kazandı. ${WHY[S.win.by](S.win.p)}`:`Zafer paylaşıldı. ${WHY.bolge()}`;
 function sonucGoster(){
@@ -5404,6 +5580,7 @@ function stage(){const on=d3();$('oyun').classList.toggle('d3',on);$('sahne').hi
 }
 function gz(){
  $('tahta3').dataset.bakis=V.view;
+ geziCiz();
  $('bakis-ac').querySelector('span').textContent=V.view==='genel'?['','On Yedi Er','Yetmiş Er','Yedi Yüz Er'][S.ch]:({yol:'Ötüken Yolu',kartlar:'Kartlar',harita:'Harita'})[V.view];
  document.querySelectorAll('[data-g]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.g===V.view));
  $('takip-ac').setAttribute('aria-pressed',V.view==='yol');
@@ -5423,11 +5600,11 @@ function mini(p){
  const summary=g.length?'<span class="zTop" title="'+g.map(c=>ZN[c]).join(', ')+'"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="M9 14l6-6M8 10l-3 3a4 4 0 005.7 5.7l3-3M16 14l3-3a4 4 0 00-5.7-5.7l-3 3"/></svg>'+g.length+'</span>':'';
 
  e.className='mini'+(active?' sr':'')+((!me||me===p)&&isimAnahtari(names[p])===isimAnahtari(profil.ad)?' profilim':'');
- const benim=net&&me===p;
- e.setAttribute('aria-label',names[p]+(benim?' (sen)':'')+' ayrıntıları, '+P.coins+' yarmak'+(active?', sıra bu oyuncuda':''));
+ const hedef=hedefler(S,p),benim=net&&me===p;
+ e.setAttribute('aria-label',names[p]+(benim?' (sen)':'')+' ayrıntıları, '+P.coins+' yarmak, '+hedef.map(h=>h.ad+' '+h.deger+'/'+h.son).join(', ')+(active?', sıra bu oyuncuda':''));
  e.innerHTML='<span class="m1"><span class="arma'+(benim?' benim':'')+'" aria-hidden="true"></span><span class="ad">'+esc(names[p])+'<small>'+SIDE[p]+'</small></span>'+
   '<span class="pr" title="Yarmak">'+ic('i-yarmak')+P.coins+'</span></span>'+
-  '<span class="m2">'+hedefler(S,p).map(rehber.ilerleme).join('')+'</span>'+
+  '<span class="m2">'+hedef.slice(1).map(rehber.ilerleme).join('')+'</span>'+
   '<span class="m4">'+tribes+chain+summary+'</span><span class="m3">'+fixed+choices+'</span>';
 }
 function detay(){const d=$('detay');d.innerHTML=`<button class="line kp" data-kapat>Kapat</button><h2>Oyuncular</h2><p style="margin-bottom:12px">${$('bol').innerHTML} · Ulak ile Kara Atlılar arasındaki mesafe ${yolKonumlari(S).ara} adım.</p><div class="oy"><section class="op gok" style="--ob:#17707c">${$('oG').innerHTML}</section><section class="op" style="--ob:#7d1b21">${$('oT').innerHTML}</section></div><h2 style="margin-top:18px">Oyun günlüğü</h2><ol>${$('gl').innerHTML}</ol>`;d.showModal()}
@@ -7187,6 +7364,111 @@ function kartSayilari(s){
  });
  return '<div class="kart-adet"><span>'+acik+' açık</span><span>'+kapali+' kapalı</span><b>'+serbest+' kart seçilebilir</b></div>';
 }
+// Masa ile aynı yapı sırasını ve o turdaki gerçek maliyetleri göster.
+function yapiSirasi(s){
+ if(!s.lmFace.length)return '';
+ const yapilar=s.lmFace.map(k=>{
+  const j=Object.keys(LM).indexOf(k),ad=LM[k].name,m=bedel(s,s.turn,null,k);
+  const konum=(j%4)*100/3+'% '+Math.floor(j/4)*100+'%';
+  return '<button type="button" data-l="'+k+'" aria-label="'+ad+' · '+rehber.tutar(m)+'">'+
+   '<span class="yapi-manzara" style="background-position:'+konum+'"></span>'+
+   rehber.rozet(m)+'<strong>'+ad+'</strong></button>';
+ }).join('');
+ return '<div class="yapi-sirasi" role="group" aria-label="Açık yapılar">'+yapilar+'</div>';
+}
+// Kartı büyütürken desteyi ve kamerayı yerinden oynatma.
+const gezi=$('kart-gezi'),geziResim=$('gezi-resim'),geziDon=$('gezi-don');
+function gezilecekler(yapi){
+ if(yapi)return S.lmFace.slice();
+ return S.lay.flatMap((c,i)=>c.up&&!c.gone&&isFree(S,i)?[i]:[])
+  .sort((a,b)=>S.lay[a].x-S.lay[b].x||S.lay[b].r-S.lay[a].r);
+}
+function geziSec(yon,yapi=!!plan?.k){
+ if(!S||!d3()||V.view!=='genel'||ders||film||!kararAni()||net?.sending)return;
+ const liste=gezilecekler(yapi),n=liste.length;
+ if(!n)return;
+ const eski=liste.indexOf(yapi?plan?.k:plan?.i);
+ const sira=eski<0?(yon<0?n-1:0):(eski+yon+n)%n;
+ sel=yapi?{k:liste[sira]}:{i:liste[sira]};
+ draw();
+}
+function geziCiz(){
+ const aktif=!!sel&&!!plan&&!ders&&!film&&V.view==='genel'&&!net?.sending&&!!$('cub').querySelector('.hamle-plan');
+ const harita=sel?.masada||sel?.harita;
+ gezi.hidden=!aktif||!!harita;
+ geziDon.hidden=!aktif||!harita;
+ if(!aktif)return;
+ const {C,k,i}=plan;
+ geziDon.textContent=k?'Yapıya dön':'Karta dön';
+ if(gezi.hidden)return;
+ const liste=gezilecekler(!!k),sira=liste.indexOf(k??i);
+ $('gezi-sira').textContent=sira<0?'Örtülü':(sira+1)+' / '+liste.length;
+ for(const b of gezi.querySelectorAll('[data-yon]')){
+  b.disabled=liste.length<2&&sira>=0;
+  b.setAttribute('aria-label',(+b.dataset.yon<0?'Önceki ':'Sonraki ')+(k?'yapı':'kart'));
+ }
+ geziResim.setAttribute('aria-label',C.name+' · Büyüt');
+ const anahtar=k||C.id;
+ if(geziResim.dataset.kart===anahtar)return;
+ geziResim.dataset.kart=anahtar;
+ const resim=document.createElement('span');
+ resim.textContent=C.name;
+ if(k){
+  const j=Object.keys(LM).indexOf(k);
+  resim.className='yapi';resim.style.backgroundPosition=(j%4)*100/3+'% '+Math.floor(j/4)*100+'%';
+ }
+ geziResim.replaceChildren(resim);
+ // Yalnız açık kartın dokusunu kullan. Hızlı geçişte eski istek yeni karta yazamaz.
+ loadImage(k?'susleme':'bolum-'+C.ch,k?'yapilar':C.id).then(im=>{
+  if(!resim.isConnected)return;
+  resim.style.backgroundImage='url('+im.src+')';resim.textContent='';
+ }).catch(()=>{ /* Adı ve hamle bilgisi çevrimdışı da okunabilir. */ });
+}
+$('cub').addEventListener('click',e=>{
+ const yapi=e.target.closest('.yapi-sirasi [data-l]');
+ if(yapi&&S&&!myTurn())return buyut(null,yapi.dataset.l);
+ const baslat=e.target.closest('[data-gez]');
+ if(baslat)geziSec(1,false);
+});
+// WebView hızlı bir sürüklemeden sonraki ilk dokunuşta click göndermeyebilir.
+for(const dugme of [$('gezi-harita'),geziDon]){
+ const degistir=()=>{
+  if(!sel||dugme.hidden||dugme!==geziDon&&gezi.hidden)return;
+  sel.harita=dugme!==geziDon;
+  if(!sel.harita)sel.masada=false;
+  geziCiz();
+ };
+ dugme.onclick=degistir;
+ dugme.onpointerup=e=>{
+  if(e.isPrimary&&e.pointerType==='touch'&&document.elementFromPoint(e.clientX,e.clientY)===dugme)degistir();
+ };
+}
+geziResim.onclick=e=>{if(plan&&(!e.detail||!geziKaydi))buyut(plan.i,plan.k)};
+gezi.addEventListener('click',e=>{
+ const ok=e.target.closest('[data-yon]');
+ if(ok)geziSec(+ok.dataset.yon);
+});
+gezi.addEventListener('keydown',e=>{
+ if(e.key!=='ArrowLeft'&&e.key!=='ArrowRight')return;
+ e.preventDefault();geziSec(e.key==='ArrowLeft'?-1:1);
+});
+let geziBas,geziKaydi=false;
+gezi.addEventListener('pointerdown',e=>{
+ if(!e.isPrimary||e.button!==0||e.target.closest('.gezi-ok,#gezi-harita'))return;
+ geziKaydi=false;
+ geziBas={id:e.pointerId,x:e.clientX,y:e.clientY};
+ e.target.setPointerCapture(e.pointerId);
+});
+gezi.addEventListener('pointercancel',()=>{geziBas=null});
+gezi.addEventListener('pointerup',e=>{
+ if(geziBas?.id!==e.pointerId)return;
+ const dx=e.clientX-geziBas.x,dy=e.clientY-geziBas.y;
+ geziBas=null;
+ if(Math.abs(dx)<32||Math.abs(dx)<Math.abs(dy)*1.3)return;
+ // Yatay sürüklemeden sonra gelen sentetik tıklama büyüteci açmasın.
+ geziKaydi=true;
+ geziSec(dx<0?1:-1);
+});
 // Ana menüdeki kısayollar mevcut kayıt ve hesap akışlarına gider.
 const bakis=$('bakis-ac');
 bakis.onclick=()=>bakis.setAttribute('aria-expanded',bakis.getAttribute('aria-expanded')!=='true');

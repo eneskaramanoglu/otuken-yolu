@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="tr"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ötüken Yolu · Telefon</title>
+<link rel="icon" href="/favicon.svg">
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:#edf4f0;font:14px 'Segoe UI',sans-serif;background:#111b1e;display:flex;flex-direction:column;height:100dvh}
+header,footer,nav{display:flex;align-items:center;justify-content:center;gap:6px}
+header{padding:10px 4px 5px;flex-wrap:wrap;gap:10px}
+nav{border:1px solid #435358;border-radius:13px;background:#1c292d;padding:3px;gap:2px}
+button{display:inline-flex;justify-content:center;align-items:center;gap:6px;color:#dce4e5;border:0;font:600 13px 'Segoe UI',sans-serif;border-radius:9px;background:none;cursor:pointer;min-height:36px;padding:0 clamp(8px,2vw,15px)}
+button:hover{background:#36474a;color:white}
+button[aria-pressed=true]{color:#17252a;background:#f6d598}
+#cevir{border:1px solid #526669;border-radius:12px;min-height:42px}
+main{display:grid;place-items:center;flex:1;min-height:0;position:relative;overflow:hidden;
+ background:radial-gradient(ellipse at center,#264343,transparent 72%)}
+#govde{position:absolute;border-radius:47px;padding:9px;box-shadow:0 20px 45px #02090b99,inset 0 0 0 2px #829296,inset 0 0 0 5px #333e45;background:#060b0e;transform-origin:center}
+#ekran{position:relative;overflow:hidden;border-radius:38px;background:#09292c}
+iframe{border:0;display:block;background:#09292c}
+#saat{height:33px;display:flex;align-items:center;justify-content:space-between;padding:0 25px 0 27px;font-weight:600;font-size:13px;color:#fff}
+#kamera{position:absolute;top:8px;left:50%;transform:translateX(-50%);width:15px;height:15px;border-radius:50%;background:radial-gradient(circle at 55% 45%,#283442 0 7%,#0d1118 20% 41%,#020404 46%);box-shadow:0 0 1px 1px #344245}
+#alt{height:22px;display:grid;place-items:center;background:#f9eed6}
+#alt:before{content:"";width:110px;height:4px;border-radius:4px;background:#243436}
+#govde:before,#govde:after{position:absolute;content:"";border-radius:0 3px 3px 0;top:21%;right:-3px;height:11%;width:3px;background:#748083}
+#govde:after{top:36%;height:7%}
+#govde.yatay #saat{display:none}
+#govde.yatay #kamera{top:50%;left:14px}
+#govde.yatay iframe{margin-inline:26px}
+#govde.yatay #alt{height:17px;background:#09292c}
+#govde.yatay #alt:before{background:#fff3d5}
+footer{padding:3px 0 8px;font-size:12px;gap:8px;color:#aababd;font-variant-numeric:tabular-nums}
+footer a{color:#f3dca9;text-decoration:none;padding:5px}
+#govde.yatay:before,#govde.yatay:after{display:none}
+@media(max-width:357px){#cevir span{display:none}}
+</style></head>
+<body>
+<header><nav aria-label="Masa yerleşimi">
+<button data-surum="eski" aria-pressed="false">Eski</button>
+<button data-surum="yeni" aria-pressed="false">Yeni</button>
+<button data-surum="birlesik" aria-pressed="true">Birleşik</button>
+</nav>
+<button id="cevir" aria-label="Telefonu döndür">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="4" width="10" height="16" rx="2" transform="rotate(-40 12 12)"/><path d="M15 2q6 1 7 7l-3-2M9 22q-6-1-7-7l3 2"/></svg><span>Döndür</span>
+</button></header>
+<main>
+ <div id="govde">
+  <div id="ekran">
+   <div id="saat"><time></time>
+   <svg width="52" height="14" viewBox="0 0 52 14" fill="currentColor"><path d="M0 12L11 1v11zm15-8q7-6 15 0l-7.5 9z"/><rect x="34" y="2" width="16" height="10" rx="2" fill="none" stroke="currentColor"/><path d="M36 4h11v6H36zm15 1h1v4h-1z"/></svg>
+   </div>
+   <div id="kamera"></div>
+   <iframe id="oyun" title="Ötüken Yolu yerel deneme maçı" allowfullscreen></iframe>
+   <div id="alt"></div>
+  </div>
+ </div>
+</main>
+<footer><span>Android ölçüsü</span> · <span id="boyut"></span> · <a href="/birlesik?menu" id="menu">Ana menü</a></footer>
+<script>
+const tel=document.querySelector('#govde'),alan=document.querySelector('main'),oyun=document.querySelector('#oyun');
+const dik=[393,852];
+function yerlestir(){
+ const yatay=tel.classList.contains('yatay');
+ const [w,h]=yatay?[dik[1],dik[0]]:dik;
+ oyun.width=w-(yatay?52:0);oyun.height=h-(yatay?17:55);
+ const oran=Math.min((alan.clientWidth-40)/(w+18),(alan.clientHeight-18)/(h+18),1.15);
+ tel.style.transform='scale('+oran+')';
+ document.getElementById('boyut').textContent=w+' × '+h;
+}
+function saat(){document.querySelector('time').textContent=new Date().toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'})}
+function yukle(ad,menu=false){
+ for(const b of document.querySelectorAll('[data-surum]'))b.setAttribute('aria-pressed',b.dataset.surum===ad);
+ oyun.src='/'+ad+(menu?'?menu':'');
+ document.querySelector('#menu').href='/'+ad+'?menu';
+}
+for(const b of document.querySelectorAll('[data-surum]'))b.onclick=()=>yukle(b.dataset.surum);
+document.querySelector('#cevir').onclick=()=>{tel.classList.toggle('yatay');yerlestir()};
+document.querySelector('#menu').onclick=e=>{e.preventDefault();yukle(document.querySelector('[aria-pressed=true]').dataset.surum,true)};
+saat();setInterval(saat,30000);new ResizeObserver(yerlestir).observe(alan);yerlestir();yukle('birlesik');
+</script></body></html>

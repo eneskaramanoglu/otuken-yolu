@@ -40,7 +40,7 @@ const assert=require('node:assert/strict'),path=require('node:path'),{pathToFile
   await p.waitForTimeout(400);
   const xy=await p.evaluate(i=>oyun3b.screen(oyun3b.where.card(i)),i);
   await p.touchscreen.tap(...xy);await p.waitForSelector('#cub .hamle-plan');
-  for(const olcu of [telefon,[844,390,0,0,21,48],[844,390,0,48,21,0],[600,960,28,0,24,0],
+  for(const olcu of [telefon,[832,322,0,0,0,0],[844,390,0,0,21,48],[844,390,0,48,21,0],[600,960,28,0,24,0],
      [820,550,0,0,24,24],[960,600,24,0,24,0],[768,1024,20,0,20,0],[1024,768,0,0,24,32],[1280,800,24,0,24,0],[1024,1366,32,0,24,0],
      [1366,1024,0,28,18,0],[320,640,22,0,18,0]]){
    const sinir=await boyut(olcu);
@@ -48,15 +48,31 @@ const assert=require('node:assert/strict'),path=require('node:path'),{pathToFile
    await sinir('#oyun','.ust','#mG','#mT','#sahne','#cub','#masa-menu-ac','#cub [data-a=sat]');
    const [sahne,cub]=await Promise.all(['#sahne','#cub'].map(id=>p.locator(id).boundingBox()));
    assert(sahne.height>130&&sahne.width>240);
-   // Yatayda WebGL tuvali L biçiminde kırpılır. İki oyun alanını ve
-   // üç yapı kartını ayrı kontrol et, boş köşeyi masa olarak sayma.
-   for(const alan of ['#deste-say','#atlas-cerceve']){
+   // Kart inceleme haritanın yerinde kalmalı, dokunma alanları kesişmemeli.
+   const parcalar=['#gezi-resim','#gezi-harita','#kart-gezi [data-yon="1"]','#kart-gezi [data-yon="-1"]'];
+   await sinir('#kart-gezi',...parcalar);
+   const disinda=(a,b)=>a.x>=b.x+b.width-1||b.x>=a.x+a.width-1||a.y>=b.y+b.height-1||b.y>=a.y+a.height-1;
+   const kutular=await Promise.all(parcalar.map(s=>p.locator(s).boundingBox()));
+   for(let j=0;j<kutular.length;j++)for(let k=0;k<j;k++)
+    assert(disinda(kutular[j],kutular[k]),olcu+' '+parcalar[j]+' ve '+parcalar[k]+' çakışıyor');
+   assert(disinda(await p.locator('#kart-gezi').boundingBox(),await p.locator('#deste-say').boundingBox()));
+   for(const alan of ['#deste-say','#atlas-cerceve','#kart-gezi']){
     const r=await p.locator(alan).boundingBox();
     assert(r&&r.width>0&&r.height>0);
     assert(cub.x>=r.x+r.width-1||cub.y>=r.y+r.height-1,'Hamle paneli kapattı '+alan);
    }
-   const yapilar=await p.evaluate(ks=>ks.map(k=>oyun3b.screen(oyun3b.where.lm(k))),JSON.parse(ilk).S.lmFace);
-   for(const [x,y] of yapilar)assert(x>=sahne.x&&x<sahne.x+sahne.width&&y>=sahne.y&&y<cub.y,'Yapı görünmüyor');
+   await p.tap('#gezi-harita');
+   await sinir('#gezi-don');
+   if(olcu[0]>=660||olcu[0]>olcu[1]){
+    const yapilar=await p.evaluate(ks=>ks.map(k=>oyun3b.screen(oyun3b.where.lm(k))),JSON.parse(ilk).S.lmFace);
+    for(const [x,y] of yapilar)assert(x>=sahne.x&&x<sahne.x+sahne.width&&y>=sahne.y&&y<cub.y,'Yapı görünmüyor');
+    if(olcu[0]===832){
+     const atlas=await p.locator('#atlas-cerceve').boundingBox();
+     assert(atlas.height>=85&&yapilar.every(([x])=>x>atlas.x+atlas.width));
+     assert.equal(new Set(yapilar.map(([,y])=>Math.round(y))).size,3);
+    }
+   }
+   await p.tap('#gezi-don');await p.waitForSelector('#kart-gezi');
    await p.tap('#masa-menu-ac');await sinir('#masa-menu');
    await p.tap('[data-masa-tus=cihaz]');await p.waitForSelector('#cihaz-pano[open]');await sinir('#cihaz-pano');
    await p.evaluate(()=>window.otukenGeri());

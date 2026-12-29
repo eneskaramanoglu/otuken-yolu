@@ -133,6 +133,7 @@ function mkTile(k){
  return g;
 }
 function tilePose(i,sel){
+ if(duzen.sutun&&view==='genel')return {p:V(0,sel?.28:0,(i-1)*2.47),s:sel?1.02:1,q:new T.Quaternion()};
  if(sel&&view==='genel')return {p:V((i-1)*(land?4.12:4.15),.38,-.045),s:1.015,q:new T.Quaternion()};
  if(!sel)return {p:V((i-1)*(land?4.12:4.15),0,0),s:1,q:new T.Quaternion()};
  const dist=camT.p.distanceTo(camT.l)*.61;
@@ -175,32 +176,44 @@ function layout(){
  const w=land?(genis-ara)/2:genis;
  const panel=land&&view==='genel'?document.getElementById('cub').offsetHeight+ara:0;
  const baslik=h<290?21:26;
- const kartH=land?h:Math.round(h*.54);
+ const sade=stil.getPropertyValue('--yapi-ayri').trim()==='1';
+ const kartH=land?h:Math.round(h*(sade?.565:.54));
  const sagH=land?h-panel:h-kartH-ara;
- const yapiH=Math.max(26,Math.min(w*.173,sagH*.24,82));
- const mapH=Math.max(36,sagH-yapiH-8);
+ const yapiH=Math.max(26,Math.min(w*.175,sagH*.26,95));
+ // Kısa yatay ekranda yapı kartları haritaya ayrılan yüksekliği daraltmasın.
+ const sutun=land&&view==='genel'&&sagH<w*.43;
+ const yapiW=sutun?Math.min(w*.28,Math.max(72,sagH*.74)):w;
+ const mapW=sutun?w-ara-yapiW:w;
+ const mapH=Math.max(36,sutun||sade?sagH:sagH-yapiH-ara);
  const kartY=h-kartH,haritaX=genis-w;
  const piksel=12.6/w,aci=80*Math.PI/180,sin=Math.sin(aci);
  const oran=piksel/sin;
  const x=px=>(px-genis/2)*piksel,z=py=>(py-h/2)*oran;
- function cerceve(id,left,top,height){
+ function cerceve(id,left,top,height,width=w){
   const el=document.getElementById(id);
-  Object.assign(el.style,{left:left+'px',top:top+'px',width:w+'px',height:height+'px'});
+  Object.assign(el.style,{left:left+'px',top:top+'px',width:width+'px',height:height+'px'});
   el.style.setProperty('--say-y',baslik+'px');
  }
  cerceve('deste-say',0,kartY,kartH);
- cerceve('atlas-cerceve',haritaX,0,mapH);
+ cerceve('atlas-cerceve',haritaX,0,mapH,mapW);
+ cerceve('kart-gezi',haritaX,0,sagH);
+ document.getElementById('gezi-don').style.left=haritaX+6+'px';
  const ic=kartH-baslik-9;
- duzen={aci,yuk:h*piksel,kartH:Math.max(2,ic*oran)};
+ duzen={aci,sutun,sade,yuk:h*piksel,kartH:Math.max(2,ic*oran)};
  gC.position.set(x(w/2),0,z(kartY+(kartH+baslik)/2));
  gC.scale.set(1.01,1,(kartH-baslik+7)*oran/9.1);
- gM.position.set(x(haritaX+w/2),0,z(mapH/2)+.10);
- gM.scale.set(1.002,Math.min(1,mapH/w*1.83),(mapH+2)*oran/8.5);
+ gM.position.set(x(haritaX+mapW/2),0,z(mapH/2)+.10);
+ gM.scale.set(1.002*mapW/w,Math.min(1,mapH/w*1.83),(mapH-1)*oran/8.5);
  // Yakın görünümde harita kendi en-boy oranını kullanır.
  if(view==='harita')gM.scale.setScalar(1);
- for(const r of REG)reg[r].lb.scale.set(1.32,Math.min(2.65,1.41/gM.scale.z),1);
- gY.position.set(gM.position.x,0,z(sagH-yapiH/2));
- gY.scale.set(.99,1,yapiH*oran/2.33);
+ for(const r of REG)reg[r].lb.scale.set(1.32,Math.min(3.85,1.41/gM.scale.z),1);
+ if(sutun){
+  gY.position.set(x(genis-yapiW/2-2),0,z(sagH/2)+.05);
+  gY.scale.set((yapiW-4)*piksel/3.95,.72,sagH*oran/7.34);
+ }else{
+  gY.position.set(gM.position.x,0,z(sagH-yapiH/2));
+  gY.scale.set(1,1,yapiH*oran/2.30);
+ }
  gT.position.set(0,0,Math.min(-16,gM.position.z-gM.scale.z*4.5-4));
  cfg={
   harita:[gM.position.x-6.6,gM.position.x+6.6,gM.position.z-4.4*gM.scale.z,gM.position.z+4.4*gM.scale.z],
@@ -217,7 +230,7 @@ function fit(v){
  return{p:l.clone().addScaledVector(dir,d),l}}
 function setView(v,now){gecisleriKapat();jest.iptal();jest.sifirla();if(view!==v){savas.bitir();view=v;layout()}
  gM.visible=v==='genel'||v==='harita';
- gY.visible=v==='genel';
+ gY.visible=v==='genel'&&!duzen.sade;
  gC.visible=kartlar3.visible=v==='genel'||v==='kartlar';
  table.visible=v!=='genel';S3.background.set(v==='genel'?'#f6ebd4':'#0a3844');gT.visible=v==='yol';const f=fit(v);camT.p.copy(f.p);camT.l.copy(f.l);if(now||calm){
  // Anında görünüm değişiminde tıklama hesabı da aynı kamerayı kullanmalı.
@@ -225,7 +238,7 @@ function setView(v,now){gecisleriKapat();jest.iptal();jest.sifirla();if(view!==v
  cam.position.copy(f.p);cam.lookAt(f.l);cam.updateMatrixWorld();
  }if(last){
   cards.forEach((c,i)=>{if(c&&c.sel&&!c.gone)rest(i,now?0:.42)});
-  last.S.lmFace.forEach((k,i)=>{const g=tiles[k];if(g&&(now||g.userData.sel))to(g,tilePose(i,g.userData.sel),now?0:.42)});
+  last.S.lmFace.forEach((k,i)=>{const g=tiles[k];if(g&&(now||g.userData.sel||v==='genel'))to(g,tilePose(i,g.userData.sel),now?0:.42)});
  }wake()}
 function resize(now){const b=canvas.parentElement.getBoundingClientRect(),w=Math.max(50,b.width),h=Math.max(50,b.height);if(Math.abs(w-size.w)<1&&Math.abs(h-size.h)<1&&!now)return;const ol=land;size={w,h};R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();layout();setView(view,true);if(cards.length)cards.forEach((c,i)=>c&&!c.gone&&rest(i,0));wake()}
 /* --- kart yerleri --- */

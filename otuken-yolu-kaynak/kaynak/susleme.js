@@ -72,6 +72,7 @@ function makeDecor({T,cv,tex,loadImage,wake,RC,icon,badge,rr,tileFx}){
  let sheet;
  get('yapilar').then(im=>{
   sheet=im;
+  document.getElementById('cub').style.setProperty('--yapi-resimleri','url('+im.src+')');
   const [coin,cx]=cv(96,96);
   cx.drawImage(im,1350,453,405,406,0,0,96,96);
   document.documentElement.style.setProperty('--yarmak','url('+coin.toDataURL()+')');

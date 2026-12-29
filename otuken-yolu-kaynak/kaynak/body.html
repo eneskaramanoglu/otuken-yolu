@@ -216,7 +216,16 @@ dialog .line{color:var(--kok)}.kp{position:sticky;top:0;float:right}
  </button>
 
  </div>
-<section id="sahne" aria-label="3B oyun masası" hidden><div id="deste-say"></div><div id="atlas-cerceve"></div><button type="button" id="olcek-sifirla" hidden aria-label="Yakınlaştırmayı sıfırla"></button></section>
+<section id="sahne" aria-label="3B oyun masası" hidden><div id="deste-say"></div><div id="atlas-cerceve"></div>
+ <div id="kart-gezi" role="group" aria-label="Kart inceleme" hidden>
+  <button type="button" class="gezi-ok" data-yon="-1" aria-label="Önceki kart"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+  <button type="button" id="gezi-resim" aria-label="Kartı büyüt"><span aria-live="polite"></span></button>
+  <button type="button" class="gezi-ok" data-yon="1" aria-label="Sonraki kart"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+  <button type="button" id="gezi-harita">Harita</button>
+  <small id="gezi-sira"></small>
+ </div>
+ <button type="button" id="gezi-don" hidden>Karta dön</button>
+ <button type="button" id="olcek-sifirla" hidden aria-label="Yakınlaştırmayı sıfırla"></button></section>
 </div>
 <button class="mini" id="mG" data-detay></button><button class="mini" id="mT" data-detay></button>
 <section id="yol" aria-label="Tuğun yolu"><svg viewBox="0 0 1200 170" preserveAspectRatio="none" aria-hidden="true"><path fill="#7cc0c0" d="M0 0h1200v170H0z"/><circle cx="1090" cy="50" r="42" fill="#f7c14a"/><path d="M0 84L70 62 130 78 210 52 300 80 420 66 560 84 700 62 820 80 930 64 1200 90V170H0z" fill="#a3cdbf"/><path d="M930 108L1010 62 1050 48 1092 14 1136 50 1200 74V120H930z" fill="#3f8f97"/><path d="M1092 14L1058 45 1074 43 1086 56 1100 42 1114 54 1136 50z" fill="#f4f0e2"/><path d="M0 100V70h16v-8h12v8h16v-8h12v8h16v-8h12v8h16v-8h12v8h14v40z" fill="#8c6a43"/><path d="M0 104Q200 78 420 102T820 96 1200 100V170H0z" fill="#e3ab4e"/><path d="M180 112Q300 84 420 112 520 90 640 114 520 120 420 112 300 122 180 112z" fill="#f0c576"/><path d="M760 96Q800 118 740 134T770 170H830Q790 150 820 130T800 98z" fill="#4fa8b5"/><path d="M0 128Q300 110 620 130T1200 124V170H0z" fill="#b36f2a"/></svg><div class="hat" id="hat"></div><span class="yet" style="left:8px">Çogay</span><span class="yet o" style="left:37%">Gobi</span><span class="yet o" style="left:62%">Ongi Irmağı</span><span class="yet" style="right:8px">Ötüken</span></section>

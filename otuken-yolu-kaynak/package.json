@@ -10,6 +10,7 @@
     "test:kurtarma": "node test/kurtarma.js",
     "test:performans": "node test/performans.js",
     "test:haklar": "node test/haklar.js",
+    "test:sancak": "node test/sancak.js",
     "test:ekran": "node test/ekran.js",
     "test:dokunma": "node test/dokunmatik.js",
     "test:oda": "node test/iki-oyuncu.js",

@@ -5,6 +5,29 @@ function makeDecor({T,cv,tex,loadImage,wake,RC,icon,badge,rr,tileFx}){
  const get=id=>loadImage('susleme',id);
  const [rug,rx]=cv(1470,1070),rugTex=tex(rug);
  rx.fillStyle='#6c1319';rx.fillRect(0,0,rug.width,rug.height);
+ // Varsayılan sırtta arma, sonraki kartın örtmediği üst yarıda kalır.
+ const sancak=new Image();
+ sancak.onload=giydir;
+ sancak.src='data:image/svg+xml;base64,__SANCAK__';
+ function sancakCiz(x,ch){
+  x.save();
+  const fon=x.createRadialGradient(310,260,10,310,330,560);
+  fon.addColorStop(0,'#a22631');fon.addColorStop(.65,'#691525');fon.addColorStop(1,'#310d17');
+  x.fillStyle=fon;x.fillRect(0,0,620,844);
+  x.strokeStyle='#ffc48a22';x.lineWidth=3;
+  for(let i=-850;i<1500;i+=54){
+   x.beginPath();x.moveTo(i,0);x.lineTo(i+844,844);x.stroke();
+  }
+  x.strokeStyle='#f8cb7c';x.lineWidth=9;x.strokeRect(16,16,588,812);
+  x.lineWidth=3;x.strokeRect(37,37,546,770);
+  if(sancak.naturalWidth)x.drawImage(sancak,98,34,424,424);
+  x.fillStyle='#f6c77e';
+  for(let i=0;i<ch;i++){
+   x.save();x.translate(310+(i-(ch-1)/2)*67,604);x.rotate(Math.PI/4);
+   x.fillRect(-16,-16,32,32);x.restore();
+  }
+  x.restore();
+ }
  let kilim,arka;
  get('kilim').then(im=>{kilim=im;giydir()}).catch(()=>{});
  for(let ch=1;ch<=3;ch++){
@@ -17,15 +40,24 @@ function makeDecor({T,cv,tex,loadImage,wake,RC,icon,badge,rr,tileFx}){
  function giydir(){
   if(kilim){
    rx.drawImage(kilim,0,0,rug.width,rug.height);
-   if(temaNo)kumasBoyasi(rx,rug.width,rug.height,temalar[temaNo][5],46);
+   if(!temaNo){
+    rx.fillStyle='#05383af2';rx.fillRect(0,0,rug.width,rug.height);
+    rx.strokeStyle='#ffeeab1c';rx.lineWidth=2;
+    for(let i=-1070;i<2540;i+=105){
+     rx.beginPath();rx.moveTo(i,0);rx.lineTo(i+1070,1070);
+     rx.moveTo(i,0);rx.lineTo(i-1070,1070);rx.stroke();
+    }
+    rx.strokeStyle='#ddb875';rx.lineWidth=5;rx.strokeRect(6,6,rug.width-12,rug.height-12);
+   }else kumasBoyasi(rx,rug.width,rug.height,temalar[temaNo][5],46);
    rugTex.needsUpdate=true;wake();
   }
-  if(!arka)return;
+  if(!arka&&sirtNo)return;
   const im=arka;
   for(let ch=1;ch<=3;ch++){
-   const t=backs[ch],c=t.image,x=c.getContext('2d'),w=im.width/3;
-   x.drawImage(im,(ch-1)*w+2,0,w-4,im.height,0,0,c.width,c.height);
-   if(sirtNo){
+   const t=backs[ch],c=t.image,x=c.getContext('2d'),w=im?.width/3;
+   if(!sirtNo)sancakCiz(x,ch);
+   else{
+    x.drawImage(im,(ch-1)*w+2,0,w-4,im.height,0,0,c.width,c.height);
     kumasBoyasi(x,c.width,c.height,sirtNo===1?'#067580':'#991933',12);
     x.save();x.translate(c.width/2,c.height/2);x.rotate(Math.PI/4);
     x.fillStyle=sirtNo===1?'#064953':'#641a2e';x.strokeStyle='#ffda88';x.lineWidth=10;

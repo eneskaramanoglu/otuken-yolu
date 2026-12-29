@@ -1,5 +1,5 @@
 const temalar=[
- ['Ötüken Otağı','Turkuaz deri ve klasik kızıl kilim','#0c343b','#13575a','#f2bb58','#751321'],
+ ['Ötüken Otağı','Turkuaz deri ve altın bordürlü kilim','#0c343b','#13575a','#f2bb58','#751321'],
  ['Kış Seferi','Kar, buz mavisi dokuma ve meşaleler','#1b3b53','#47708d','#c7f4ff','#315e7d'],
  ['Kağan Çadırı','Nar kırmızısı kilim, ceviz ve mum ışığı','#401c21','#852833','#ffbd63','#a11724'],
  ['Gece Baskını','Ay ışığı, lacivert gökyüzü ve yıldızlar','#101535','#302963','#c5bdff','#34205b'],

@@ -133,6 +133,7 @@ function mkTile(k){
  return g;
 }
 function tilePose(i,sel){
+ if(sel&&view==='genel')return {p:V((i-1)*(land?4.12:4.15),.38,-.045),s:1.015,q:new T.Quaternion()};
  if(!sel)return {p:V((i-1)*(land?4.12:4.15),0,0),s:1,q:new T.Quaternion()};
  const dist=camT.p.distanceTo(camT.l)*.61;
  const rot=new T.Quaternion().setFromRotationMatrix(new T.Matrix4().lookAt(camT.p,camT.l,V(0,1,0)));
@@ -154,7 +155,7 @@ function uyandir(){
 }
 function wake(){shadowDirty=true;uyandir()}
 /* --- düzen ve kamera --- */
-let KC=1,land=true,view='genel',size={w:1,h:1};const cam=new T.PerspectiveCamera(19,1,2,200),camS={p:V(0,20,20),l:V(0,0,0)},camT={p:V(0,20,20),l:V(0,0,0)};
+let land=true,view='genel',size={w:1,h:1};const cam=new T.PerspectiveCamera(9,1,1,550),camS={p:V(0,20,20),l:V(0,0,0)},camT={p:V(0,20,20),l:V(0,0,0)};
 const motion=makeMotion({T,canvas,cam,calm});
 const bozkir=canliBozkir({T,M,gM,reg,terrain,height,cv,tex,calm});
 const savas=savasSahnesi({T,M,gM,reg,cam,motion,calm,wake,gallop});
@@ -164,12 +165,57 @@ const rugC=new T.Mesh(new T.PlaneGeometry(12.5,9.1),new T.MeshBasicMaterial({map
 rugC.rotation.x=-Math.PI/2;rugC.position.y=.012;gC.add(rugC);
 const rugShadow=new T.Mesh(rugC.geometry,new T.ShadowMaterial({opacity:.43,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1}));
 rugShadow.receiveShadow=true;rugC.add(rugShadow);
-// Dağ kabartmaları ve görüş açısı için yolun önünde boşluk bırak.
-const roadBack=-8.45;
-let cfg=null;function layout(){land=size.w/size.h>1.12;if(land){KC=1.2;gT.position.set(0,0,roadBack);gT.scale.setScalar(1.02);gC.position.set(-5.85,0,-.1);gM.position.set(7.75,0,-1.55);gM.scale.setScalar(.9);gY.position.set(7.75,0,4.05);gY.scale.setScalar(.91)}else{KC=1;gT.position.set(0,0,-10.25);gT.scale.setScalar(.5);gC.position.set(0,0,-4.35);gM.scale.setScalar(1);gY.scale.setScalar(1);gY.position.set(0,0,1.65);gM.position.set(0,0,7.4)}gC.scale.setScalar(KC);if(land)gC.position.x=-13.35+12.5*KC/2
- cfg={genel:land?[-13.4,13.45,roadBack-1.89,5.4]:[-6.35,6.35,-11.1,11.8],harita:[gM.position.x-6.48*gM.scale.x,gM.position.x+6.48*gM.scale.x,gM.position.z-4.38*gM.scale.x,gM.position.z+4.38*gM.scale.x],kartlar:[gC.position.x-6.3*KC,gC.position.x+6.3*KC,land?gC.position.z-4.5*KC:-11.1,land?gC.position.z+4.5*KC:gY.position.z+1.3]};S3.updateMatrixWorld(true);const sc=land?15:13.5;sun.position.set(-9,17,11+(land?0:1));sun.target.position.set(0,0,land?-1:0);Object.assign(sun.shadow.camera,{left:-sc,right:sc,top:sc*.82,bottom:-sc*.82,near:2,far:52});sun.shadow.camera.updateProjectionMatrix()}
-function fit(v){const[x0,x1,z0,z1]=cfg[v],pt=[];for(const x of[x0,x1])for(const z of[z0,z1])pt.push(V(x,0,z),V(x,v==='genel'?(z===z0?2:.6):1.1,z));const a=(v==='harita'?68:land?55:70)*Math.PI/180,dir=V(0,Math.sin(a),Math.cos(a)),l=V((x0+x1)/2,0,(z0+z1)/2);let d=46;const c=cam.clone();for(let i=0;i<14;i++){c.position.copy(l).addScaledVector(dir,d);c.lookAt(l);c.updateMatrixWorld();let a0=9,a1=-9,b0=9,b1=-9;for(const p of pt){const q=p.clone().project(c);a0=Math.min(a0,q.x);a1=Math.max(a1,q.x);b0=Math.min(b0,q.y);b1=Math.max(b1,q.y)}const hh=Math.tan(cam.fov*Math.PI/360)*d;l.x+=(a0+a1)/2*hh*cam.aspect;l.z-=(b0+b1)/2*hh/Math.sin(a);d*=Math.max((a1-a0)/2,(b1-b0)/2)/.975}return{p:l.clone().addScaledVector(dir,d),l}}
-function setView(v,now){gecisleriKapat();jest.iptal();jest.sifirla();if(view!==v)savas.bitir();view=v;const f=fit(v);camT.p.copy(f.p);camT.l.copy(f.l);if(now||calm){
+// Genel görünümde takip göstergesi tuvalin üstünde. Yakın çekimde özgün
+// atlı modellerini ve geçişleri aynı sahnede ayrı bir kadraja al.
+let cfg=null,duzen;
+function layout(){
+ const kutu=canvas.parentElement,alan=kutu.parentElement,stil=getComputedStyle(alan);
+ land=stil.getPropertyValue('--yatay').trim()==='1';
+ const genis=alan.clientWidth||size.w,h=size.h,ara=parseFloat(stil.getPropertyValue('--ara'))||7;
+ const w=land?(genis-ara)/2:genis;
+ const panel=land?document.getElementById('cub').offsetHeight+ara:0;
+ const baslik=h<290?21:26;
+ const kartH=land?h:Math.round(h*.54);
+ const sagH=land?h-panel:h-kartH-ara;
+ const yapiH=Math.max(26,Math.min(w*.173,sagH*.24,82));
+ const mapH=Math.max(36,sagH-yapiH-8);
+ const kartY=h-kartH,haritaX=genis-w;
+ const piksel=12.6/w,aci=80*Math.PI/180,sin=Math.sin(aci);
+ const oran=piksel/sin;
+ const x=px=>(px-genis/2)*piksel,z=py=>(py-h/2)*oran;
+ function cerceve(id,left,top,height){
+  const el=document.getElementById(id);
+  Object.assign(el.style,{left:left+'px',top:top+'px',width:w+'px',height:height+'px'});
+  el.style.setProperty('--say-y',baslik+'px');
+ }
+ cerceve('deste-say',0,kartY,kartH);
+ cerceve('atlas-cerceve',haritaX,0,mapH);
+ const ic=kartH-baslik-9;
+ duzen={aci,yuk:h*piksel,kartH:Math.max(2,ic*oran)};
+ gC.position.set(x(w/2),0,z(kartY+(kartH+baslik)/2));
+ gC.scale.set(1.01,1,(kartH-baslik+7)*oran/9.1);
+ gM.position.set(x(haritaX+w/2),0,z(mapH/2)+.10);
+ gM.scale.set(1.002,Math.min(1,mapH/w*1.83),(mapH+2)*oran/8.5);
+ for(const r of REG)reg[r].lb.scale.set(1.32,Math.min(2.65,1.41/gM.scale.z),1);
+ gY.position.set(gM.position.x,0,z(sagH-yapiH/2));
+ gY.scale.set(.99,1,yapiH*oran/2.33);
+ gT.position.set(0,0,Math.min(-16,gM.position.z-gM.scale.z*4.5-4));
+ cfg={
+  harita:[gM.position.x-6.6,gM.position.x+6.6,gM.position.z-4.4*gM.scale.z,gM.position.z+4.4*gM.scale.z],
+  kartlar:[gC.position.x-6.4,gC.position.x+6.4,gC.position.z-duzen.kartH/2-.15,gC.position.z+duzen.kartH/2+.15],
+  yol:[-13.25,13.25,gT.position.z-1.9,gT.position.z+1.9]
+ };
+ S3.updateMatrixWorld(true);const sc=land?15:13.5;sun.position.set(-9,17,11+(land?0:1));sun.target.position.set(0,0,land?-1:0);Object.assign(sun.shadow.camera,{left:-sc,right:sc,top:sc*.82,bottom:-sc*.82,near:2,far:52});sun.shadow.camera.updateProjectionMatrix()}
+function fit(v){
+ if(v==='genel'){
+  const d=duzen.yuk/(2*Math.tan(cam.fov*Math.PI/360));
+  return {p:V(0,Math.sin(duzen.aci)*d,Math.cos(duzen.aci)*d),l:V(0,0,0)};
+ }
+ const[x0,x1,z0,z1]=cfg[v],pt=[];for(const x of[x0,x1])for(const z of[z0,z1])pt.push(V(x,0,z),V(x,v==='genel'?(z===z0?2:.6):1.1,z));const a=(v==='yol'?37:v==='harita'?68:land?67:73)*Math.PI/180,dir=V(0,Math.sin(a),Math.cos(a)),l=V((x0+x1)/2,0,(z0+z1)/2);let d=46;const c=cam.clone();for(let i=0;i<14;i++){c.position.copy(l).addScaledVector(dir,d);c.lookAt(l);c.updateMatrixWorld();let a0=9,a1=-9,b0=9,b1=-9;for(const p of pt){const q=p.clone().project(c);a0=Math.min(a0,q.x);a1=Math.max(a1,q.x);b0=Math.min(b0,q.y);b1=Math.max(b1,q.y)}const hh=Math.tan(cam.fov*Math.PI/360)*d;l.x+=(a0+a1)/2*hh*cam.aspect;l.z-=(b0+b1)/2*hh/Math.sin(a);d*=Math.max((a1-a0)/2,(b1-b0)/2)/.975}
+ // Dar ekranda yolu üstte tutarken 3B modellerin ölçeğini koru.
+ if(v==='yol'&&!land)l.addScaledVector(V(0,-Math.cos(a),Math.sin(a)),d*Math.tan(cam.fov*Math.PI/360)*.61);
+ return{p:l.clone().addScaledVector(dir,d),l}}
+function setView(v,now){gecisleriKapat();jest.iptal();jest.sifirla();if(view!==v)savas.bitir();view=v;table.visible=v!=='genel';S3.background.set(v==='genel'?'#f6ebd4':'#0a3844');gT.visible=v==='yol';const f=fit(v);camT.p.copy(f.p);camT.l.copy(f.l);if(now||calm){
  // Anında görünüm değişiminde tıklama hesabı da aynı kamerayı kullanmalı.
  camS.p.copy(f.p);camS.l.copy(f.l);
  cam.position.copy(f.p);cam.lookAt(f.l);cam.updateMatrixWorld();
@@ -180,12 +226,16 @@ function setView(v,now){gecisleriKapat();jest.iptal();jest.sifirla();if(view!==v
 function resize(now){const b=canvas.parentElement.getBoundingClientRect(),w=Math.max(50,b.width),h=Math.max(50,b.height);if(Math.abs(w-size.w)<1&&Math.abs(h-size.h)<1&&!now)return;const ol=land;size={w,h};R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();layout();setView(view,true);if(cards.length)cards.forEach((c,i)=>c&&!c.gone&&rest(i,0));wake()}
 /* --- kart yerleri --- */
 let last=null;const eul=new T.Euler,tmpM=new T.Matrix4;
-function pose(i,S,o){const L=S.lay[i],rows=ROWS[S.ch].length,k=(S.ch===3?.81:.96)*KC,st=chh*k*(S.ch===3?.535:.56),tot=st*(rows-1)+chh*k,x=gC.position.x+L.x*cw*k*1.055,z=gC.position.z-tot/2+chh*k/2+L.r*st,sel=o.sel&&o.sel.i===i;
+function pose(i,S,o){
+ const L=S.lay[i],rows=ROWS[S.ch].length,sel=o.sel&&o.sel.i===i;
+ const k=Math.min(S.ch===3?.84:1.02,duzen.kartH/chh/(1+(rows-1)*.435));
+ const st=Math.min(chh*k*.93,(duzen.kartH-chh*k)/(rows-1));
+ const x=gC.position.x+L.x*cw*k*1.055,z=gC.position.z+(L.r-(rows-1)/2)*st;
+ if(sel&&view==='genel')return {p:V(x,.44+L.r*.06,z-.06),q:new T.Quaternion().setFromEuler(eul.set(-Math.PI/2+.04,0,0)),s:k*1.04};
  if(sel){
   const dist=camT.p.distanceTo(camT.l)*.63,m=new T.Matrix4().lookAt(camT.p,camT.l,V(0,1,0));
   const rot=new T.Quaternion().setFromRotationMatrix(m),height=2*dist*Math.tan(cam.fov*Math.PI/360);
-  const offset=land&&view==='genel'?-.20:0;
-  const pos=V(offset*height*cam.aspect,0,-dist).applyQuaternion(rot).add(camT.p);
+  const pos=V(0,0,-dist).applyQuaternion(rot).add(camT.p);
   return{p:pos,q:rot,s:Math.min(height*.77/chh,height*cam.aspect*.78/cw)}
  }
  return{p:V(x,.06+L.r*.06,z),q:new T.Quaternion().setFromEuler(eul.set(-Math.PI/2+.02,L.up?0:Math.PI,0)),s:k}}
@@ -232,9 +282,9 @@ function kartSecimi(i,sec){
 /* --- eşitle --- */
 // Üç sıraya kadar dizilerek kale, sancak ve birlik sayısını açıkta bırak.
 function slot(i,n){
- if(n===1)return [0,.16,.43];
- if(n===2)return [(i-.5)*.84,.2,.36];
- return [[-.42,-.12,.309],[.42,-.12,.309],[0,.52,.315]][i];
+ if(n===1)return [0,-.24,.45];
+ if(n===2)return [(i-.5)*.84,-.24,.396];
+ return [[-.42,-.35,.32],[.42,-.35,.32],[0,.27,.315]][i];
 }
 const mkU=p=>{const m=M.get('U'+p,()=>M.suvari(p));m.rotation.y=p==='G'?-.67:Math.PI+.67;m.scale.setScalar(.001);gM.add(m);return m};
 function sync(S,o){if(o.sel||o.olay?.sira||o.olay?.kart||S.win)jest.sifirla();if(last&&o!==last.o)savas.bitir();const first=!last;let origin=null;last={S,o};const s2=o.masa||S.lay.map(c=>c.id).join();
@@ -265,8 +315,8 @@ function sync(S,o){if(o.sel||o.olay?.sira||o.olay?.kart||S.win)jest.sifirla();if
    return
   }
   if(!c||c.gone){const g=mkCard(L.id,L.up);S3.add(g);for(const m of[g.userData.f,g.userData.b])m.userData.card=i;c=cards[i]={g,up:L.up};rest(i,0)}
-  const fr=isFree(S,i),on=fr&&L.up&&o.my&&!S.q.length&&!S.win,sel=!!(o.sel&&o.sel.i===i);c.on=on;if(L.up&&!c.up){c.up=true;c.g.userData.f.material.map=face(L.id).t;rest(i,.57,{arc:1.26,delay:.16,tilt:L.x<0?-.12:.12})}else if(!L.up&&c.up){c.up=false;rest(i,.4)}else if(sel!==!!c.sel)kartSecimi(i,sel);c.sel=sel;c.g.userData.e.castShadow=!sel;c.g.userData.f.material.color.set(fr||sel?'#ffffff':'#bebbb5');const aday=o.ders?.i===i||o.plan?.acilacak.includes(i);
-  isaret.kart(c.g,on&&!sel?bedel(S,S.turn,L.id):null,aday,!sel&&o.plan?.i===i,L.up);
+  const fr=isFree(S,i),on=fr&&L.up&&o.my&&!S.q.length&&!S.win,sel=!!(o.sel&&o.sel.i===i);c.on=on;if(L.up&&!c.up){c.up=true;c.g.userData.f.material.map=face(L.id).t;rest(i,.57,{arc:1.26,delay:.16,tilt:L.x<0?-.12:.12})}else if(!L.up&&c.up){c.up=false;rest(i,.4)}else if(sel!==!!c.sel)kartSecimi(i,sel);c.sel=sel;c.g.userData.e.castShadow=!sel;c.g.userData.f.material.color.set(fr||sel?'#ffffff':'#efe9e1');const aday=o.ders?.i===i||o.plan?.acilacak.includes(i);
+  isaret.kart(c.g,on&&(!sel||view==='genel')?bedel(S,S.turn,L.id):null,aday||o.ortulu===i,o.engeller?.includes(i)||o.plan?.i===i,L.up);
  });
  /* levhalar */
  for(const k in tiles)if(!S.lmFace.includes(k)){
@@ -327,8 +377,9 @@ function sync(S,o){if(o.sel||o.olay?.sira||o.olay?.kart||S.win)jest.sifirla();if
    to(q.b,{p:V(q.x,q.y,q.z-.52),s:scale},.4);
   }
   const n=R0.G||R0.T,h=hot.includes(r),aday=o.plan?.yerler.includes(r);
+  q.lb.material.depthTest=!!o.sel&&view!=='genel';
   label(r,n,R0.G?'G':'T',h||aday);
-  q.ring.visible=!!(h||aday||o.from===r);
+  q.ring.visible=!!(h||o.from===r);
   q.ring.material=aday||o.from===r?ringS:ringM;
   const secim=o.plan?.secenek.find(x=>x.r===r);
   const adet=aday&&o.plan.sonra.q[0]?.k==='put'?secim?.sayi:
@@ -361,7 +412,7 @@ function sync(S,o){if(o.sel||o.olay?.sira||o.olay?.kart||S.win)jest.sifirla();if
  wake()}
 /* --- dokunma --- */
 const ray=new T.Raycaster,ptr=new T.Vector2;let hov=null;
-function hitAt(e){const b=canvas.getBoundingClientRect();ptr.set((e.clientX-b.left)/b.width*2-1,-(e.clientY-b.top)/b.height*2+1);ray.setFromCamera(ptr,cam);
+function hitAt(e){if(view==='yol')return null;const b=canvas.getBoundingClientRect();ptr.set((e.clientX-b.left)/b.width*2-1,-(e.clientY-b.top)/b.height*2+1);ray.setFromCamera(ptr,cam);
  // Geri alma ve yeniden dizmeden sonraki ilk kareden önce de güncel yerleri kullan.
  // Yalnızca dokunulabilir yüzeyleri tara. Arazi ve süs modellerini atla.
  const hedefler=[];
@@ -459,7 +510,7 @@ function tickAll(dt){
 }
 function reset(){
  gecisleriKapat();pul.visible=false;savas.bitir();
- last=null;sig='';view='genel';hov=null;jest.iptal();jest.sifirla();
+ last=null;sig='';view='genel';gT.visible=false;hov=null;jest.iptal();jest.sifirla();
  for(const w of tw.values())w.done?.();
  tw.clear();motion.clear();
  for(const c of cards)if(c?.g){

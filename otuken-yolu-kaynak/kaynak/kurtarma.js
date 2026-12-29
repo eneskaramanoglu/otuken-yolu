@@ -36,7 +36,7 @@ function donusGoster(){
  b.hidden=false;
 }
 $('donus-ac').onclick=async()=>{
- const hata=t=>{$('donus-hata').textContent=t;$('donus-hata').hidden=false};
+ const hata=t=>{$('donus-hata').textContent=t;$('donus-hata').hidden=false;$('donus').scrollIntoView({block:'nearest'})};
  const x=donusOku();
  if(!x||S)return;
  if(x.kod){

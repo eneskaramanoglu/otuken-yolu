@@ -84,9 +84,11 @@ window.otukenGeri=()=>{
  const d=document.activeElement?.closest('dialog[open]')||document.querySelector('dialog[open]');
  if(d){if(d.requestClose)d.requestClose();else if(d.dispatchEvent(new Event('cancel',{cancelable:true})))d.close();return true}
  if(!S)return false;
+ if(bakis.getAttribute('aria-expanded')==='true'){bakis.setAttribute('aria-expanded','false');return true}
  if(!$('ses-ayar').hidden){$('masa-muzik').querySelector('button').click();return true}
  if(!$('konus-panel').hidden){$('konus-ayar').click();return true}
  if(d3()&&V.sifirla())return true;
+ if(d3()&&V.view==='yol'){V.setView('genel');gz();return true}
  if(sel||from){sel=from=null;draw();return true}
  if(odak()||tamAcik()){tamKapat();return true}
  masaMenuAc();return true;

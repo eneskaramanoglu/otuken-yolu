@@ -1,10 +1,10 @@
-# Ötüken Yolu · Android 0.8.0
+# Ötüken Yolu · Android 0.9.1
 
 Bu paket telefonda denemek içindir. Android 8.0 veya üzerini ve güncel bir Android System WebView sürümünü kullan. Üç boyutlu masa için cihazın WebGL 2 desteği gerekir. Sade masa da uygulamada bulunur.
 
 ## Telefona kurulum
 
-1. `cikti/Otuken-Yolu-0.8.0-debug.apk` dosyasını telefona kopyala ve Dosyalar uygulamasında aç.
+1. `cikti/Otuken-Yolu-0.9.1-debug.apk` dosyasını telefona kopyala ve Dosyalar uygulamasında aç.
 2. Android izin isterse yalnız kurulumda kullandığın uygulamaya bu kaynaktan yükleme izni ver. Kurulumdan sonra izni kapatabilirsin.
 3. Ötüken Yolu'nu aç. Aynı ekranda veya bilgisayara karşı çevrimdışı oynayabilirsin. Çevrimiçi özellikler için internete bağlan ve hesabınla giriş yap. Mikrofon iznini sesli sohbeti açarken verebilirsin.
 

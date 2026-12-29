@@ -48,7 +48,15 @@ const assert=require('node:assert/strict'),path=require('node:path'),{pathToFile
    await sinir('#oyun','.ust','#mG','#mT','#sahne','#cub','#masa-menu-ac','#cub [data-a=sat]');
    const [sahne,cub]=await Promise.all(['#sahne','#cub'].map(id=>p.locator(id).boundingBox()));
    assert(sahne.height>130&&sahne.width>240);
-   assert(cub.x>=sahne.x+sahne.width-1||cub.y>=sahne.y+sahne.height-1,'Hamle paneli masayı kapattı');
+   // Yatayda WebGL tuvali L biçiminde kırpılır. İki oyun alanını ve
+   // üç yapı kartını ayrı kontrol et, boş köşeyi masa olarak sayma.
+   for(const alan of ['#deste-say','#atlas-cerceve']){
+    const r=await p.locator(alan).boundingBox();
+    assert(r&&r.width>0&&r.height>0);
+    assert(cub.x>=r.x+r.width-1||cub.y>=r.y+r.height-1,'Hamle paneli kapattı '+alan);
+   }
+   const yapilar=await p.evaluate(ks=>ks.map(k=>oyun3b.screen(oyun3b.where.lm(k))),JSON.parse(ilk).S.lmFace);
+   for(const [x,y] of yapilar)assert(x>=sahne.x&&x<sahne.x+sahne.width&&y>=sahne.y&&y<cub.y,'Yapı görünmüyor');
    await p.tap('#masa-menu-ac');await sinir('#masa-menu');
    await p.tap('[data-masa-tus=cihaz]');await p.waitForSelector('#cihaz-pano[open]');await sinir('#cihaz-pano');
    await p.evaluate(()=>window.otukenGeri());

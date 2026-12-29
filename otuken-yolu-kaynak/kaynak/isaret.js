@@ -3,7 +3,7 @@ function masaIsaretleri({T,cv,tex,M,gM,to,calm}){
  const yuvarlak=new T.PlaneGeometry(.72,.72),pullar=new Map(),kenarlar={};
  const renk={bedava:'#57dc89',zincir:'#46f1eb',ucret:'#f7bf42',yetersiz:'#f2614c',aday:'#7cffff',secili:'#fff3ba'};
  for(const [tur,color] of Object.entries(renk))kenarlar[tur]=new T.MeshBasicMaterial({color,toneMapped:false});
- kenarlar.aday.side=T.DoubleSide;
+ kenarlar.aday.side=kenarlar.secili.side=T.DoubleSide;
  function pul(m){
   const id=m.tur+m.total;
   if(pullar.has(id))return pullar.get(id);
@@ -32,7 +32,7 @@ function masaIsaretleri({T,cv,tex,M,gM,to,calm}){
   if(!b){
    b=g.userData.pul=new T.Mesh(yuvarlak,pul(m));
    if(yapi){b.rotation.x=-Math.PI/2;b.position.set(-1.69,.16,-.86)}
-   else {b.position.set(.61,-.54,.038);b.scale.setScalar(.91)}
+   else {b.position.set(.61,-.62,.038);b.scale.setScalar(.91)}
    b.raycast=()=>{};g.add(b);
   }
   if(m.chain&&!calm&&(!b.visible||b.material!==pul(m)||!b.userData.ilk)){

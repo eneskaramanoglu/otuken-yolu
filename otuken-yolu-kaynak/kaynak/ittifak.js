@@ -57,7 +57,7 @@ function odulIsareti(e){
  $('yol-pulu')?.remove();
  if(!e){V?.odulGoster();return}
  const n=odulTasi(S,e);
- if(d3()){V.odulGoster(n,e);return}
+ if(d3()){V.odulGoster(n,e);yolVurgusu(n,e);return}
  $('hat').insertAdjacentHTML('beforeend',`<span id="yol-pulu" class="${e.p}" style="left:${100*n/(2*GOAL)}%" aria-hidden="true">${ic(ODUL_SIMGE[BONUS[e.adim]])}</span>`);
 }
 function etkiRozetleri(boylar,yapilar,oduller){

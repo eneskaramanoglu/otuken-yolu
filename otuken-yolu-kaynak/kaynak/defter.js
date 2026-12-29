@@ -55,6 +55,7 @@ function profilGuncelle(){
  const kok=document.documentElement;
  kok.dataset.cerceve=profil.cerceve;
  kok.style.setProperty('--sancak',['#126577','#9d2336','#643b90','#84622c'][profil.sancak]||'#126577');
+ $('profil-kisa').innerHTML=rozet(profil.arma)+'<span>'+esc(profil.ad)+'</span>';
  $('defter-ac').innerHTML=rozet(profil.arma)+'<span>'+esc(profil.ad)+'</span><small>'+(uye?'@'+esc(uye.id)+' · Profil ›':'Profil ve maçlar ›')+'</small>';
  $('nG').value=profil.ad;
  $('nB').placeholder=profil.ad;

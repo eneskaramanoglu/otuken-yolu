@@ -1,7 +1,7 @@
 function temaSayfasi(){
  return baslik('Masa teması','Seçimin 3B ve sade masalara uygulanır.')+
   '<div class="tema-liste">'+temalar.map(([a,b],i)=>'<button data-def="tema-'+i+'" aria-pressed="'+(temaNo===i)+'">'+temaResmi(i)+'<b>'+(temaNo===i?'✓ ':'')+a+'</b><small>'+b+'</small></button>').join('')+'</div>'+
-  baslik('Kart arka yüzü')+'<div class="arka-sec">'+['Klasik','Bozkır Atı','Altın Tulga'].map((ad,i)=>
+  baslik('Kart arka yüzü')+'<div class="arka-sec">'+['Kızıl Sancak','Bozkır Atı','Altın Tulga'].map((ad,i)=>
   '<button data-def="sirt-'+i+'" aria-pressed="'+(sirtNo===i)+'">'+ic(['c-yay','c-at','c-tulga'][i])+ad+'</button>').join('')+'</div>';
 }
 let seciliMac=null;
